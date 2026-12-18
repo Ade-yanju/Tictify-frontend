@@ -29,6 +29,10 @@ const groups = [
       ["Feedback", "/admin/feedback"],
     ],
   },
+  {
+    label: "Marketing",
+    links: [["Ads (pop-ups)", "/admin/ads"]],
+  },
 ];
 
 export default function AdminShell({ active, children }) {
@@ -102,7 +106,7 @@ export default function AdminShell({ active, children }) {
 
       {open && (
         <div className="adm-drawer">
-          <nav aria-label="Admin navigation">{renderLinks()}</nav>
+          <nav className="adm-nav" aria-label="Admin navigation">{renderLinks()}</nav>
         </div>
       )}
 
