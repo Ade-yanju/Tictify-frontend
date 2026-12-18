@@ -338,7 +338,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .oes-card:hover { transform:translateY(-4px); border-color:var(--border-h); }
 .oes-banner-wrap { position:relative; height:clamp(150px,22vw,200px); background:#000; }
 .oes-banner { width:100%; height:100%; object-fit:cover; display:block; }
-.oes-status { position:absolute; top:12px; right:12px; padding:5px 12px; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:.1em; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.oes-status { position:absolute; top:12px; right:12px; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.1em; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
 .oes-status.is-live { background:rgba(107,240,160,.16); border:1px solid rgba(107,240,160,.45); color:var(--live); }
 .oes-status.is-ended { background:rgba(224,92,92,.16); border:1px solid rgba(224,92,92,.45); color:var(--danger); }
 .oes-status.is-pending { background:var(--gold-dim); border:1px solid rgba(232,201,106,.45); color:var(--gold); }
@@ -350,17 +350,17 @@ button { font-family:var(--font-b); cursor:pointer; }
 .oes-stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:auto; }
 .oes-stat { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 12px 10px; display:flex; flex-direction:column; gap:5px; min-width:0; }
 .oes-stat.is-accent { background:linear-gradient(180deg, var(--gold-dim), rgba(255,255,255,.03) 90%); border-color:rgba(232,201,106,.3); }
-.oes-stat-label { font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.oes-stat-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .oes-stat-value { font-family:var(--font-h); font-weight:700; font-size:16.5px; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .oes-stat.is-accent .oes-stat-value { color:var(--gold); }
 
 /* ── Promoter leaderboard ── */
 .oes-promo { margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
-.oes-promo-title { font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.oes-promo-title { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
 .oes-promo-empty { color:var(--muted); font-size:12.5px; line-height:1.6; }
 .oes-promo-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
 .oes-promo-row { display:flex; align-items:center; gap:10px; padding:8px 10px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); min-width:0; }
-.oes-promo-rank { flex-shrink:0; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--muted); font-family:var(--font-h); font-weight:700; font-size:11px; font-variant-numeric:tabular-nums; }
+.oes-promo-rank { flex-shrink:0; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--muted); font-family:var(--font-h); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; }
 .oes-promo-rank.is-medal { background:var(--gold-dim); border-color:rgba(232,201,106,.4); color:var(--gold); }
 .oes-promo-code { flex:1; min-width:0; font-family:var(--font-h); font-weight:700; font-size:13px; letter-spacing:.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .oes-promo-sold { flex-shrink:0; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
