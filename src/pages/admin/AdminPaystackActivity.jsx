@@ -1,63 +1,142 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminShell from "../../components/AdminShell";
+import Pagination from "../../components/Pagination";
 import { getToken, logout } from "../../services/authService";
 
 const API = import.meta.env.VITE_API_URL || "";
-const PAGE_SIZE_OPTIONS = [20, 25, 50];
+const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-const money = (value) => `₦${Number(value || 0).toLocaleString("en-NG")}`;
+const VIEWS = [
+  { key: "ledger", label: "Balance ledger", hint: "Every naira in and out of the Paystack balance, all time." },
+  { key: "transactions", label: "Transactions", hint: "Every customer payment Paystack has ever processed, all statuses." },
+  { key: "transfers", label: "Withdrawals & transfers", hint: "Every payout ever sent from Paystack, with who it belongs to." },
+];
+
+const money = (value) => `₦${Number(value || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
 const formatDate = (value) => value
   ? new Date(value).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })
   : "—";
 
+function authFetch(path) {
+  const token = getToken();
+  if (!token) {
+    logout();
+    window.location.assign("/login");
+    return Promise.reject(new Error("Signed out"));
+  }
+  return fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${token}` } }).then(async (response) => {
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.message || "Request failed");
+    return body;
+  });
+}
+
 export default function AdminPaystackActivity() {
+  const [view, setView] = useState("ledger");
   const [entries, setEntries] = useState([]);
-  const [meta, setMeta] = useState({ total: 0, page: 1, pageCount: 0, perPage: 25 });
+  const [meta, setMeta] = useState({ total: 0 });
   const [availableBalance, setAvailableBalance] = useState(null);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(25);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [status, setStatus] = useState("");
+  const [nelsonOnly, setNelsonOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [warning, setWarning] = useState("");
+  const [owner, setOwner] = useState("Nelson");
+
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+
+  const loadSummary = useCallback(async (refresh = false) => {
+    setSummaryLoading(true);
+    setSummaryError("");
+    try {
+      const body = await authFetch(`/api/admin/paystack-activity/summary${refresh ? "?refresh=1" : ""}`);
+      setSummary(body);
+      if (body?.transfers?.unlinked?.owner) setOwner(body.transfers.unlinked.owner);
+    } catch (e) {
+      setSummaryError(e.message || "Unable to load all-time summary");
+    } finally {
+      setSummaryLoading(false);
+    }
+  }, []);
 
   const loadActivity = useCallback(async (silent = false) => {
-    const token = getToken();
-    if (!token) {
-      logout();
-      window.location.assign("/login");
-      return;
-    }
-
     if (silent) setRefreshing(true);
     else setLoading(true);
     setError("");
-
+    const params = new URLSearchParams({ view, page: String(page), perPage: String(perPage) });
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    if (status && view === "transactions") params.set("status", status);
     try {
-      const response = await fetch(`${API}/api/admin/paystack-activity?page=${page}&perPage=${perPage}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.message || "Unable to load Paystack activity");
+      const body = await authFetch(`/api/admin/paystack-activity?${params}`);
       setEntries(Array.isArray(body.entries) ? body.entries : []);
-      setMeta(body.meta || { total: 0, page, pageCount: 0, perPage });
+      setMeta(body.meta || { total: 0 });
       setAvailableBalance(body.availableBalance ?? null);
       setWarning(body.warning || "");
+      if (body.unlinkedOwner) setOwner(body.unlinkedOwner);
     } catch (loadError) {
+      setEntries([]);
       setError(loadError.message || "Unable to load Paystack activity");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [page, perPage]);
+  }, [view, page, perPage, from, to, status]);
 
-  useEffect(() => {
-    loadActivity();
-  }, [loadActivity]);
+  useEffect(() => { loadActivity(); }, [loadActivity]);
+  useEffect(() => { loadSummary(); }, [loadSummary]);
 
-  const pageCount = Math.max(1, Number(meta.pageCount || Math.ceil(Number(meta.total || 0) / perPage) || 1));
-  const incoming = useMemo(() => entries.filter((entry) => Number(entry.difference) >= 0).reduce((sum, entry) => sum + Number(entry.difference || 0), 0), [entries]);
-  const outgoing = useMemo(() => entries.filter((entry) => Number(entry.difference) < 0).reduce((sum, entry) => sum + Math.abs(Number(entry.difference || 0)), 0), [entries]);
+  const switchView = (key) => { setView(key); setPage(1); setNelsonOnly(false); setStatus(""); };
+  const refreshAll = () => { loadActivity(true); loadSummary(true); };
+
+  const visibleEntries = useMemo(
+    () => (nelsonOnly ? entries.filter((entry) => entry.origin === "NELSON") : entries),
+    [entries, nelsonOnly],
+  );
+
+  const pageTotals = useMemo(() => {
+    if (view === "ledger") {
+      const incoming = entries.filter((e) => Number(e.difference) >= 0).reduce((s, e) => s + Number(e.difference || 0), 0);
+      const outgoing = entries.filter((e) => Number(e.difference) < 0).reduce((s, e) => s + Math.abs(Number(e.difference || 0)), 0);
+      return { incoming, outgoing };
+    }
+    return { incoming: entries.reduce((s, e) => s + Number(e.amount || 0), 0), outgoing: 0 };
+  }, [entries, view]);
+
+  const nelsonOnPage = entries.filter((e) => e.origin === "NELSON");
+  const nelsonPageAmount = nelsonOnPage.reduce((s, e) => s + Math.abs(Number(e.amount ?? e.difference ?? 0)), 0);
+
+  const total = Number(meta.total || 0);
+  const unlinked = summary?.transfers?.unlinked;
+  const organizer = summary?.transfers?.organizerWithdrawals;
+  const currentView = VIEWS.find((v) => v.key === view);
+
+  const exportCsv = () => {
+    const rows = visibleEntries.map((e) => view === "transactions"
+      ? [formatDate(e.paidAt || e.createdAt), e.reference, e.status, e.amount, e.fees, e.channel, e.customerEmail]
+      : view === "transfers"
+        ? [formatDate(e.createdAt), e.reference, e.status, e.amount, e.recipientName, e.bankName, e.accountLast4, e.originLabel, e.tag]
+        : [formatDate(e.createdAt), e.difference, e.balance, e.reason, e.source, e.providerReference, e.originLabel, e.tag || ""]);
+    const head = view === "transactions"
+      ? ["Date", "Reference", "Status", "Amount", "Fees", "Channel", "Customer"]
+      : view === "transfers"
+        ? ["Date", "Reference", "Status", "Amount", "Recipient", "Bank", "Acct last4", "Owner", "Tag"]
+        : ["Date", "Movement", "Balance after", "Reason", "Source", "Reference", "Owner", "Tag"];
+    const csv = [head, ...rows].map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `paystack-${view}-page${page}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <AdminShell active="/admin/paystack-activity">
@@ -68,104 +147,225 @@ export default function AdminPaystackActivity() {
             <p className="psa-eyebrow">PAYSTACK CONTROL ROOM</p>
             <h1>Account activity</h1>
             <p className="psa-subtitle">
-              Every provider ledger movement, with local withdrawal attribution where a reliable reference exists.
+              Complete, all-time history of every payment and payout. Any withdrawal that is not linked to a Tictify
+              organizer account is attributed to <strong className="psa-nelson-text">{owner}</strong>.
             </p>
           </div>
-          <button className="psa-refresh" onClick={() => loadActivity(true)} disabled={refreshing}>
-            <span className={refreshing ? "is-spinning" : ""}>↻</span>
-            {refreshing ? "Refreshing…" : "Refresh activity"}
+          <button className="psa-refresh" onClick={refreshAll} disabled={refreshing || summaryLoading}>
+            <span className={refreshing ? "is-spinning" : ""} aria-hidden="true">↻</span>
+            {refreshing ? "Refreshing…" : "Refresh"}
           </button>
         </header>
 
-        <section className="psa-kpis" aria-label="Paystack activity summary">
+        {/* ── All-time accountability ── */}
+        <section className="psa-kpis" aria-label="All-time Paystack summary">
           <Metric label="Available balance" value={availableBalance == null ? "Unavailable" : money(availableBalance)} tone="gold" />
-          <Metric label="All provider entries" value={Number(meta.total || 0).toLocaleString("en-NG")} detail={`Page ${page} of ${pageCount}`} />
-          <Metric label="Money in this page" value={money(incoming)} tone="live" />
-          <Metric label="Money out this page" value={money(outgoing)} tone="danger" />
+          <Metric
+            label="All-time collections"
+            value={summaryLoading ? "…" : summary?.collections ? money(summary.collections.totalVolume) : "Unavailable"}
+            detail={summary?.collections ? `${summary.collections.totalTransactions.toLocaleString("en-NG")} transactions` : ""}
+            tone="live"
+          />
+          <Metric
+            label="Organizer withdrawals (all time)"
+            value={summaryLoading ? "…" : organizer ? money(organizer.successAmount) : "—"}
+            detail={organizer ? `${organizer.successCount} paid of ${organizer.count} transfers` : ""}
+          />
+          <Metric
+            label={`${owner} · not linked to Tictify`}
+            value={summaryLoading ? "…" : unlinked ? money(unlinked.successAmount) : "—"}
+            detail={unlinked ? `${unlinked.successCount} paid of ${unlinked.count} transfers · ${money(unlinked.amount)} attempted` : ""}
+            tone="nelson"
+          />
         </section>
+        {summaryError && <div className="psa-alert is-error" role="alert">All-time summary: {summaryError}</div>}
+        {summary?.transfers?.warning && <div className="psa-alert" role="status">{summary.transfers.warning}</div>}
 
         {error && <div className="psa-alert is-error" role="alert">{error}</div>}
         {warning && <div className="psa-alert" role="status">{warning}</div>}
 
         <section className="psa-card">
+          <div className="psa-tabs" role="tablist" aria-label="Paystack history views">
+            {VIEWS.map((v) => (
+              <button key={v.key} role="tab" aria-selected={view === v.key} className={view === v.key ? "is-active" : ""} onClick={() => switchView(v.key)}>
+                {v.label}
+              </button>
+            ))}
+          </div>
+
           <div className="psa-card-head">
             <div>
-              <h2>Provider ledger</h2>
-              <p>Paystack uses paginated ledger records for pay-ins and pay-outs. Amounts are shown in NGN.</p>
+              <h2>{currentView?.label}</h2>
+              <p>{currentView?.hint} Leave dates empty to see the full history.</p>
             </div>
-            <label className="psa-page-size">
-              Rows
-              <select value={perPage} onChange={(event) => { setPerPage(Number(event.target.value)); setPage(1); }}>
-                {PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size}</option>)}
-              </select>
-            </label>
+            <div className="psa-filters">
+              <label>From<input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setPage(1); }} /></label>
+              <label>To<input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setPage(1); }} /></label>
+              {view === "transactions" && (
+                <label>Status
+                  <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+                    <option value="">All</option>
+                    <option value="success">Success</option>
+                    <option value="failed">Failed</option>
+                    <option value="abandoned">Abandoned</option>
+                    <option value="reversed">Reversed</option>
+                  </select>
+                </label>
+              )}
+              {view !== "transactions" && (
+                <label className="psa-check">
+                  <input type="checkbox" checked={nelsonOnly} onChange={(e) => setNelsonOnly(e.target.checked)} />
+                  Only {owner}
+                </label>
+              )}
+              {(from || to) && <button className="psa-ghost" onClick={() => { setFrom(""); setTo(""); setPage(1); }}>All time</button>}
+              <button className="psa-ghost" onClick={exportCsv} disabled={!visibleEntries.length}>Export CSV</button>
+            </div>
+          </div>
+
+          <div className="psa-page-strip">
+            <span>This page: <strong className="is-in">{money(pageTotals.incoming)}</strong>{view === "ledger" && <> in · <strong className="is-out">{money(pageTotals.outgoing)}</strong> out</>}</span>
+            {view !== "transactions" && nelsonOnPage.length > 0 && (
+              <span className="psa-nelson-text">{nelsonOnPage.length} {owner} withdrawal{nelsonOnPage.length > 1 ? "s" : ""} on this page · {money(nelsonPageAmount)}</span>
+            )}
           </div>
 
           {loading ? (
-            <div className="psa-loading"><span className="psa-spinner" /> Loading Paystack activity…</div>
-          ) : entries.length === 0 ? (
-            <div className="psa-empty"><strong>No activity returned</strong><span>Paystack has not returned ledger entries for this page.</span></div>
+            <div className="psa-loading"><span className="psa-spinner" /> Loading Paystack history…</div>
+          ) : visibleEntries.length === 0 ? (
+            <div className="psa-empty"><strong>Nothing to show</strong><span>No records match this page and filter.</span></div>
           ) : (
             <div className="psa-table-wrap">
-              <table className="psa-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Movement</th>
-                    <th>Reason / provider source</th>
-                    <th>Initiation</th>
-                    <th>Balance after</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.map((entry) => {
-                    const isIncoming = Number(entry.difference || 0) >= 0;
-                    const organizer = entry.withdrawal?.organizer;
-                    return (
-                      <tr key={entry.id || `${entry.createdAt}-${entry.sourceId}`}>
-                        <td data-label="Date" className="psa-date">{formatDate(entry.createdAt)}</td>
-                        <td data-label="Movement" className={`psa-movement ${isIncoming ? "is-in" : "is-out"}`}>
-                          {isIncoming ? "+" : "−"}{money(Math.abs(Number(entry.difference || 0)))}
-                        </td>
-                        <td data-label="Reason / provider source">
-                          <strong className="psa-reason">{entry.reason || "No reason supplied"}</strong>
-                          <small>{entry.source}{entry.sourceId ? ` · provider row ${entry.sourceId}` : ""}</small>
-                          {(entry.providerReference || entry.providerTransferCode) && (
-                            <small className="psa-reference">{entry.providerReference || entry.providerTransferCode}</small>
-                          )}
-                        </td>
-                        <td data-label="Initiation">
-                          <span className={`psa-origin is-${String(entry.origin || "PAYSTACK_ACTIVITY").toLowerCase()}`}>
-                            {entry.originLabel}
-                          </span>
-                          <small>{entry.initiatedFrom}</small>
-                          {organizer && <small className="psa-organizer">{organizer.name} · {organizer.email}</small>}
-                          {entry.withdrawal && (
-                            <small className="psa-withdrawal-detail">
-                              {entry.withdrawal.status} · Requested {money(entry.withdrawal.requestedAmount)} · {entry.withdrawal.bankName || "Bank account"} ····{entry.withdrawal.accountLast4 || "—"}
-                            </small>
-                          )}
-                        </td>
-                        <td data-label="Balance after" className="psa-balance">{money(entry.balance)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              {view === "transactions" ? <TransactionsTable entries={visibleEntries} />
+                : view === "transfers" ? <TransfersTable entries={visibleEntries} />
+                  : <LedgerTable entries={visibleEntries} />}
             </div>
           )}
 
-          <footer className="psa-pagination">
-            <span>Showing {entries.length ? ((page - 1) * perPage) + 1 : 0}–{Math.min(page * perPage, Number(meta.total || 0))} of {Number(meta.total || 0).toLocaleString("en-NG")}</span>
-            <div>
-              <button onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={loading || page <= 1}>Previous</button>
-              <strong>{page} / {pageCount}</strong>
-              <button onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={loading || page >= pageCount}>Next</button>
-            </div>
-          </footer>
+          <div className="psa-pager">
+            <Pagination
+              page={page}
+              total={total}
+              perPage={perPage}
+              perPageOptions={PAGE_SIZE_OPTIONS}
+              onPage={setPage}
+              onPerPage={(size) => { setPerPage(size); setPage(1); }}
+              disabled={loading}
+              label="records"
+            />
+          </div>
         </section>
       </div>
     </AdminShell>
+  );
+}
+
+function OwnerCell({ entry }) {
+  const organizer = entry.withdrawal?.organizer;
+  return (
+    <div>
+      <span className={`psa-origin is-${String(entry.origin || "PAYSTACK_ACTIVITY").toLowerCase()}`}>{entry.originLabel}</span>
+      {entry.tag && <small className={entry.origin === "NELSON" ? "psa-nelson-text" : ""}>{entry.tag}</small>}
+      {organizer && <small className="psa-organizer">{organizer.name} · {organizer.email}</small>}
+      {entry.withdrawal && (
+        <small>{entry.withdrawal.status} · Requested {money(entry.withdrawal.requestedAmount)} · {entry.withdrawal.bankName || "Bank"} ····{entry.withdrawal.accountLast4 || "—"}</small>
+      )}
+    </div>
+  );
+}
+
+function LedgerTable({ entries }) {
+  return (
+    <table className="psa-table">
+      <thead><tr><th>Date</th><th>Movement</th><th>Reason / source</th><th>Owner</th><th>Balance after</th></tr></thead>
+      <tbody>
+        {entries.map((entry) => {
+          const isIncoming = Number(entry.difference || 0) >= 0;
+          return (
+            <tr key={entry.id || `${entry.createdAt}-${entry.sourceId}`} className={entry.origin === "NELSON" ? "is-nelson" : ""}>
+              <td data-label="Date" className="psa-date">{formatDate(entry.createdAt)}</td>
+              <td data-label="Movement" className={`psa-movement ${isIncoming ? "is-in" : "is-out"}`}>
+                {isIncoming ? "+" : "−"}{money(Math.abs(Number(entry.difference || 0)))}
+              </td>
+              <td data-label="Reason / source">
+                <div>
+                  <strong className="psa-reason">{entry.reason || "No reason supplied"}</strong>
+                  <small>{entry.source}{entry.recipientName ? ` · to ${entry.recipientName}` : ""}</small>
+                  {(entry.providerReference || entry.providerTransferCode) && <small className="psa-reference">{entry.providerReference || entry.providerTransferCode}</small>}
+                </div>
+              </td>
+              <td data-label="Owner"><OwnerCell entry={entry} /></td>
+              <td data-label="Balance after" className="psa-balance">{money(entry.balance)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function TransfersTable({ entries }) {
+  return (
+    <table className="psa-table">
+      <thead><tr><th>Date</th><th>Amount</th><th>Recipient</th><th>Status</th><th>Owner</th></tr></thead>
+      <tbody>
+        {entries.map((entry) => (
+          <tr key={entry.id || entry.reference} className={entry.origin === "NELSON" ? "is-nelson" : ""}>
+            <td data-label="Date" className="psa-date">{formatDate(entry.createdAt)}</td>
+            <td data-label="Amount" className="psa-movement is-out">
+              <div>−{money(entry.amount)}{entry.fee ? <small>Fee {money(entry.fee)}</small> : null}</div>
+            </td>
+            <td data-label="Recipient">
+              <div>
+                <strong className="psa-reason">{entry.recipientName || "Unknown recipient"}</strong>
+                <small>{entry.bankName || "Bank"} ····{entry.accountLast4 || "—"}</small>
+                {entry.reason && <small>{entry.reason}</small>}
+                {entry.reference && <small className="psa-reference">{entry.reference}</small>}
+              </div>
+            </td>
+            <td data-label="Status"><div><span className={`psa-status is-${entry.status}`}>{entry.status || "—"}</span></div></td>
+            <td data-label="Owner"><OwnerCell entry={entry} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function TransactionsTable({ entries }) {
+  return (
+    <table className="psa-table">
+      <thead><tr><th>Date</th><th>Amount</th><th>Customer</th><th>Channel</th><th>Status</th></tr></thead>
+      <tbody>
+        {entries.map((entry) => (
+          <tr key={entry.id || entry.reference}>
+            <td data-label="Date" className="psa-date">{formatDate(entry.paidAt || entry.createdAt)}</td>
+            <td data-label="Amount" className={`psa-movement ${entry.status === "success" ? "is-in" : ""}`}>
+              <div>{money(entry.amount)}{entry.fees ? <small>Fees {money(entry.fees)}</small> : null}</div>
+            </td>
+            <td data-label="Customer">
+              <div>
+                <strong className="psa-reason">{entry.customerName || entry.customerEmail || "—"}</strong>
+                {entry.customerName && <small>{entry.customerEmail}</small>}
+                <small className="psa-reference">{entry.reference}</small>
+              </div>
+            </td>
+            <td data-label="Channel">
+              <div>
+                {entry.channel || "—"}
+                {(entry.cardType || entry.bank) && <small>{[entry.cardType, entry.bank, entry.countryCode].filter(Boolean).join(" · ")}</small>}
+              </div>
+            </td>
+            <td data-label="Status">
+              <div>
+                <span className={`psa-status is-${entry.status}`}>{entry.status || "—"}</span>
+                {entry.gatewayResponse && <small>{entry.gatewayResponse}</small>}
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -180,21 +380,75 @@ function Metric({ label, value, detail, tone = "neutral" }) {
 }
 
 const CSS = `
-  .psa-page { max-width:1280px; margin:0 auto; }
-  .psa-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:28px; }
-  .psa-eyebrow { color:#e8c96a; font-size:11px; font-weight:800; letter-spacing:.16em; margin:0 0 10px; }
-  .psa-head h1 { margin:0; color:#f0ede8; font:800 clamp(30px,4.8vw,52px)/1.05 Syne,sans-serif; letter-spacing:-.04em; }
-  .psa-subtitle { max-width:700px; margin:10px 0 0; color:#8b887e; font-size:14px; line-height:1.6; }
-  .psa-refresh { display:inline-flex; align-items:center; gap:8px; border:1px solid #e8c96a; border-radius:999px; padding:12px 17px; background:#e8c96a; color:#080910; font:800 13px DM Sans,sans-serif; cursor:pointer; }
-  .psa-refresh span { font-size:18px; line-height:1; }.psa-refresh span.is-spinning { animation:psa-spin .8s linear infinite; } @keyframes psa-spin { to { transform:rotate(360deg); } }
-  .psa-refresh:disabled { opacity:.6; cursor:wait; }
-  .psa-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:18px; }
-  .psa-metric { padding:19px; border:1px solid rgba(255,255,255,.09); border-radius:16px; background:#0d0f16; min-width:0; }.psa-metric span,.psa-metric small { display:block; color:#8b887e; font-size:12px; }.psa-metric strong { display:block; margin:11px 0 5px; color:#f0ede8; font:800 clamp(21px,2.5vw,30px)/1.1 Syne,sans-serif; overflow-wrap:anywhere; }.psa-metric.is-gold { border-color:rgba(232,201,106,.3); }.psa-metric.is-gold strong { color:#e8c96a; }.psa-metric.is-live { border-color:rgba(107,240,160,.24); }.psa-metric.is-live strong { color:#6bf0a0; }.psa-metric.is-danger { border-color:rgba(224,92,92,.3); }.psa-metric.is-danger strong { color:#ffaaa8; }
-  .psa-alert { margin-bottom:16px; padding:13px 16px; border:1px solid rgba(232,201,106,.3); border-radius:12px; background:rgba(232,201,106,.08); color:#e8c96a; font-size:13px; }.psa-alert.is-error { border-color:rgba(224,92,92,.35); background:rgba(224,92,92,.1); color:#ffaaa8; }
-  .psa-card { overflow:hidden; border:1px solid rgba(255,255,255,.09); border-radius:18px; background:#0d0f16; }.psa-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:21px 22px; border-bottom:1px solid rgba(255,255,255,.08); }.psa-card-head h2 { margin:0; color:#f0ede8; font:700 19px Syne,sans-serif; }.psa-card-head p { margin:6px 0 0; color:#8b887e; font-size:12px; line-height:1.5; }.psa-page-size { display:flex; align-items:center; gap:8px; color:#8b887e; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }.psa-page-size select { border:1px solid rgba(255,255,255,.14); border-radius:9px; padding:8px 10px; color:#f0ede8; background:#080910; }
-  .psa-table-wrap { overflow:auto; }.psa-table { width:100%; min-width:980px; border-collapse:collapse; font-size:13px; }.psa-table th { padding:14px 18px; color:#8b887e; font-size:10px; text-align:left; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }.psa-table td { padding:16px 18px; border-top:1px solid rgba(255,255,255,.06); color:#f0ede8; vertical-align:top; }.psa-table tbody tr:hover { background:rgba(255,255,255,.025); }.psa-table td small { display:block; margin-top:5px; color:#8b887e; font-size:11px; line-height:1.45; }.psa-date { color:#d9d2c4!important; white-space:nowrap; }.psa-movement { font:800 14px Syne,sans-serif; white-space:nowrap; }.psa-movement.is-in { color:#6bf0a0; }.psa-movement.is-out { color:#ffaaa8; }.psa-reason { display:block; max-width:260px; overflow-wrap:anywhere; }.psa-reference { color:#c28cff!important; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }.psa-origin { display:block; width:max-content; max-width:260px; padding:5px 9px; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:#d9d2c4; font-size:10px; font-weight:800; line-height:1.25; }.psa-origin.is-organizer_withdrawal { border-color:rgba(107,240,160,.3); color:#6bf0a0; background:rgba(107,240,160,.08); }.psa-origin.is-unlinked_transfer { border-color:rgba(232,201,106,.35); color:#e8c96a; background:rgba(232,201,106,.08); }.psa-organizer { color:#c28cff!important; }.psa-withdrawal-detail { color:#d9d2c4!important; max-width:320px; }.psa-balance { color:#d9d2c4!important; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .psa-loading { display:grid; place-items:center; min-height:280px; gap:12px; color:#8b887e; }.psa-spinner { width:24px; height:24px; border:2px solid rgba(255,255,255,.15); border-top-color:#e8c96a; border-radius:50%; animation:psa-spin .8s linear infinite; }.psa-empty { display:grid; place-items:center; min-height:240px; gap:8px; color:#8b887e; }.psa-empty strong { color:#f0ede8; font:700 17px Syne,sans-serif; }
-  .psa-pagination { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:16px 18px; border-top:1px solid rgba(255,255,255,.08); color:#8b887e; font-size:12px; }.psa-pagination div { display:flex; align-items:center; gap:10px; }.psa-pagination button { border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:9px 13px; color:#f0ede8; background:transparent; font:700 12px DM Sans,sans-serif; cursor:pointer; }.psa-pagination button:hover:not(:disabled) { border-color:#e8c96a; color:#e8c96a; }.psa-pagination button:disabled { opacity:.4; cursor:not-allowed; }.psa-pagination strong { color:#e8c96a; white-space:nowrap; }
-  @media(max-width:600px){.psa-card-head{flex-direction:column;padding:18px}.psa-page-size{width:100%;justify-content:space-between}.psa-page-size select{flex:1}.psa-pagination{align-items:flex-start;flex-direction:column}.psa-pagination div{width:100%;justify-content:space-between}.psa-pagination button{flex:1}.psa-pagination strong{padding:10px 0}}
-  @media(prefers-reduced-motion:reduce){.psa-spinner,.psa-refresh span.is-spinning{animation:none}}
+  .psa-page { max-width:1280px; margin:0 auto; color:#f2efe9; }
+  .psa-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:24px; }
+  .psa-eyebrow { color:#e8c96a; font-size:13px; font-weight:800; letter-spacing:.14em; margin:0 0 10px; }
+  .psa-head h1 { margin:0; color:#f2efe9; font:800 clamp(28px,4.8vw,48px)/1.08 Syne,sans-serif; letter-spacing:-.03em; }
+  .psa-subtitle { max-width:720px; margin:10px 0 0; color:#d6d2c9; font-size:16px; line-height:1.6; }
+  .psa-nelson-text { color:#ffc785 !important; font-weight:800; }
+  .psa-refresh { display:inline-flex; align-items:center; gap:8px; min-height:46px; border:1px solid #e8c96a; border-radius:999px; padding:12px 20px; background:#e8c96a; color:#0a0b12; font:800 15px DM Sans,sans-serif; cursor:pointer; }
+  .psa-refresh span { font-size:18px; line-height:1; } .psa-refresh span.is-spinning { animation:psa-spin .8s linear infinite; } @keyframes psa-spin { to { transform:rotate(360deg); } }
+  .psa-refresh:disabled { opacity:.7; cursor:wait; }
+  .psa-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:14px; margin-bottom:18px; }
+  .psa-metric { padding:18px; border:1px solid rgba(255,255,255,.14); border-radius:16px; background:#0d0f16; min-width:0; }
+  .psa-metric span, .psa-metric small { display:block; color:#d6d2c9; font-size:14px; line-height:1.45; }
+  .psa-metric strong { display:block; margin:10px 0 6px; color:#f2efe9; font:800 clamp(22px,2.6vw,30px)/1.15 Syne,sans-serif; overflow-wrap:anywhere; }
+  .psa-metric.is-gold { border-color:rgba(232,201,106,.45); } .psa-metric.is-gold strong { color:#f0da96; }
+  .psa-metric.is-live { border-color:rgba(107,240,160,.4); } .psa-metric.is-live strong { color:#7df5b0; }
+  .psa-metric.is-nelson { border-color:rgba(255,170,80,.55); background:#17120b; } .psa-metric.is-nelson strong, .psa-metric.is-nelson span { color:#ffc785; }
+  .psa-alert { margin-bottom:14px; padding:13px 16px; border:1px solid rgba(232,201,106,.45); border-radius:12px; background:rgba(232,201,106,.1); color:#f0da96; font-size:15px; }
+  .psa-alert.is-error { border-color:rgba(255,120,110,.5); background:rgba(224,92,92,.12); color:#ffc2bf; }
+  .psa-card { border:1px solid rgba(255,255,255,.14); border-radius:18px; background:#0d0f16; min-width:0; overflow:hidden; }
+  .psa-tabs { display:flex; gap:6px; padding:10px; border-bottom:1px solid rgba(255,255,255,.1); overflow-x:auto; }
+  .psa-tabs button { flex:0 0 auto; min-height:44px; padding:10px 16px; border:1px solid transparent; border-radius:10px; background:transparent; color:#d6d2c9; font:700 15px DM Sans,sans-serif; cursor:pointer; white-space:nowrap; }
+  .psa-tabs button.is-active { background:rgba(232,201,106,.14); border-color:rgba(232,201,106,.5); color:#f0da96; }
+  .psa-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; padding:20px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .psa-card-head h2 { margin:0; color:#f2efe9; font:700 20px Syne,sans-serif; }
+  .psa-card-head p { margin:6px 0 0; color:#d6d2c9; font-size:14px; line-height:1.5; max-width:520px; }
+  .psa-filters { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; }
+  .psa-filters label { display:flex; flex-direction:column; gap:5px; color:#d6d2c9; font-size:13px; font-weight:700; }
+  .psa-filters input[type=date], .psa-filters select { min-height:44px; border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:8px 10px; color:#f2efe9; background:#080910; color-scheme:dark; }
+  .psa-filters .psa-check { flex-direction:row; align-items:center; min-height:44px; gap:8px; color:#ffc785; }
+  .psa-filters .psa-check input { width:20px; height:20px; min-height:0; accent-color:#ffaa50; }
+  .psa-ghost { min-height:44px; padding:9px 14px; border:1px solid rgba(255,255,255,.22); border-radius:10px; background:transparent; color:#f2efe9; font:700 14px DM Sans,sans-serif; cursor:pointer; }
+  .psa-ghost:hover:not(:disabled) { border-color:#e8c96a; color:#f0da96; } .psa-ghost:disabled { opacity:.5; cursor:not-allowed; }
+  .psa-page-strip { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 20px; border-bottom:1px solid rgba(255,255,255,.08); color:#d6d2c9; font-size:14px; }
+  .psa-page-strip .is-in { color:#7df5b0; } .psa-page-strip .is-out { color:#ffb3b0; }
+  .psa-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .psa-table { width:100%; border-collapse:collapse; font-size:15px; }
+  .psa-table th { padding:14px 18px; color:#d6d2c9; font-size:13px; text-align:left; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; background:#0a0c13; }
+  .psa-table td { padding:15px 18px; border-top:1px solid rgba(255,255,255,.08); color:#f2efe9; vertical-align:top; }
+  .psa-table tbody tr:hover { background:rgba(255,255,255,.03); }
+  .psa-table tr.is-nelson { background:rgba(255,170,80,.07); box-shadow:inset 4px 0 0 #ffaa50; }
+  .psa-table td small { display:block; margin-top:5px; color:#c9c5bc; font-size:13px; line-height:1.45; }
+  .psa-date { color:#e6e1d6 !important; white-space:nowrap; }
+  .psa-movement { font:800 16px Syne,sans-serif; white-space:nowrap; } .psa-movement.is-in { color:#7df5b0; } .psa-movement.is-out { color:#ffb3b0; }
+  .psa-movement small { font-family:'DM Sans',sans-serif; font-weight:500; }
+  .psa-reason { display:block; max-width:280px; overflow-wrap:anywhere; }
+  .psa-reference { color:#d9b8ff !important; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+  .psa-origin { display:inline-block; max-width:260px; padding:5px 11px; border:1px solid rgba(255,255,255,.22); border-radius:999px; color:#e6e1d6; font-size:13px; font-weight:800; line-height:1.3; }
+  .psa-origin.is-organizer_withdrawal { border-color:rgba(107,240,160,.5); color:#7df5b0; background:rgba(107,240,160,.1); }
+  .psa-origin.is-nelson { border-color:#ffaa50; color:#1a1206; background:#ffc785; }
+  .psa-organizer { color:#d9b8ff !important; }
+  .psa-status { display:inline-block; padding:4px 10px; border-radius:999px; font-size:13px; font-weight:800; text-transform:capitalize; background:rgba(255,255,255,.1); color:#f2efe9; }
+  .psa-status.is-success { background:rgba(107,240,160,.16); color:#7df5b0; }
+  .psa-status.is-failed, .psa-status.is-reversed { background:rgba(255,120,110,.16); color:#ffb3b0; }
+  .psa-status.is-abandoned, .psa-status.is-pending, .psa-status.is-otp { background:rgba(232,201,106,.16); color:#f0da96; }
+  .psa-balance { color:#e6e1d6 !important; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .psa-loading { display:grid; place-items:center; min-height:260px; gap:12px; color:#d6d2c9; }
+  .psa-spinner { width:26px; height:26px; border:3px solid rgba(255,255,255,.2); border-top-color:#e8c96a; border-radius:50%; animation:psa-spin .8s linear infinite; }
+  .psa-empty { display:grid; place-items:center; min-height:220px; gap:8px; color:#d6d2c9; text-align:center; padding:20px; }
+  .psa-empty strong { color:#f2efe9; font:700 18px Syne,sans-serif; }
+  .psa-pager { padding:4px 16px; border-top:1px solid rgba(255,255,255,.1); }
+
+  /* Phones & small tablets: each row becomes a readable card. */
+  @media (max-width:760px) {
+    .psa-card-head { padding:16px; } .psa-filters { width:100%; } .psa-filters label { flex:1 1 140px; }
+    .psa-table thead { display:none; }
+    .psa-table, .psa-table tbody, .psa-table tr, .psa-table td { display:block; width:100%; }
+    .psa-table tr { padding:12px 16px; border-top:1px solid rgba(255,255,255,.1); }
+    .psa-table td { display:grid; grid-template-columns:104px minmax(0,1fr); gap:10px; padding:7px 0; border:0; white-space:normal; }
+    .psa-table td::before { content:attr(data-label); color:#c9c5bc; font:800 12px/1.4 'DM Sans',sans-serif; text-transform:uppercase; letter-spacing:.05em; padding-top:3px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .psa-spinner, .psa-refresh span.is-spinning { animation:none; } }
 `;
