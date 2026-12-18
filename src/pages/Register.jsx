@@ -609,7 +609,7 @@ input, button { font-family:var(--font-b); outline:none; }
 /* ── Form ── */
 .rg-form { display:flex; flex-direction:column; gap:16px; }
 .rg-label {
-  display:block; font-size:11px; font-weight:600; letter-spacing:.08em;
+  display:block; font-size:12px; font-weight:600; letter-spacing:.08em;
   text-transform:uppercase; color:var(--muted); margin-bottom:8px;
 }
 .rg-input {
@@ -631,7 +631,7 @@ input, button { font-family:var(--font-b); outline:none; }
 }
 .rg-eye:hover { color:var(--text); }
 
-.rg-hint { font-size:11px; margin-top:6px; }
+.rg-hint { font-size:12px; margin-top:6px; }
 .rg-hint.is-ok { color:var(--live); }
 .rg-hint.is-err { color:var(--danger); }
 /* Neutral helper copy — explains why we ask, without reading as an error. */
@@ -642,7 +642,7 @@ input, button { font-family:var(--font-b); outline:none; }
 .rg-sb { margin-bottom:4px; }
 .rg-sb-track { height:4px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:6px; }
 .rg-sb-fill { height:100%; border-radius:4px; transition:width .3s, background .3s; }
-.rg-sb-label { font-size:11px; font-weight:600; }
+.rg-sb-label { font-size:12px; font-weight:600; }
 
 /* ── Buttons ── */
 .rg-btn {
