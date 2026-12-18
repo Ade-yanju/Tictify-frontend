@@ -253,7 +253,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .pp-ring-core svg { width:clamp(24px,6vw,30px); height:clamp(24px,6vw,30px); }
 
 /* ── Copy ── */
-.pp-overline { color:var(--gold); font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:9px; }
+.pp-overline { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:9px; }
 .pp-h2 { font-family:var(--font-h); font-weight:800; font-size:clamp(21px,5.4vw,28px); letter-spacing:-.02em; line-height:1.15; margin-bottom:clamp(10px,2.5vw,14px); }
 .pp-h2-danger { color:var(--danger); }
 .pp-h2-warn { color:var(--gold); }
