@@ -174,12 +174,12 @@ img { display:block; }
 .fp-sub { font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:28px; }
 
 .fp-form { display:flex; flex-direction:column; gap:16px; }
-.fp-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.fp-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .fp-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .fp-input::placeholder { color:var(--muted); opacity:.75; }
 .fp-input:hover { border-color:var(--border-h); }
 .fp-input:focus { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
-.fp-field-err { font-size:11px; color:var(--danger); margin-top:6px; }
+.fp-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 .fp-error { padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
 
 .fp-cta { width:100%; margin-top:4px; padding:16px 24px; border-radius:999px; border:none; background:var(--gold); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
