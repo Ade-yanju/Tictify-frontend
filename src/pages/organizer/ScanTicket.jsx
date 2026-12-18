@@ -59,7 +59,7 @@ function Shell({ active, title, subtitle, standalone = false, eventId, children 
           <header className="gate-shell-intro"><p>Event scanner</p><h1>{title}</h1><span>{subtitle}</span></header>
           {children}
         </main>
-        <style>{`.gate-shell{min-height:100svh;background:#080910;color:#f0ede8;font-family:'DM Sans',sans-serif}.gate-shell-header{min-height:64px;padding:14px clamp(18px,4vw,42px);display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #ffffff14;background:#0d0f16}.gate-shell-header strong{display:block;font:800 19px Syne,sans-serif;color:#e8c96a}.gate-shell-header span{display:block;color:#7a7870;font-size:11px;margin-top:2px}.gate-shell-actions{display:flex;align-items:center;gap:14px}.gate-shell-actions>span{color:#aaa7a0;font-size:13px}.gate-shell-actions button{border:1px solid #ffffff20;background:transparent;border-radius:999px;color:#f0ede8;padding:8px 13px}.gate-shell-main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,52px) 18px}.gate-shell-intro{margin-bottom:26px}.gate-shell-intro p{color:#e8c96a;font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:700}.gate-shell-intro h1{font:800 clamp(26px,4vw,36px) Syne,sans-serif;margin:8px 0}.gate-shell-intro span{color:#aaa7a0;font-size:14px;line-height:1.6}@media(max-width:480px){.gate-shell-header{align-items:flex-start}.gate-shell-actions{display:block;text-align:right}.gate-shell-actions>span{display:block;margin-bottom:7px}}`}</style>
+        <style>{`.gate-shell{min-height:100svh;background:#080910;color:#f0ede8;font-family:'DM Sans',sans-serif}.gate-shell-header{min-height:64px;padding:14px clamp(18px,4vw,42px);display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #ffffff14;background:#0d0f16}.gate-shell-header strong{display:block;font:800 19px Syne,sans-serif;color:#e8c96a}.gate-shell-header span{display:block;color:#b4b0a6;font-size:12px;margin-top:2px}.gate-shell-actions{display:flex;align-items:center;gap:14px}.gate-shell-actions>span{color:#aaa7a0;font-size:13px}.gate-shell-actions button{border:1px solid #ffffff20;background:transparent;border-radius:999px;color:#f0ede8;padding:8px 13px}.gate-shell-main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,52px) 18px}.gate-shell-intro{margin-bottom:26px}.gate-shell-intro p{color:#e8c96a;font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:700}.gate-shell-intro h1{font:800 clamp(26px,4vw,36px) Syne,sans-serif;margin:8px 0}.gate-shell-intro span{color:#aaa7a0;font-size:14px;line-height:1.6}@media(max-width:480px){.gate-shell-header{align-items:flex-start}.gate-shell-actions{display:block;text-align:right}.gate-shell-actions>span{display:block;margin-bottom:7px}}`}</style>
       </div>
     );
   }
@@ -79,6 +79,8 @@ export default function ScanTicket({ standalone = false }) {
   const flushingRef = useRef(false);
 
   const [manualCode, setManualCode] = useState("");
+  /* ENTRY admits / re-admits; EXIT logs a guest stepping out (re-entry events) */
+  const [scanMode, setScanMode] = useState("ENTRY");
   const [processing, setProcessing] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [modal, setModal] = useState(null);
@@ -367,6 +369,16 @@ export default function ScanTicket({ standalone = false }) {
     setProcessing(true);
     const trimmed = code.trim();
 
+    const exitScan = scanMode === "EXIT" && gate?.allowReentry;
+
+    // Exit scans need the server (re-entry state lives there)
+    if (!online && exitScan) {
+      setModal({ type: "error", message: "Exit scans need an internet connection. Switch back to Entry mode, or reconnect." });
+      activeScanRef.current = true;
+      setTimeout(() => setProcessing(false), 600);
+      return;
+    }
+
     // Offline (known or last-known) → validate locally, queue for sync
     if (!online) {
       try {
@@ -383,6 +395,7 @@ export default function ScanTicket({ standalone = false }) {
         clientScanId,
         deviceId: deviceIdRef.current,
         token: standalone ? getGateToken() : getToken(),
+        mode: exitScan ? "EXIT" : "ENTRY",
       });
 
       // keep the local manifest baseline fresh + never re-send this scan
@@ -400,11 +413,19 @@ export default function ScanTicket({ standalone = false }) {
           ? ` · ${res.remaining} of ${res.groupSize} entries left on this ticket`
           : "";
 
+      const kindLabel = { INVITE: "Invited guest", COMPLIMENTARY: "Complimentary", PARTNER: "Partner" }[res.guestKind];
+      const details = (res.answers || [])
+        .filter((a) => a.value)
+        .map((a) => `${a.label}: ${a.value}`)
+        .join(" · ");
       setModal({
         type: "success",
+        title: res.exited ? "Exit Recorded" : res.reentry ? "Welcome Back" : undefined,
         message: `${res.message || "Ticket verified successfully"}${
-          res.attendee ? ` — ${res.attendee}` : ""
-        }${groupInfo}`,
+          res.guestName || res.attendee ? ` — ${res.guestName || res.attendee}` : ""
+        }${kindLabel ? ` (${kindLabel})` : ""}${res.exited ? "" : groupInfo}${
+          res.reentryCount ? ` · ${res.reentryCount} re-entr${res.reentryCount === 1 ? "y" : "ies"} so far` : ""
+        }${details ? `\n${details}` : ""}`,
       });
 
       await stopCamera();
@@ -469,6 +490,32 @@ export default function ScanTicket({ standalone = false }) {
       )}
 
       <div className="sct-stage">
+        {gate?.allowReentry && (
+          <div className="sct-mode" role="radiogroup" aria-label="Scan mode">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={scanMode === "ENTRY"}
+              className={scanMode === "ENTRY" ? "is-active is-entry" : ""}
+              onClick={() => setScanMode("ENTRY")}
+            >
+              ⬇ Entry / re-entry
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={scanMode === "EXIT"}
+              className={scanMode === "EXIT" ? "is-active is-exit" : ""}
+              onClick={() => setScanMode("EXIT")}
+            >
+              ⬆ Exit
+            </button>
+            <span className="sct-mode-note">
+              Re-entry is on · {gate.guestsInside ?? 0} inside now
+            </span>
+          </div>
+        )}
+
         {!online && (
           <div className="sct-offline-banner" role="status">
             <span className="sct-offline-dot" aria-hidden="true" />
@@ -672,7 +719,7 @@ function SyncSummary({ synced, conflicts = [], onClose }) {
 }
 
 /* ================= MODAL ================= */
-function Modal({ type, message, offline, onClose }) {
+function Modal({ type, message, offline, onClose, title }) {
   return (
     <div className="sct-overlay">
       <div className={`sct-modal ${type === "error" ? "is-error" : "is-success"}`}>
@@ -685,11 +732,11 @@ function Modal({ type, message, offline, onClose }) {
         </div>
         {offline && <span className="sct-modal-tag">OFFLINE CHECK</span>}
         <h3>
-          {type === "error"
+          {title || (type === "error"
             ? "Access Denied"
-            : "Access Granted"}
+            : "Access Granted")}
         </h3>
-        <p>{message}</p>
+        <p style={{ whiteSpace: "pre-line" }}>{message}</p>
         <button
           className="sct-btn sct-btn-gold"
           onClick={onClose}
@@ -707,6 +754,11 @@ function Modal({ type, message, offline, onClose }) {
 const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+.sct-mode { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; padding:6px; border:1px solid #e6dff0; border-radius:14px; background:#fff; }
+.sct-mode button { flex:1 1 140px; min-height:48px; padding:10px 14px; border:1px solid #d9cfe6; border-radius:10px; background:#fff; color:#2b203a; font:800 15px 'DM Sans', sans-serif; cursor:pointer; }
+.sct-mode button.is-entry { background:#157a52; border-color:#157a52; color:#fff; }
+.sct-mode button.is-exit { background:#b3455d; border-color:#b3455d; color:#fff; }
+.sct-mode-note { flex:1 1 100%; padding:0 4px 2px; color:#4a3d5a; font-size:14px; font-weight:600; }
 :root {
   --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
@@ -755,7 +807,7 @@ input { font-family:var(--font-b); }
 /* ── Live gate strip ── */
 .sct-gate { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(14px,3vw,18px) clamp(16px,3vw,20px); margin-bottom:16px; }
 .sct-gate-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.sct-gate-live { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--live); }
+.sct-gate-live { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--live); }
 .sct-gate-dot { width:8px; height:8px; border-radius:50%; background:var(--live); animation:sctGatePulse 1.8s ease-in-out infinite; }
 .sct-gate-nums { font-family:var(--font-h); font-variant-numeric:tabular-nums; display:inline-flex; align-items:baseline; gap:5px; }
 .sct-gate-nums strong { font-weight:800; font-size:clamp(20px,4vw,26px); color:var(--text); letter-spacing:-.01em; }
@@ -793,11 +845,11 @@ input { font-family:var(--font-b); }
 .sct-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
 .sct-scanner-card .sct-btn { margin-top:14px; }
 
-.sct-divider { display:flex; align-items:center; gap:14px; margin:22px 0; color:var(--muted); font-size:11.5px; font-weight:600; letter-spacing:.16em; }
+.sct-divider { display:flex; align-items:center; gap:14px; margin:22px 0; color:var(--muted); font-size:12px; font-weight:600; letter-spacing:.16em; }
 .sct-divider::before, .sct-divider::after { content:''; flex:1; height:1px; background:var(--border); }
 
 .sct-form { display:flex; flex-direction:column; gap:12px; }
-.sct-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.sct-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .sct-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; outline:none; transition:border-color .2s, box-shadow .2s; }
 .sct-input::placeholder { color:var(--muted); }
 .sct-input:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
@@ -836,10 +888,10 @@ input { font-family:var(--font-b); }
 .sct-note strong { color:var(--text); }
 
 /* ── Offline modal tag + conflicts list ── */
-.sct-modal-tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:3px 10px; margin-bottom:10px; }
+.sct-modal-tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:3px 10px; margin-bottom:10px; }
 .sct-conflicts { list-style:none; text-align:left; margin:0 0 20px; padding:0; display:flex; flex-direction:column; gap:8px; max-height:180px; overflow-y:auto; }
 .sct-conflicts li { font-size:12.5px; color:var(--muted); line-height:1.5; background:rgba(224,92,92,.08); border:1px solid rgba(224,92,92,.25); border-radius:8px; padding:8px 10px; overflow-wrap:anywhere; }
-.sct-conflicts code { color:var(--danger); font-size:11.5px; }
+.sct-conflicts code { color:var(--danger); font-size:12px; }
 
 /* ══════════ RESPONSIVE ══════════ */
 @media (max-width:1023px) {
