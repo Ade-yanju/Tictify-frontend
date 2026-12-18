@@ -27,6 +27,7 @@ export async function scanTicket(code, eventId, opts = {}) {
         eventId,
         clientScanId: opts.clientScanId,
         deviceId: opts.deviceId,
+        ...(opts.mode === "EXIT" ? { mode: "EXIT" } : {}),
       }),
     });
   } catch {
