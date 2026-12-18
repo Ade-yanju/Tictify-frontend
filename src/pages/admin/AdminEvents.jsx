@@ -59,6 +59,7 @@ const NAV = [
     ),
   },
   { label: "Feedback", path: "/admin/feedback", icon: "mail" },
+  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -869,7 +870,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-table-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
 .aev-table-scroll { overflow-x:auto; }
 .aev-table { width:100%; min-width:640px; border-collapse:collapse; }
-.aev-th { padding:14px 18px; text-align:left; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border); white-space:nowrap; }
+.aev-th { padding:14px 18px; text-align:left; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border); white-space:nowrap; }
 .aev-tr { border-bottom:1px solid var(--border); transition:background .2s; }
 .aev-tr:last-child { border-bottom:none; }
 .aev-tr:hover { background:rgba(255,255,255,0.03); }
@@ -882,9 +883,9 @@ button, input, select { font-family:var(--font-b); }
 .aev-tickets-num { font-variant-numeric:tabular-nums; font-size:13px; }
 .aev-ticket-bar { height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; min-width:100px; }
 .aev-ticket-fill { height:100%; background:var(--gold); border-radius:3px; transition:width .4s ease; }
-.aev-tickets-left { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.aev-tickets-left { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .aev-tickets-left.is-out { color:var(--danger); font-weight:600; }
-.aev-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:11px; letter-spacing:.06em; white-space:nowrap; display:inline-block; }
+.aev-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; display:inline-block; }
 .aev-badge.is-live { background:var(--live); color:#080910; }
 .aev-badge.is-ended { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
 .aev-badge.is-upcoming { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(232,201,106,.35); }
@@ -898,7 +899,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-recount-btn { background:transparent; border:1px solid var(--border-h); color:var(--text); font-size:12px; font-weight:600; padding:7px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; transition:background .2s, border-color .2s, color .2s; }
 .aev-recount-btn:hover:not(:disabled) { border-color:var(--gold); color:var(--gold); background:var(--gold-dim); }
 .aev-recount-btn:disabled { opacity:.5; cursor:not-allowed; }
-.aev-recount-note { font-size:11px; color:var(--live); line-height:1.45; max-width:180px; }
+.aev-recount-note { font-size:12px; color:var(--live); line-height:1.45; max-width:180px; }
 .aev-recount-note.is-err { color:var(--danger); }
 .aev-overlay { position:fixed; inset:0; z-index:3000; background:rgba(8,9,16,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
 .aev-modal { width:min(100%,420px); background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:clamp(24px,5vw,32px); animation:aev-fade .3s ease; }
@@ -907,7 +908,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-modal-title.is-ok { color:var(--live); }
 .aev-modal-event { font-weight:600; font-size:14px; margin-bottom:10px; overflow-wrap:anywhere; }
 .aev-modal-text { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:18px; }
-.aev-modal-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.aev-modal-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .aev-modal-input { width:100%; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 14px; color:var(--text); font-size:14px; font-family:var(--font-b); outline:none; resize:vertical; transition:border-color .2s, box-shadow .2s; }
 .aev-modal-input:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
 .aev-modal-error { color:var(--danger); font-size:13px; margin-top:10px; }
@@ -938,7 +939,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-kpi-icon { width:40px; height:40px; border-radius:12px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; flex:0 0 auto; }
 .aev-kpi-icon svg { width:18px; height:18px; }
 .aev-kpi-content { min-width:0; }
-.aev-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.aev-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .aev-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,22px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 
 /* ── Loading / skeleton ── */
