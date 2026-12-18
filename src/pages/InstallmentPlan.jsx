@@ -135,14 +135,14 @@ export default function InstallmentPlan() {
 const CSS = `
 .ip-page { min-height:100vh; display:grid; place-items:center; padding:28px 16px; background:#080910; color:#F0EDE8; font-family:DM Sans, sans-serif; }
 .ip-card { width:min(100%, 560px); padding:clamp(24px,5vw,44px); border:1px solid rgba(255,255,255,.1); border-radius:24px; background:#0d0f16; box-shadow:0 24px 80px rgba(0,0,0,.3); }
-.ip-kicker { color:#E8C96A; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.ip-kicker { color:#E8C96A; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
 .ip-card h1 { margin-top:12px; font:700 clamp(26px,5vw,38px)/1.1 Syne, sans-serif; }
-.ip-sub { margin-top:10px; color:#8B887E; font-size:15px; }
+.ip-sub { margin-top:10px; color:#b4b0a6; font-size:15px; }
 .ip-event { display:grid; gap:5px; margin:28px 0 20px; padding:16px; border-left:3px solid #E8C96A; background:rgba(255,255,255,.04); }
-.ip-event span, .ip-help, .ip-message, .ip-reference { color:#8B887E; font-size:13px; line-height:1.6; }
+.ip-event span, .ip-help, .ip-message, .ip-reference { color:#b4b0a6; font-size:13px; line-height:1.6; }
 .ip-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:24px; }
 .ip-grid div { display:grid; gap:5px; padding:13px; border:1px solid rgba(255,255,255,.08); border-radius:12px; }
-.ip-grid span, .ip-label { color:#8B887E; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+.ip-grid span, .ip-label { color:#b4b0a6; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
 .ip-grid strong { color:#E8C96A; font-size:15px; }
 .ip-label { display:block; margin-bottom:8px; }
 .ip-input { width:100%; padding:14px 15px; border:1px solid rgba(255,255,255,.16); border-radius:12px; background:#080910; color:#F0EDE8; font-size:17px; }
@@ -151,6 +151,6 @@ const CSS = `
 .ip-button { width:100%; margin-top:16px; padding:15px 20px; border:0; border-radius:999px; background:linear-gradient(135deg,#E8C96A,#F5E196); color:#080910; font-weight:700; cursor:pointer; }
 .ip-button:disabled { opacity:.6; cursor:wait; }
 .ip-message { margin-top:18px; }
-.ip-reference { margin-top:24px; font-size:11px; }
+.ip-reference { margin-top:24px; font-size:12px; }
 @media (max-width:480px) { .ip-grid { grid-template-columns:1fr; } }
 `;
