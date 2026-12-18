@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
+import { Paged } from "../components/Pagination";
 import PublicOrganizerAttribution from "../components/PublicOrganizerAttribution";
 
 const logo = "/logo.png";
@@ -390,10 +391,14 @@ export default function PublicEvents() {
             </div>
           )}
 
-          <div className="pe-grid">
-            {loading
-              ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
-              : filteredEvents.map((ev, i) => (
+          {loading ? (
+            <div className="pe-grid">
+              {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
+            </div>
+          ) : (
+            <Paged items={filteredEvents} perPage={12} perPageOptions={[12, 24, 48]} label="events">{(rows) => (
+              <div className="pe-grid">
+                {rows.map((ev, i) => (
                   <EventCard
                     key={ev._id}
                     event={ev}
@@ -401,7 +406,9 @@ export default function PublicEvents() {
                     onClick={(id) => navigate(`/events/${id}`)}
                   />
                 ))}
-          </div>
+              </div>
+            )}</Paged>
+          )}
 
           {!loading && filteredEvents.length === 0 && !error && (
             <div className="pe-empty">
@@ -463,7 +470,7 @@ img { display:block; }
 
 /* ── Hero ── */
 .pe-hero { padding:clamp(40px,7vw,84px) 0 clamp(24px,4vw,44px); }
-.pe-kicker { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-h); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.22); padding:7px 14px; border-radius:999px; margin-bottom:22px; }
+.pe-kicker { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.22); padding:7px 14px; border-radius:999px; margin-bottom:22px; }
 .pe-kicker-dot { width:6px; height:6px; border-radius:50%; background:var(--live); animation:pePulse 2s ease-in-out infinite; }
 .pe-title { font-family:var(--font-h); font-weight:800; font-size:clamp(34px,6.6vw,72px); line-height:1.05; letter-spacing:-.02em; color:var(--text); margin-bottom:16px; text-wrap:balance; }
 .pe-title em { font-style:normal; color:var(--gold); }
@@ -490,7 +497,7 @@ img { display:block; }
 .pe-cat.is-active { background:var(--gold); border-color:var(--gold); color:#080910; font-weight:700; }
 
 /* ── Card city label ── */
-.pe-card-city { align-self:flex-start; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.25); padding:3px 10px; border-radius:999px; }
+.pe-card-city { align-self:flex-start; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.25); padding:3px 10px; border-radius:999px; }
 
 /* ── Main / results ── */
 .pe-main { flex:1; padding-bottom:clamp(48px,8vw,96px); }
@@ -520,7 +527,7 @@ img { display:block; }
 .pe-card-media .pe-card-shade, .pe-card-media .pe-card-status, .pe-card-media .pe-card-price { z-index:2; }
 
 /* badges */
-.pe-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-family:var(--font-h); font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.pe-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
 .pe-badge-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
 .pe-badge-upcoming { background:rgba(232,201,106,.16); color:var(--gold); }
 .pe-badge-live { background:rgba(107,240,160,.16); color:var(--live); }
@@ -528,11 +535,11 @@ img { display:block; }
 .pe-badge-sold { background:rgba(224,92,92,.16); color:var(--danger); }
 
 .tictify-host { display:flex; align-items:center; gap:8px; min-width:0; }
-.tictify-host-avatar { display:grid; width:27px; height:27px; flex:0 0 27px; place-items:center; overflow:hidden; border:1px solid rgba(232,201,106,.32); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:9px; font-weight:800; }
+.tictify-host-avatar { display:grid; width:27px; height:27px; flex:0 0 27px; place-items:center; overflow:hidden; border:1px solid rgba(232,201,106,.32); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:12px; font-weight:800; }
 .tictify-host-avatar img { width:100%; height:100%; object-fit:cover; }
 .tictify-host-copy { display:flex; min-width:0; flex-direction:column; gap:1px; }
-.tictify-host-copy small { color:var(--muted); font-size:10px; line-height:1.1; }
-.tictify-host-copy strong { overflow:hidden; color:var(--text); font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.tictify-host-copy small { color:var(--muted); font-size:12px; line-height:1.1; }
+.tictify-host-copy strong { overflow:hidden; color:var(--text); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .tictify-host.is-compact { margin-top:1px; }
 
 /* card body */
