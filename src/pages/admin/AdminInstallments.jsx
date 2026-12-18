@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminShell from "../../components/AdminShell";
+import { Paged } from "../../components/Pagination";
 import { getToken, logout } from "../../services/authService";
 
 const API = `${import.meta.env.VITE_API_URL || ""}/api/installments/admin/list`;
@@ -118,13 +119,14 @@ export default function AdminInstallments() {
               <span>{plans.length ? "Try a different status or search term." : "New installment reservations will appear here."}</span>
             </div>
           ) : (
+            <Paged items={visiblePlans} perPage={20} label="plans">{(rows) => (
             <div className="ain-table-wrap">
               <table className="ain-table">
                 <thead>
                   <tr><th>Event</th><th>Guest</th><th>Organizer</th><th>Due</th><th className="ain-number">Paid</th><th className="ain-number">Balance</th><th>Status</th></tr>
                 </thead>
                 <tbody>
-                  {visiblePlans.map((plan) => (
+                  {rows.map((plan) => (
                     <tr key={plan._id || plan.reference}>
                       <td data-label="Event"><strong>{plan.event?.title || plan.eventTitle || "Untitled event"}</strong><small>{plan.reference}</small></td>
                       <td data-label="Guest"><strong>{plan.name || "Guest"}</strong><small>{plan.email || "—"}</small></td>
@@ -138,6 +140,7 @@ export default function AdminInstallments() {
                 </tbody>
               </table>
             </div>
+            )}</Paged>
           )}
         </section>
       </div>
