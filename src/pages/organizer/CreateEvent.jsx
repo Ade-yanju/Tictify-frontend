@@ -9,6 +9,10 @@ import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
 import OrganizerChrome from "../../components/OrganizerChrome";
 import TictifyLoader from "../../components/TictifyLoader";
+import GuestRegistrationSettings, {
+  EMPTY_GUEST_SETTINGS,
+  guestSettingsPayload,
+} from "../../components/GuestRegistrationSettings";
 import { getToken } from "../../services/authService";
 
 function injectStyles(id, content) {
@@ -116,6 +120,7 @@ export default function CreateEvent() {
   const [installmentsEnabled, setInstallmentsEnabled] = useState(false);
   const [installmentMinimumPercent, setInstallmentMinimumPercent] = useState(30);
   const [installmentDueAt, setInstallmentDueAt] = useState("");
+  const [guestSettings, setGuestSettings] = useState(EMPTY_GUEST_SETTINGS);
   const [templates, setTemplates] = useState([]);
   useEffect(() => { fetch(`${import.meta.env.VITE_API_URL}/api/events/templates`).then(r => r.json()).then(data => setTemplates(Array.isArray(data) ? data : [])).catch(() => {}); }, []);
 
@@ -249,6 +254,7 @@ export default function CreateEvent() {
         ...(eventType === "PAID" && installmentsEnabled && installmentDueAt
           ? { installmentDueAt }
           : {}),
+        ...guestSettingsPayload(guestSettings),
         ticketTypes: form.ticketTypes.map((t) => ({
           name: t.name,
           quantity: Number(t.quantity),
@@ -828,6 +834,12 @@ export default function CreateEvent() {
             </div>
           )}
 
+          {/* GUEST REGISTRATION & CHECK-IN */}
+          <div className="cev-block">
+            <p className="cev-label">Guest registration &amp; check-in</p>
+            <GuestRegistrationSettings value={guestSettings} onChange={setGuestSettings} />
+          </div>
+
           {/* AFFILIATES */}
           <div className="cev-block">
             <p className="cev-label">Affiliates</p>
@@ -1050,7 +1062,7 @@ input, textarea, select { font-family:var(--font-b); }
 /* ── Form blocks ── */
 .cev-form { display:flex; flex-direction:column; gap:22px; min-width:0; }
 .cev-block { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.6vw,24px); }
-.cev-label { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+.cev-label { font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
 
 /* toggle */
 .cev-toggle { display:flex; gap:8px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:999px; padding:5px; }
@@ -1084,7 +1096,7 @@ input, textarea, select { font-family:var(--font-b); }
 .cev-span2 { grid-column:1 / -1; }
 @media (max-width:560px) { .cev-grid { grid-template-columns:1fr; } }
 .cev-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
-.cev-field-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.cev-field-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .cev-input { width:100%; padding:13px 15px; background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; outline:none; color-scheme:dark; transition:border-color .2s, box-shadow .2s; }
 .cev-input::placeholder { color:var(--muted); }
 .cev-input:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
@@ -1100,7 +1112,7 @@ input, textarea, select { font-family:var(--font-b); }
 .cev-tickets { display:flex; flex-direction:column; gap:10px; }
 .cev-ticket { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; transition:border-color .25s; }
 .cev-ticket:hover { border-color:var(--border-h); }
-.cev-ticket-tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+.cev-ticket-tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); padding:3px 10px; border-radius:999px; margin-bottom:10px; }
 .cev-ticket-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:10px; }
 .cev-add { margin-top:12px; width:100%; background:transparent; border:1.5px dashed rgba(232,201,106,.45); color:var(--gold); padding:12px; border-radius:var(--r-sm); font-weight:600; font-size:13.5px; transition:background .25s, border-color .25s; }
 .cev-add-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -1110,13 +1122,13 @@ input, textarea, select { font-family:var(--font-b); }
 .cev-add:hover { background:var(--gold-dim); border-color:var(--gold); }
 
 /* ── Preview card ── */
-.cev-preview-eyebrow { font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.cev-preview-eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
 .cev-preview-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.4); }
 .cev-preview-banner { position:relative; aspect-ratio:16/9; background:var(--card); display:grid; place-items:center; overflow:hidden; }
 .cev-preview-banner img { width:100%; height:100%; object-fit:cover; display:block; }
 .cev-preview-banner-empty { color:var(--muted); }
 .cev-preview-banner-empty svg { width:34px; height:34px; opacity:.6; }
-.cev-chip { position:absolute; top:12px; left:12px; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:4px 11px; border-radius:999px; backdrop-filter:blur(8px); }
+.cev-chip { position:absolute; top:12px; left:12px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:4px 11px; border-radius:999px; backdrop-filter:blur(8px); }
 .cev-chip.is-paid { background:rgba(232,201,106,.9); color:#080910; }
 .cev-chip.is-free { background:rgba(107,240,160,.9); color:#080910; }
 .cev-preview-body { padding:18px; }
@@ -1151,19 +1163,19 @@ input, textarea, select { font-family:var(--font-b); }
 .cev-sw-ic { font-size:17px; line-height:1.2; margin-bottom:4px; }
 .cev-sw-name { font-family:var(--font-h); font-weight:700; font-size:13px; color:var(--text); }
 .cev-sw-card.is-selected .cev-sw-name { color:var(--gold); }
-.cev-sw-desc { font-size:11.5px; color:var(--muted); line-height:1.45; }
+.cev-sw-desc { font-size:12px; color:var(--muted); line-height:1.45; }
 .cev-sw-custom { margin-top:12px; }
-.cev-sw-err { font-size:11.5px; color:var(--danger); margin-top:6px; line-height:1.45; }
+.cev-sw-err { font-size:12px; color:var(--danger); margin-top:6px; line-height:1.45; }
 .cev-sw-preview { margin-top:14px; font-size:13px; color:var(--text); line-height:1.55; }
 .cev-sw-preview strong { color:var(--gold); font-weight:700; }
 .cev-sw-preview-empty { color:var(--muted); }
-.cev-sw-help { margin-top:6px; font-size:11.5px; color:var(--muted); line-height:1.5; }
+.cev-sw-help { margin-top:6px; font-size:12px; color:var(--muted); line-height:1.5; }
 @media (max-width:640px) {
   .cev-sw-row { grid-template-columns:1fr; }
 }
 
 .cev-bfit { margin-top:14px; }
-.cev-bfit-title { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.cev-bfit-title { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .cev-bfit-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .cev-bfit-card { display:flex; flex-direction:column; gap:3px; text-align:left; padding:10px; background:rgba(255,255,255,.03); border:1.5px solid var(--border); border-radius:var(--r-sm); transition:border-color .2s, background .2s; }
 .cev-bfit-card:hover { border-color:var(--border-h); }
@@ -1172,7 +1184,7 @@ input, textarea, select { font-family:var(--font-b); }
 .cev-bfit-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
 .cev-bfit-name { font-family:var(--font-h); font-weight:700; font-size:13px; color:var(--text); }
 .cev-bfit-card.is-selected .cev-bfit-name { color:var(--gold); }
-.cev-bfit-desc { font-size:11.5px; color:var(--muted); line-height:1.45; }
+.cev-bfit-desc { font-size:12px; color:var(--muted); line-height:1.45; }
 .cev-preview-banner .cev-chip { z-index:2; }
 img.cev-bimg-back { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(18px) saturate(1.1); transform:scale(1.15); opacity:.55; }
 img.cev-bimg-front { position:relative; z-index:1; width:100%; height:100%; object-fit:contain; display:block; }
