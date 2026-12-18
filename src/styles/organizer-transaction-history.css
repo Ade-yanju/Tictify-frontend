@@ -13,7 +13,7 @@
 .odb-kicker {
   margin: 0 0 7px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -67,7 +67,7 @@
 .odb-tx-summary-card span {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -113,7 +113,7 @@
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   transition: color .2s ease, border-color .2s ease, background .2s ease;
 }
 
@@ -194,7 +194,7 @@
 .odb-tx-main small {
   margin-top: 5px;
   color: rgba(154, 148, 160, .68);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .odb-tx-value {
@@ -230,7 +230,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, .07);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: capitalize;
@@ -302,7 +302,7 @@
   }
 
   .odb-tx-summary-card span {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .odb-tx-summary-card strong {
