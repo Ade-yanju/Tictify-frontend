@@ -121,7 +121,7 @@ const CSS = `
   .fb-close { position:absolute; top:18px; right:18px; display:inline-flex; align-items:center; gap:7px; border:1px solid #ffffff26; background:#ffffff0a; color:#d8d0c8; border-radius:999px; padding:8px 12px; cursor:pointer; font:600 12px inherit; transition:background .2s,border-color .2s,color .2s; }
   .fb-close span:first-child { font-size:22px; line-height:.7; font-weight:300; }
   .fb-close:hover,.fb-cancel:hover { color:#fff; border-color:#e8c96a88; background:#e8c96a12; }
-  .fb-kicker { color:#e8c96a; text-transform:uppercase; letter-spacing:2px; font-size:11px; font-weight:800; }
+  .fb-kicker { color:#e8c96a; text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:800; }
   .fb-card h1 { font:800 clamp(30px,5vw,48px)/1.05 Syne,sans-serif; margin:12px 0; letter-spacing:-.04em; }
   .fb-card>p { color:#aaa7a0; line-height:1.6; max-width:620px; }
   .fb-optional { font-size:13px; margin-top:8px; color:#8e8994!important; }
