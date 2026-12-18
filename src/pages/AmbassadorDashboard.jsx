@@ -294,7 +294,7 @@ img { display:block; }
 
 /* ── Invite hero card ── */
 .amb-invite { background:linear-gradient(180deg, var(--gold-dim), var(--card) 70%); border:1px solid rgba(232,201,106,.35); border-radius:var(--r); padding:clamp(24px,5vw,40px); text-align:center; animation:ambFadeUp .45s ease both; }
-.amb-invite-label { font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+.amb-invite-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
 .amb-code { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,8vw,52px); letter-spacing:.06em; color:var(--text); overflow-wrap:anywhere; line-height:1.1; }
 .amb-invite-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px; }
 .amb-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-weight:700; font-size:13.5px; padding:12px 22px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
@@ -316,11 +316,11 @@ img { display:block; }
 .amb-kpi-icon.is-gold { background:var(--gold-dim); color:var(--gold); }
 .amb-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
 .amb-kpi-content { min-width:0; }
-.amb-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.5; }
+.amb-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.5; }
 .amb-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(20px,3vw,27px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 .amb-kpi-value-gold { color:var(--gold); }
 .amb-kpi-earned { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:6px; }
-.amb-kpi-sub { font-size:11.5px; color:var(--muted); opacity:.8; line-height:1.5; margin-top:4px; }
+.amb-kpi-sub { font-size:12px; color:var(--muted); opacity:.8; line-height:1.5; margin-top:4px; }
 
 /* ── Commission withdrawal ── */
 .amb-withdraw { display:flex; justify-content:center; animation:ambFadeUp .55s ease both; }
