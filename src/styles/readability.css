@@ -13,8 +13,44 @@ body {
 :root {
   --text: #F2EFE9 !important;
   --text-2: #C9C5BC !important;
-  --muted: #AAA69D !important;
-  --text-dim: #77736B !important;
+  --muted: #B8B4AA !important;
+  --text-dim: #A29E95 !important;
+}
+
+/* ───── Responsive safety net (all screens and devices) ───── */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, video, canvas, svg, iframe { max-width: 100%; height: auto; }
+:where(h1, h2, h3, h4, p, li) { overflow-wrap: break-word; }
+
+/* Wide tables scroll inside their card instead of breaking the page. */
+:where(table) { max-width: 100%; }
+:where(.table-wrap, [class$="-table-wrap"], [class*="-table-wrap "]) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Placeholder text must stay legible against dark and light inputs. */
+::placeholder { color: #9d998f; opacity: 1; }
+
+/* Visible keyboard focus everywhere. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #E8C96A;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  /* Prevent iOS zoom-on-focus and keep tap targets comfortable. */
+  body :where(input, select, textarea) { font-size: 16px !important; }
+  body :where(button, [role="button"], a.btn) { min-height: 44px; }
+  /* Card grids whose minimum column is wider than a small phone collapse
+     to one column instead of overflowing sideways. */
+  .mev-grid, .oes-grid, .ses-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .tks-kpis, .odb-kpis, .psa-kpis, .dfr-kpis, .ins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 360px) {
+  .tks-kpis, .odb-kpis, .psa-kpis, .dfr-kpis, .ins-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
 body :where(input, select, textarea, button) {
@@ -41,7 +77,9 @@ body :where(input, select, textarea) {
   .asa-page,
   .aam-page,
   .aaf-page,
-  .afb-page
+  .afb-page,
+  .psa-page,
+  .aad-page
 ) {
   font-size: 1rem;
 }
