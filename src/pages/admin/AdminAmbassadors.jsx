@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
+import { Paged } from "../../components/Pagination";
 import { getToken, logout } from "../../services/authService";
 
 function injectStyles(id, content) {
@@ -37,6 +38,7 @@ const NAV = [
     ),
   },
   { label: "Feedback", path: "/admin/feedback", icon: "mail" },
+  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
 ];
 
 const STATUSES = ["ALL", "APPLIED", "APPROVED", "REJECTED", "REVOKED"];
@@ -292,8 +294,9 @@ export default function AdminAmbassadors() {
               <p className="aam-empty-text">No ambassador applications</p>
             </div>
           ) : (
+            <Paged items={filtered} perPage={12} label="ambassadors">{(rows) => (
             <div className="aam-grid">
-              {filtered.map((amb) => (
+              {rows.map((amb) => (
                 <div
                   key={amb._id}
                   className="aam-card"
@@ -375,6 +378,7 @@ export default function AdminAmbassadors() {
                 </div>
               ))}
             </div>
+            )}</Paged>
           )}
         </section>
       </Shell>
@@ -695,7 +699,7 @@ button, input, select { font-family:var(--font-b); }
 .aam-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
 .aam-kpi-icon.is-danger { background:rgba(224,92,92,.12); color:var(--danger); }
 .aam-kpi-content { min-width:0; }
-.aam-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.aam-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .aam-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,24px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 
 /* ── Success alert ── */
@@ -704,7 +708,7 @@ button, input, select { font-family:var(--font-b); }
 
 /* ── Filter ── */
 .aam-filter { display:flex; flex-direction:column; gap:10px; }
-.aam-filter-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.aam-filter-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .aam-filter-btns { display:flex; gap:8px; flex-wrap:wrap; }
 .aam-filter-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:12.5px; font-weight:600; letter-spacing:.04em; transition:color .2s, background .2s, border-color .2s; }
 .aam-filter-btn:hover { color:var(--text); border-color:var(--border-h); }
@@ -729,7 +733,7 @@ button, input, select { font-family:var(--font-b); }
 .aam-hint { font-size:12px; color:var(--gold); font-weight:600; }
 
 /* ── Badges ── */
-.aam-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:11px; letter-spacing:.06em; white-space:nowrap; }
+.aam-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
 .aam-badge.is-applied { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(232,201,106,.35); }
 .aam-badge.is-approved { background:var(--live); color:#080910; }
 .aam-badge.is-rejected { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
@@ -756,13 +760,13 @@ button, input, select { font-family:var(--font-b); }
 .aam-lb-rank.is-3 { background:rgba(205,140,90,.85); border-color:rgba(205,140,90,.85); color:#080910; }
 .aam-lb-who { display:flex; flex-direction:column; gap:3px; min-width:140px; flex:1 1 160px; }
 .aam-lb-name { font-family:var(--font-h); font-weight:700; font-size:14px; overflow-wrap:anywhere; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.aam-lb-revoked-badge { font-family:var(--font-b); font-size:10px; font-weight:700; letter-spacing:.08em; color:var(--danger); background:rgba(224,92,92,.15); border:1px solid rgba(224,92,92,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
+.aam-lb-revoked-badge { font-family:var(--font-b); font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--danger); background:rgba(224,92,92,.15); border:1px solid rgba(224,92,92,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
 .aam-lb-uni { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
 .aam-lb-who .aam-code-badge { margin-top:2px; }
 .aam-lb-stats { display:flex; gap:clamp(12px,2vw,26px); flex-wrap:wrap; flex:2 1 260px; }
 .aam-lb-stat { display:flex; flex-direction:column; gap:2px; min-width:64px; }
 .aam-lb-num { font-family:var(--font-h); font-weight:700; font-size:14px; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.aam-lb-cap { font-size:10.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+.aam-lb-cap { font-size:12px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
 .aam-lb-actions { flex:0 0 auto; margin-left:auto; }
 
 /* ── Empty state ── */
@@ -780,7 +784,7 @@ button, input, select { font-family:var(--font-b); }
 .aam-modal-close:hover { border-color:var(--border-h); }
 .aam-modal-body { padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:22px; }
 .aam-section { display:flex; flex-direction:column; gap:6px; }
-.aam-section-title { font-size:11px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
+.aam-section-title { font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
 .aam-detail { display:flex; justify-content:space-between; gap:12px; font-size:14px; padding:8px 0; border-bottom:1px solid var(--border); }
 .aam-detail:last-child { border-bottom:none; }
 .aam-detail-label { color:var(--muted); }
