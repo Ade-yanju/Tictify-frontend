@@ -48,7 +48,7 @@
   --text: #F2EFE9;
   --text-2: #C9C5BC; /* secondary: subheads, meta */
   --muted: #AAA69D; /* tertiary: captions, placeholders */
-  --text-dim: #77736B; /* disabled */
+  --text-dim: #A29E95; /* disabled — kept legible (WCAG AA on ink) */
   --on-gold: #0A0B12; /* text on a gold fill */
 
   /* ── Status ────────────────────────────────────────────────────
