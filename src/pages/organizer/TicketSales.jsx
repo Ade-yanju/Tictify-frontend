@@ -426,7 +426,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .tks-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 16px; min-width:0; transition:border-color .25s; }
 .tks-kpi:hover { border-color:var(--border-h); }
 .tks-kpi.is-highlight { background:linear-gradient(135deg, rgba(232,201,106,.18), var(--card) 70%); border-color:rgba(232,201,106,.4); }
-.tks-kpi-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.tks-kpi-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
 .tks-kpi.is-highlight .tks-kpi-label { color:var(--gold); }
 .tks-kpi-value { display:block; font-family:var(--font-h); font-weight:700; font-size:clamp(19px,2.2vw,24px); letter-spacing:-.01em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 
@@ -438,7 +438,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .tks-table-wrap { display:none; }
 .tks-table-scroll { overflow-x:auto; border:1px solid var(--border); border-radius:var(--r); background:var(--card); }
 .tks-table { width:100%; min-width:560px; border-collapse:collapse; font-size:14px; }
-.tks-table th { text-align:left; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:14px 18px; border-bottom:1px solid var(--border); white-space:nowrap; }
+.tks-table th { text-align:left; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:14px 18px; border-bottom:1px solid var(--border); white-space:nowrap; }
 .tks-table td { padding:15px 18px; border-bottom:1px solid var(--border); vertical-align:middle; }
 .tks-table tbody tr:last-child td { border-bottom:none; }
 .tks-table tbody tr { transition:background .2s; }
@@ -461,7 +461,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 }
 
 /* ── Status badges ── */
-.tks-badge { display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
+.tks-badge { display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
 .tks-badge.is-live { background:rgba(107,240,160,.12); color:var(--live); }
 .tks-badge.is-draft { background:rgba(255,255,255,.07); color:var(--muted); }
 .tks-badge.is-ended { background:rgba(224,92,92,.12); color:var(--danger); }
