@@ -43,13 +43,13 @@ function Header() {
             className="mtw-btn mtw-btn-ghost"
             onClick={() => navigate("/login")}
           >
-            Login
+            Organizer login
           </button>
           <button
             className="mtw-btn mtw-btn-gold"
             onClick={() => navigate("/register")}
           >
-            Sign Up
+            Sell tickets
           </button>
         </nav>
       </div>
