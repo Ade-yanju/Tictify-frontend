@@ -50,8 +50,8 @@
 .orgx-nav { display: flex; flex-direction: column; gap: 3px; }
 .orgx-nav-label {
   margin: 0 10px 8px;
-  color: rgba(255, 255, 255, 0.49);
-  font-size: 9px;
+  color: rgba(242,239,233,.82);
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -106,7 +106,7 @@
 }
 
 .orgx-topbar-title { display: grid; gap: 4px; min-width: 180px; }
-.orgx-topbar-eyebrow { color: #8a7e96; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.orgx-topbar-eyebrow { color: #8a7e96; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .orgx-topbar-title strong { color: #2b203a; font-family: var(--font-h); font-size: 15px; letter-spacing: -.02em; }
 .orgx-topbar-actions { display: flex; align-items: center; gap: 10px; }
 
@@ -119,12 +119,12 @@
   border: 1px solid #e3dbea;
   border-radius: 9px;
   background: #faf9fd;
-  color: #9a8fa4;
+  color: #5c4e6c;
 }
 
 .orgx-search input { width: 100%; min-width: 0; padding: 0; border: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important; color: #32273f !important; font-size: 12px; }
 .orgx-search input::placeholder { color: #aaa1b3; }
-.orgx-search kbd { color: #9d91a8; font-size: 9px; white-space: nowrap; }
+.orgx-search kbd { color: #9d91a8; font-size: 12px; white-space: nowrap; }
 
 .orgx-icon-btn {
   position: relative;
@@ -141,8 +141,8 @@
 .orgx-icon-btn i { position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #ff5e87; }
 
 .orgx-user-chip { display: flex; align-items: center; gap: 8px; padding: 0 0 0 5px; border: 0; background: transparent; color: #3b2e4a; cursor: pointer; }
-.orgx-user-chip span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #eadbff; color: #6d13ed; font-size: 10px; font-weight: 800; }
-.orgx-user-chip strong { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.orgx-user-chip span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #eadbff; color: #6d13ed; font-size: 12px; font-weight: 800; }
+.orgx-user-chip strong { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .orgx-mobile-menu { display: none; }
 .orgx-mobile-drawer { display: none; }
 
