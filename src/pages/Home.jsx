@@ -872,7 +872,7 @@ section { scroll-margin-top:88px; }
 @keyframes tfGlow { 0%,100%{opacity:.55} 50%{opacity:1} }
 .tf-hero-copy { position:relative; z-index:2; max-width:620px; }
 .tf-hero-kicker { margin:26px 0 0; color:var(--gold); font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
-.tf-badge { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.25); padding:8px 13px; border-radius:999px; }
+.tf-badge { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.25); padding:8px 13px; border-radius:999px; }
 .tf-badge-dot { width:7px; height:7px; border-radius:50%; background:var(--live); animation:tfPulse 2s ease-in-out infinite; }
 @keyframes tfPulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.5; transform:scale(.8)} }
 .tf-h1 { max-width:640px; margin:13px 0 0; font-family:var(--font-h); font-weight:800; font-size:clamp(42px,6.4vw,78px); line-height:1.02; letter-spacing:-.055em; text-wrap:balance; }
@@ -880,7 +880,7 @@ section { scroll-margin-top:88px; }
 .tf-sub { max-width:540px; margin:22px 0 0; color:var(--muted); font-size:clamp(15px,1.5vw,18px); line-height:1.7; }
 .tf-hero-cta { display:flex; justify-content:flex-start; gap:12px; flex-wrap:wrap; margin-top:30px; }
 .tf-hero-cta .tf-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; }
-.tf-hero-proof { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:25px; color:var(--muted); font-size:11.5px; }
+.tf-hero-proof { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:25px; color:var(--muted); font-size:12px; }
 .tf-hero-proof span { display:inline-flex; align-items:center; gap:6px; }
 .tf-hero-proof svg { width:15px; height:15px; color:var(--live); }
 
@@ -897,12 +897,12 @@ section { scroll-margin-top:88px; }
 .tf-ticket-image { position:relative; height:226px; overflow:hidden; background:#2a183f; }
 .tf-ticket-image img { width:100%; height:100%; display:block; object-fit:cover; object-position:50% 28%; }
 .tf-ticket-image-shade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(11,8,18,.08),rgba(11,8,18,.68)); }
-.tf-ticket-date { position:absolute; top:16px; left:16px; display:grid; place-items:center; min-width:49px; padding:8px 7px; border-radius:10px; background:#fff; color:#7418ed; font-size:9px; font-weight:900; letter-spacing:.1em; line-height:1.05; text-align:center; }
+.tf-ticket-date { position:absolute; top:16px; left:16px; display:grid; place-items:center; min-width:49px; padding:8px 7px; border-radius:10px; background:#fff; color:#7418ed; font-size:12px; font-weight:900; letter-spacing:.1em; line-height:1.05; text-align:center; }
 .tf-ticket-date b { display:block; font:800 21px/1 var(--font-h); letter-spacing:-.04em; }
-.tf-ticket-live { position:absolute; right:16px; bottom:16px; display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid rgba(255,255,255,.28); border-radius:999px; background:rgba(12,8,20,.62); color:#fff; font-size:9px; font-weight:900; letter-spacing:.1em; }
+.tf-ticket-live { position:absolute; right:16px; bottom:16px; display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid rgba(255,255,255,.28); border-radius:999px; background:rgba(12,8,20,.62); color:#fff; font-size:12px; font-weight:900; letter-spacing:.1em; }
 .tf-ticket-live span { width:6px; height:6px; border-radius:50%; background:#6bf0a0; box-shadow:0 0 0 4px rgba(107,240,160,.15); }
 .tf-ticket-content { padding:21px 22px 19px; }
-.tf-ticket-eyebrow { color:#8a7b98; font-size:9px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+.tf-ticket-eyebrow { color:#8a7b98; font-size:12px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
 .tf-ticket-content h2 { margin-top:7px; color:#2b203a; font:800 clamp(24px,3vw,31px)/1 var(--font-h); letter-spacing:-.05em; }
 .tf-ticket-location { display:flex; align-items:center; gap:6px; margin-top:9px; color:#81718e; font-size:12px; }
 .tf-ticket-location svg { width:14px; height:14px; color:#7418ed; }
@@ -912,14 +912,14 @@ section { scroll-margin-top:88px; }
 .tf-ticket-perforation span { width:9px; height:18px; border:1px solid #e9e1ef; border-radius:50%; background:#fff; }
 .tf-ticket-perforation i { width:5px; height:5px; border-radius:50%; background:#d9c8e9; }
 .tf-ticket-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.tf-ticket-footer small { display:block; color:#94859f; font-size:10px; }
+.tf-ticket-footer small { display:block; color:#94859f; font-size:12px; }
 .tf-ticket-footer strong { display:block; margin-top:3px; color:#7418ed; font:800 20px/1 var(--font-h); letter-spacing:-.03em; }
 .tf-ticket-qr { display:grid; width:42px; height:42px; place-items:center; border-radius:10px; background:#f1e8fc; color:#7418ed; }
 .tf-ticket-qr svg { width:26px; height:26px; }
 .tf-hero-float { position:absolute; z-index:4; display:flex; align-items:center; gap:9px; min-width:148px; padding:10px 12px; border:1px solid rgba(255,255,255,.16); border-radius:12px; background:rgba(24,16,34,.84); box-shadow:0 18px 38px rgba(0,0,0,.26); backdrop-filter:blur(14px); }
 .tf-hero-float strong, .tf-hero-float small { display:block; }
-.tf-hero-float strong { color:#fff; font-size:11px; }
-.tf-hero-float small { margin-top:3px; color:#a99cb2; font-size:9px; }
+.tf-hero-float strong { color:#fff; font-size:12px; }
+.tf-hero-float small { margin-top:3px; color:#a99cb2; font-size:12px; }
 .tf-hero-float-icon { display:grid; width:29px; height:29px; flex:0 0 29px; place-items:center; border-radius:9px; }
 .tf-hero-float-icon svg { width:16px; height:16px; }
 .tf-hero-float-icon.is-live { background:rgba(107,240,160,.13); color:#6bf0a0; }
@@ -946,10 +946,10 @@ section { scroll-margin-top:88px; }
 @media (max-width:560px) {
   .tf-hero { padding-top:42px; }
   .tf-hero-layout { gap:30px; }
-  .tf-hero-kicker { font-size:10px; letter-spacing:.13em; }
+  .tf-hero-kicker { font-size:12px; letter-spacing:.13em; }
   .tf-h1 { font-size:clamp(38px,12vw,56px); }
   .tf-sub { font-size:15px; }
-  .tf-hero-proof { gap:10px 14px; font-size:10.5px; }
+  .tf-hero-proof { gap:10px 14px; font-size:12px; }
   .tf-hero-visual { min-height:430px; }
   .tf-ticket-stage { width:calc(100% - 26px); }
   .tf-ticket-image { height:185px; }
@@ -962,7 +962,7 @@ section { scroll-margin-top:88px; }
   .tf-hero-stats { justify-content:space-between; gap:10px; }
   .tf-stat { min-width:0; }
   .tf-stat-num { font-size:22px; }
-  .tf-stat-label { font-size:10px; }
+  .tf-stat-label { font-size:12px; }
 }
 
 /* ── Motion helpers ── */
@@ -1049,9 +1049,9 @@ section { scroll-margin-top:88px; }
 .tf-ev-noimg { width:100%; height:100%; background:linear-gradient(135deg,rgba(232,201,106,.14),transparent 70%); }
 
 /* Date chip — a physical ticket-stub cue, not decoration. */
-.tf-ev-date { position:absolute; top:10px; left:10px; display:grid; place-items:center; line-height:1; padding:7px 9px; border-radius:10px; background:rgba(9,11,19,.86); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--border-h); font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2,#B9B5AC); }
+.tf-ev-date { position:absolute; top:10px; left:10px; display:grid; place-items:center; line-height:1; padding:7px 9px; border-radius:10px; background:rgba(9,11,19,.86); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--border-h); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2,#B9B5AC); }
 .tf-ev-date b { font-family:var(--font-h); font-size:16px; letter-spacing:0; color:var(--text); }
-.tf-ev-low { position:absolute; bottom:10px; right:10px; padding:5px 10px; border-radius:999px; background:rgba(242,104,94,.18); border:1px solid rgba(242,104,94,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#F2685E; }
+.tf-ev-low { position:absolute; bottom:10px; right:10px; padding:5px 10px; border-radius:999px; background:rgba(242,104,94,.18); border:1px solid rgba(242,104,94,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#F2685E; }
 
 .tf-ev-body { padding:15px 16px 17px; display:flex; flex-direction:column; gap:5px; flex:1; }
 .tf-ev-title { font-family:var(--font-h); font-size:15.5px; font-weight:700; line-height:1.3; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
@@ -1136,7 +1136,7 @@ section { scroll-margin-top:88px; }
 .tf-pricing { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:clamp(14px,2.4vw,24px); max-width:760px; margin:0 auto; }
 .tf-price-card { position:relative; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(24px,3.4vw,34px); height:100%; display:flex; flex-direction:column; }
 .tf-price-card.is-featured { border-color:rgba(232,201,106,.4); background:linear-gradient(180deg, var(--gold-dim), var(--card) 55%); }
-.tf-price-tag { position:absolute; top:-12px; left:24px; background:var(--gold); color:#080910; font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:5px 12px; border-radius:999px; }
+.tf-price-tag { position:absolute; top:-12px; left:24px; background:var(--gold); color:#080910; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:5px 12px; border-radius:999px; }
 .tf-price-card h3 { font-family:var(--font-h); font-size:16px; font-weight:700; color:var(--muted); }
 .tf-price { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,4vw,40px); margin:14px 0 20px; color:var(--text); }
 .tf-price span { font-size:14px; font-weight:500; color:var(--muted); font-family:var(--font-b); margin-left:6px; }
