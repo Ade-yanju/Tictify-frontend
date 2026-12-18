@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
+import Pagination, { usePagination } from "../../components/Pagination";
 import { getToken, logout } from "../../services/authService";
 
 function injectStyles(id, content) {
@@ -43,6 +44,7 @@ const NAV = [
     ),
   },
   { label: "Feedback", path: "/admin/feedback", icon: "mail" },
+  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -57,6 +59,7 @@ export default function AdminOrganizers() {
   const [error, setError] = useState("");
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const { pageItems: pagedOrganizers, pagerProps } = usePagination(organizers, 12);
 
   /* ================= LOAD ORGANIZERS ================= */
   useEffect(() => {
@@ -165,7 +168,7 @@ export default function AdminOrganizers() {
 
       {/* ================= FULL LIST ================= */}
       <section className="aor-list">
-        {organizers.map((o) => (
+        {pagedOrganizers.map((o) => (
           <div
             key={o._id}
             className="aor-org-card"
@@ -185,6 +188,7 @@ export default function AdminOrganizers() {
           </div>
         ))}
       </section>
+      <Pagination {...pagerProps} perPageOptions={[12, 24, 48]} label="organizers" />
 
       {/* ================= ORGANIZER DETAIL ================= */}
       {selectedOrg && (
@@ -692,7 +696,7 @@ button, input, select { font-family:var(--font-b); }
 .aor-org-card:hover { transform:translateY(-2px); border-color:rgba(232,201,106,.4); }
 .aor-org-info { min-width:0; display:flex; flex-direction:column; gap:2px; }
 .aor-stat { display:flex; flex-direction:column; gap:2px; }
-.aor-stat-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.aor-stat-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .aor-stat-value { font-family:var(--font-h); font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; }
 
 /* ── Loading / skeleton ── */
@@ -717,7 +721,7 @@ button, input, select { font-family:var(--font-b); }
 .aor-modal-email:hover { color:var(--gold); }
 .aor-modal-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
 .aor-modal-stat { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px 8px; display:flex; flex-direction:column; gap:6px; }
-.aor-modal-stat-label { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.aor-modal-stat-label { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .aor-modal-stat strong { font-size:15px; }
 @media (max-width:380px) { .aor-modal-stats { grid-template-columns:1fr; } }
 .aor-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
@@ -742,7 +746,7 @@ button, input, select { font-family:var(--font-b); }
 .aor-bc-preview-name { font-weight:600; overflow-wrap:anywhere; }
 .aor-bc-preview-email { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
 .aor-bc-more { margin-top:6px; }
-.aor-bc-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+.aor-bc-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
 .aor-bc-input { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; padding:12px 14px; outline:none; transition:border-color .2s; }
 .aor-bc-input:focus { border-color:var(--gold); }
 .aor-bc-textarea { width:100%; min-height:260px; resize:vertical; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace; font-size:13px; line-height:1.6; padding:14px; outline:none; transition:border-color .2s; }
