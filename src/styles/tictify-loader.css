@@ -65,7 +65,7 @@
 
 .tictify-loader p {
   margin: 0;
-  color: #8d8099;
+  color: #5c4e6c;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -97,7 +97,7 @@
 
 .tictify-loader.is-compact .tictify-loader-wordmark { font-size: 17px; }
 .tictify-loader.is-compact .tictify-loader-zoom { width: 88px; height: 3px; }
-.tictify-loader.is-compact p { font-size: 11px; }
+.tictify-loader.is-compact p { font-size: 12px; }
 
 @keyframes tictifyLoaderZoom {
   0%, 100% { transform: scale(.88); opacity: .72; }
