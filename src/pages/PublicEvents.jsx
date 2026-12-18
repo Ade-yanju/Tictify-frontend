@@ -54,10 +54,10 @@ function Header() {
             Find my tickets
           </button>
           <button className="pe-btn pe-btn-ghost" onClick={() => navigate("/login")}>
-            Login
+            Organizer login
           </button>
           <button className="pe-btn pe-btn-gold" onClick={() => navigate("/register")}>
-            Sign Up
+            Sell tickets
           </button>
         </nav>
       </div>
