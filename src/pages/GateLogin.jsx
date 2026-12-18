@@ -57,9 +57,9 @@ export default function GateLogin() {
         .gate-login-page{min-height:100svh;display:grid;place-items:center;padding:24px;background:#080910;color:#f0ede8;font-family:'DM Sans',sans-serif}
         .gate-login-card{width:min(100%,430px);padding:36px;background:#0d0f16;border:1px solid #ffffff18;border-radius:24px;box-shadow:0 24px 80px #0008}
         .gate-login-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e8c96a1f;color:#e8c96a;margin-bottom:22px}
-        .gate-login-kicker{font-size:11px;letter-spacing:.16em;color:#e8c96a;font-weight:700}.gate-login-card h1{font:800 32px Syne,sans-serif;margin:8px 0}.gate-login-copy{color:#aaa7a0;line-height:1.6;margin-bottom:26px}.gate-login-copy strong{color:#f0ede8}
+        .gate-login-kicker{font-size:12px;letter-spacing:.16em;color:#e8c96a;font-weight:700}.gate-login-card h1{font:800 32px Syne,sans-serif;margin:8px 0}.gate-login-copy{color:#aaa7a0;line-height:1.6;margin-bottom:26px}.gate-login-copy strong{color:#f0ede8}
         .gate-login-card label{display:block;color:#aaa7a0;font-size:13px;margin:14px 0}.gate-login-card input{display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff08;color:#f0ede8;font:inherit}.gate-login-card input:focus{outline:2px solid #e8c96a66}
-        .gate-login-card button{width:100%;border:0;border-radius:999px;padding:14px;background:linear-gradient(135deg,#e8c96a,#f5e196);color:#080910;font-weight:800;font-family:Syne,sans-serif;margin-top:10px;cursor:pointer}.gate-login-card button:disabled{opacity:.5;cursor:not-allowed}.gate-login-error{color:#f19b9b;font-size:13px;line-height:1.5;margin-top:14px}.gate-login-note{color:#7a7870;font-size:12px;line-height:1.6;margin-top:22px}
+        .gate-login-card button{width:100%;border:0;border-radius:999px;padding:14px;background:linear-gradient(135deg,#e8c96a,#f5e196);color:#080910;font-weight:800;font-family:Syne,sans-serif;margin-top:10px;cursor:pointer}.gate-login-card button:disabled{opacity:.5;cursor:not-allowed}.gate-login-error{color:#f19b9b;font-size:13px;line-height:1.5;margin-top:14px}.gate-login-note{color:#b4b0a6;font-size:12px;line-height:1.6;margin-top:22px}
       `}</style>
     </main>
   );
