@@ -653,7 +653,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 }
 @keyframes ts-draw { to { stroke-dashoffset:0; } }
 
-.ts-overline { color:var(--gold); font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:8px; }
+.ts-overline { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:8px; }
 .ts-h1 { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,6vw,32px); letter-spacing:-.02em; line-height:1.1; margin-bottom:8px; }
 .ts-h1-danger { color:var(--danger); }
 .ts-sub { color:var(--muted); font-size:clamp(13px,3vw,14.5px); }
@@ -665,20 +665,20 @@ button { font-family:var(--font-b); cursor:pointer; }
 .ts-badge {
   flex-shrink:0; padding:5px 13px; border-radius:999px;
   background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); color:var(--gold);
-  font-family:var(--font-h); font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap;
+  font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap;
 }
 .ts-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,3vw,18px); }
 .ts-meta { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.ts-meta-label { color:var(--muted); font-size:10.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+.ts-meta-label { color:var(--muted); font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
 .ts-meta-value { color:var(--text); font-size:clamp(13px,3vw,14.5px); font-weight:500; line-height:1.45; overflow-wrap:anywhere; }
 
 /* ── Countdown ── */
 .ts-count { text-align:center; padding:0 clamp(20px,5vw,36px) clamp(18px,4.5vw,24px); }
-.ts-count-label { color:var(--muted); font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
+.ts-count-label { color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
 .ts-count-grid { display:flex; justify-content:center; gap:clamp(8px,2.6vw,18px); flex-wrap:wrap; }
 .ts-count-seg { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:clamp(44px,12vw,56px); }
 .ts-count-num { font-family:var(--font-h); font-weight:800; font-size:clamp(20px,5.5vw,28px); color:var(--gold); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
-.ts-count-unit { font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.ts-count-unit { font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .ts-count-now { font-family:var(--font-h); font-weight:800; font-size:clamp(18px,4.6vw,22px); color:var(--gold); }
 
 /* ── Group invite nudge ── */
