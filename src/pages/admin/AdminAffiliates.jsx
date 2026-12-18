@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
+import { Paged } from "../../components/Pagination";
 import { getToken, logout } from "../../services/authService";
 
 function injectStyles(id, content) {
@@ -31,6 +32,7 @@ const NAV = [
   { label: "Ambassadors", path: "/admin/ambassadors", icon: "graduation" },
   { label: "Affiliates", path: "/admin/affiliates", icon: "percent" },
   { label: "Feedback", path: "/admin/feedback", icon: "mail" },
+  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
 ];
 
 const fmtNaira = (n) => `₦${Number(n || 0).toLocaleString()}`;
@@ -191,6 +193,7 @@ export default function AdminAffiliates() {
             <p className="aaf-empty-text">No affiliates match “{query}”</p>
           </div>
         ) : (
+          <Paged items={filtered} perPage={15} label="affiliates">{(rows) => (
           <div className="aaf-tablewrap">
             <table className="aaf-table">
               <thead>
@@ -207,7 +210,7 @@ export default function AdminAffiliates() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((a) => (
+                {rows.map((a) => (
                   <tr key={a._id} className={a.isActive ? "" : "is-off"}>
                     <td data-label="Affiliate">
                       <div className="aaf-who">
@@ -266,6 +269,7 @@ export default function AdminAffiliates() {
               </tbody>
             </table>
           </div>
+          )}</Paged>
         )}
       </section>
     </Shell>
@@ -445,7 +449,7 @@ button, input, select { font-family:var(--font-b); }
 .aaf-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
 .aaf-kpi-icon.is-danger { background:rgba(224,92,92,.12); color:var(--danger); }
 .aaf-kpi-content { min-width:0; }
-.aaf-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.aaf-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .aaf-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,24px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 
 /* ── Action alert (inline, dismissible) ── */
@@ -464,7 +468,7 @@ button, input, select { font-family:var(--font-b); }
 .aaf-list { min-height:200px; }
 .aaf-tablewrap { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow-x:auto; animation:aaf-fade .4s ease both; }
 .aaf-table { width:100%; border-collapse:collapse; min-width:860px; }
-.aaf-table th { text-align:left; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:14px 16px; border-bottom:1px solid var(--border); white-space:nowrap; }
+.aaf-table th { text-align:left; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:14px 16px; border-bottom:1px solid var(--border); white-space:nowrap; }
 .aaf-table td { padding:14px 16px; border-bottom:1px solid var(--border); font-size:13.5px; vertical-align:middle; }
 .aaf-table tbody tr { transition:background .2s; }
 .aaf-table tbody tr:hover { background:rgba(255,255,255,.03); }
@@ -481,7 +485,7 @@ button, input, select { font-family:var(--font-b); }
 .aaf-visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
 /* ── Status chip ── */
-.aaf-chip { display:inline-block; padding:5px 12px; border-radius:999px; font-weight:700; font-size:11px; letter-spacing:.06em; white-space:nowrap; }
+.aaf-chip { display:inline-block; padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
 .aaf-chip.is-live { background:rgba(107,240,160,.12); color:var(--live); border:1px solid rgba(107,240,160,.4); }
 .aaf-chip.is-revoked { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
 
@@ -543,7 +547,7 @@ button, input, select { font-family:var(--font-b); }
   .aaf-table td { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--border); padding:12px 16px; }
   .aaf-table tbody tr:last-child td { border-bottom:1px solid var(--border); }
   .aaf-table td:last-child { border-bottom:none; }
-  .aaf-table td::before { content:attr(data-label); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); flex:0 0 auto; }
+  .aaf-table td::before { content:attr(data-label); font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); flex:0 0 auto; }
   .aaf-table td[data-label="Affiliate"] { justify-content:flex-start; }
   .aaf-table td[data-label="Affiliate"]::before { display:none; }
   .aaf-num { text-align:right; }
