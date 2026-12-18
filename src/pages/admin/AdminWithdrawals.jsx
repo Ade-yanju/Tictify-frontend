@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
+import { Paged } from "../../components/Pagination";
 import { getToken, logout } from "../../services/authService";
 
 function injectStyles(id, content) {
@@ -61,6 +62,7 @@ const NAV = [
     ),
   },
   { label: "Feedback", path: "/admin/feedback", icon: "mail" },
+  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -199,8 +201,9 @@ export default function AdminWithdrawals() {
               <p className="awd-empty-text">No withdrawal requests</p>
             </div>
           ) : (
+            <Paged items={filteredWithdrawals} perPage={12} label="withdrawals">{(rows) => (
             <div className="awd-grid">
-              {filteredWithdrawals.map((withdrawal) => (
+              {rows.map((withdrawal) => (
                 <div
                   key={withdrawal._id}
                   className="awd-card"
@@ -266,6 +269,7 @@ export default function AdminWithdrawals() {
                 </div>
               ))}
             </div>
+            )}</Paged>
           )}
         </section>
       </Shell>
@@ -571,14 +575,14 @@ button, input, select { font-family:var(--font-b); }
 .awd-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
 .awd-kpi-icon.is-danger { background:rgba(224,92,92,.12); color:var(--danger); }
 .awd-kpi-content { min-width:0; }
-.awd-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.awd-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .awd-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,24px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 
 /* ── Success alert ── */
 
 /* ── Filter ── */
 .awd-filter { display:flex; flex-direction:column; gap:10px; }
-.awd-filter-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.awd-filter-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .awd-filter-btns { display:flex; gap:8px; flex-wrap:wrap; }
 .awd-filter-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:12.5px; font-weight:600; letter-spacing:.04em; transition:color .2s, background .2s, border-color .2s; }
 .awd-filter-btn:hover { color:var(--text); border-color:var(--border-h); }
@@ -609,7 +613,7 @@ button, input, select { font-family:var(--font-b); }
 .awd-modal-error { border-radius:var(--r-sm); padding:11px 12px; font-size:13px; line-height:1.5; }
 
 /* ── Badges ── */
-.awd-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:11px; letter-spacing:.06em; white-space:nowrap; }
+.awd-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
 .awd-badge.is-pending { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(232,201,106,.35); }
 .awd-badge.is-processing { background:var(--live); color:#080910; }
 .awd-badge.is-success { background:var(--live-dim); color:var(--live); border:1px solid rgba(91,227,154,.35); }
@@ -632,7 +636,7 @@ button, input, select { font-family:var(--font-b); }
 .awd-modal-close:hover { border-color:var(--border-h); }
 .awd-modal-body { padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:22px; }
 .awd-section { display:flex; flex-direction:column; gap:6px; }
-.awd-section-title { font-size:11px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
+.awd-section-title { font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
 .awd-detail { display:flex; justify-content:space-between; gap:12px; font-size:14px; padding:8px 0; border-bottom:1px solid var(--border); }
 .awd-detail:last-child { border-bottom:none; }
 .awd-detail-label { color:var(--muted); }
