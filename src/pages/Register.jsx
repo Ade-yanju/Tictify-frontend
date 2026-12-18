@@ -1,20 +1,18 @@
 /* ═══════════════════════════════════════════════════════════
-   Register.jsx — Tictify 2026 Redesign
-   Syne + DM Sans · ink #080910 · gold #E8C96A
-   All responsive behavior lives in real CSS (@media) below.
+   Register.jsx — Tictify "The Ticket": issue an organizer pass
+   Only organizers create accounts. Guests buy without one, so
+   this page says so and points them to events / My Tickets.
+   Styles: styles/tictify-ticket.css (tk- classes).
 ═══════════════════════════════════════════════════════════ */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
-import AuthBrandPanel from "../components/AuthBrandPanel";
-import {
-  register,
-  verifyEmail,
-  resendVerification,
-} from "../services/authService";
+import { register, verifyEmail, resendVerification } from "../services/authService";
 import { normalizeWhatsApp, formatWhatsApp } from "../utils/phone";
+import "../styles/tictify-ticket.css";
 
 const logo = "/logo.png";
+const RESEND_COOLDOWN_S = 30;
 
 /* Where a fresh session lands (mirrors Login.jsx) */
 function roleHome(role) {
@@ -27,120 +25,54 @@ function roleHome(role) {
         : "/organizer/dashboard";
 }
 
-const RESEND_COOLDOWN_S = 30;
+function reducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
+/* Password strength: 0 none · 1 weak · 2 good · 3 strong */
+function strength(pw) {
+  if (!pw) return { score: 0, label: "At least 8 characters.", color: "" };
+  if (pw.length < 8) return { score: 1, label: "Too short. Keep going.", color: "#C2410C" };
+  if (pw.length < 11 || !/\d/.test(pw)) return { score: 2, label: "Good. 11+ characters with a number is stronger.", color: "#6320AE" };
+  return { score: 3, label: "Strong password.", color: "#0E6B47" };
+}
+
+/* A decorative 11×11 code that's stable for the same name + email. */
+function passCode(seedText) {
+  let h = 7;
+  const seed = seedText || "tictify";
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  const finder = (r, c) =>
+    (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
+  let x = h || 1;
+  const cells = [];
+  for (let r = 0; r < 11; r++) {
+    for (let c = 0; c < 11; c++) {
+      x = (x * 1103515245 + 12345) >>> 0;
+      const on = finder(r, c) ? !(r % 9 === 1 && c % 9 === 1) : ((x >>> 16) & 1) === 1;
+      cells.push(on);
+    }
   }
+  return { number: `TCT-${String(h % 100000).padStart(5, "0")}`, cells };
 }
 
-/* ── Password strength meter ─────────────────────────────── */
-function StrengthBar({ password }) {
-  if (!password) return null;
-  const levels = [
-    { min: 0, max: 4, label: "Too short", pct: 15, color: "#E05C5C" },
-    { min: 4, max: 6, label: "Weak", pct: 35, color: "#E8874A" },
-    { min: 6, max: 9, label: "Good", pct: 68, color: "#E8C96A" },
-    { min: 9, max: 999, label: "Strong", pct: 100, color: "#6BF0A0" },
-  ];
-  const s =
-    levels.find((l) => password.length >= l.min && password.length < l.max) ||
-    levels[3];
-  return (
-    <div className="rg-sb">
-      <div className="rg-sb-track">
-        <div
-          className="rg-sb-fill"
-          style={{ width: `${s.pct}%`, background: s.color }}
-        />
-      </div>
-      <p className="rg-sb-label" style={{ color: s.color }}>
-        {s.label}
-      </p>
-    </div>
-  );
-}
-
-/* ── Password input with show/hide ───────────────────────── */
-function PasswordField({ label, value, onChange, placeholder }) {
-  const [show, setShow] = useState(false);
-  const [focused, setFocused] = useState(false);
-  return (
-    <div>
-      {label && <label className="rg-label">{label}</label>}
-      <div className="rg-pwrap">
-        <input
-          type={show ? "text" : "password"}
-          className={`rg-input rg-input-pw${focused ? " is-f" : ""}`}
-          placeholder={placeholder}
-          value={value}
-          onChange={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          required
-        />
-        <button
-          type="button"
-          className="rg-eye"
-          aria-label={show ? "Hide password" : "Show password"}
-          onClick={() => setShow(!show)}
-        >
-          <Icon name={show ? "eyeOff" : "eye"} size={17} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Result modal ────────────────────────────────────────── */
-function AuthModal({ type, message, onClose }) {
-  return (
-    <div className="rg-ov">
-      <div className="rg-modal">
-        <div className="rg-modal-ic" aria-hidden="true">
-          {type === "error" ? (
-            <Icon name="alertTriangle" />
-          ) : (
-            <Icon name="check" />
-          )}
-        </div>
-        <h3
-          className={`rg-modal-title ${type === "error" ? "is-err" : "is-ok"}`}
-        >
-          {type === "error" ? "Registration Failed" : "Account Created!"}
-        </h3>
-        <p className="rg-modal-msg">{message}</p>
-        <button className="rg-btn rg-btn-gold rg-w100" onClick={onClose}>
-          {type === "success" ? "Sign In →" : "Try Again"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   PAGE
-══════════════════════════════════════════════════════════ */
 export default function Register() {
-  injectStyles("tictify-register-css", CSS);
   const navigate = useNavigate();
   const location = useLocation();
   const touchStartX = useRef(0);
+  const leaveTimer = useRef(null);
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    whatsapp: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [focused, setFocused] = useState({});
+  const [form, setForm] = useState({ name: "", email: "", whatsapp: "", password: "", confirmPassword: "" });
+  const [showPw, setShowPw] = useState(false);
+  const [tried, setTried] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [modal, setModal] = useState(null);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false); // account made, sign-in needed
+  const [issued, setIssued] = useState(false); // signed in, leaving
   const [inviteCode, setInviteCode] = useState("");
 
   /* Email verification step (after { requiresVerification: true }) */
@@ -152,7 +84,8 @@ export default function Register() {
   const [resendIn, setResendIn] = useState(0);
   const [resending, setResending] = useState(false);
 
-  /* Resend cooldown countdown */
+  useEffect(() => () => clearTimeout(leaveTimer.current), []);
+
   useEffect(() => {
     if (resendIn <= 0) return undefined;
     const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
@@ -161,118 +94,11 @@ export default function Register() {
 
   useEffect(() => {
     const invite = new URLSearchParams(location.search).get("invite");
-    if (invite && /^[A-Za-z0-9_-]{2,30}$/.test(invite)) {
-      setInviteCode(invite);
-    }
+    if (invite && /^[A-Za-z0-9_-]{2,30}$/.test(invite)) setInviteCode(invite);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
-  const whatsappNormalized = normalizeWhatsApp(form.whatsapp);
-  const whatsappValid = Boolean(whatsappNormalized);
-  const passwordsMatch =
-    form.password &&
-    form.confirmPassword &&
-    form.password === form.confirmPassword;
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    if (loading) return;
-    if (!emailValid)
-      return setModal({
-        type: "error",
-        message: "Please enter a valid email address.",
-      });
-    if (!whatsappValid)
-      return setModal({
-        type: "error",
-        message:
-          "Please enter a valid WhatsApp number, e.g. 0801 234 5678.",
-      });
-    if (form.password !== form.confirmPassword)
-      return setModal({ type: "error", message: "Passwords do not match." });
-
-    setLoading(true);
-    try {
-      const result = await register({
-        name: form.name,
-        email: form.email,
-        /* Send the canonical form — the server normalises again, but
-           this keeps what we validated and what we send identical. */
-        whatsapp: whatsappNormalized,
-        password: form.password,
-        role: "organizer",
-        ...(inviteCode ? { referredBy: inviteCode } : {}),
-      });
-
-      if (result?.requiresVerification) {
-        // A 6-digit code was emailed — swap the card to the verify step
-        const email = form.email.trim().toLowerCase();
-        setOtp("");
-        setOtpError("");
-        setOtpNote("");
-        setResendIn(RESEND_COOLDOWN_S);
-        setVerify({
-          email,
-          message: result.message || `We sent a 6-digit code to ${email}`,
-        });
-      } else if (result?.token) {
-        // Email outage fail-open: session already persisted by authService
-        navigate(roleHome(result.user?.role), { replace: true });
-      } else {
-        setModal({
-          type: "success",
-          message: "Your organizer account is ready. You can now sign in.",
-        });
-      }
-    } catch (err) {
-      setModal({
-        type: "error",
-        message:
-          err?.message || "Registration failed. This email may already be in use.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleVerify(e) {
-    e.preventDefault();
-    if (verifying) return;
-    if (otp.length !== 6) {
-      setOtpError("Enter the 6-digit code from your email.");
-      return;
-    }
-
-    setVerifying(true);
-    setOtpError("");
-    setOtpNote("");
-    try {
-      // Success stores the token/user exactly like login does
-      const result = await verifyEmail({ email: verify.email, otp });
-      navigate(roleHome(result.user?.role), { replace: true });
-    } catch (err) {
-      setOtpError(err?.message || "Verification failed. Try again.");
-    } finally {
-      setVerifying(false);
-    }
-  }
-
-  async function handleResend() {
-    if (resendIn > 0 || resending) return;
-    setResending(true);
-    setOtpError("");
-    try {
-      await resendVerification(verify.email);
-      setOtpNote("A new code is on its way — check your inbox.");
-    } catch (err) {
-      setOtpError(err?.message || "Could not resend the code. Try again.");
-    } finally {
-      setResending(false);
-      setResendIn(RESEND_COOLDOWN_S);
-    }
-  }
-
+  /* Swipe right to go home (mobile) */
   useEffect(() => {
     const start = (e) => (touchStartX.current = e.touches[0].clientX);
     const end = (e) => {
@@ -286,433 +112,418 @@ export default function Register() {
     };
   }, [navigate]);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+  const whatsappNormalized = normalizeWhatsApp(form.whatsapp);
+  const whatsappValid = Boolean(whatsappNormalized);
+  const passwordsMatch = form.password && form.password === form.confirmPassword;
+  const pw = strength(form.password);
+
+  const errs = {
+    name: tried && !form.name.trim() ? "Add your name. It goes on your pass." : "",
+    email: tried && !emailValid ? (form.email ? "That email doesn't look right." : "Enter your email.") : "",
+    whatsapp: tried && !whatsappValid ? "Enter a valid WhatsApp number, e.g. 0801 234 5678." : "",
+    password: tried && form.password.length < 8 ? "Use at least 8 characters." : "",
+    confirm: tried && !passwordsMatch ? "Passwords don't match." : "",
+  };
+
+  const code = useMemo(
+    () => passCode((form.name.trim() + form.email.trim()).toLowerCase()),
+    [form.name, form.email],
+  );
+
+  const set = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setError("");
+  };
+
+  function issueAndGo(path) {
+    setIssued(true);
+    if (reducedMotion()) {
+      navigate(path, { replace: true });
+      return;
+    }
+    leaveTimer.current = setTimeout(() => navigate(path, { replace: true }), 1300);
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (loading) return;
+    setTried(true);
+    setError("");
+    if (!form.name.trim() || !emailValid || !whatsappValid || form.password.length < 8 || !passwordsMatch) return;
+
+    setLoading(true);
+    try {
+      const result = await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        /* Send the canonical form: the server normalises again, but this
+           keeps what we validated and what we send identical. */
+        whatsapp: whatsappNormalized,
+        password: form.password,
+        role: "organizer",
+        ...(inviteCode ? { referredBy: inviteCode } : {}),
+      });
+
+      if (result?.requiresVerification) {
+        const email = form.email.trim().toLowerCase();
+        setOtp("");
+        setOtpError("");
+        setOtpNote("");
+        setResendIn(RESEND_COOLDOWN_S);
+        setVerify({ email, message: result.message || `We sent a 6-digit code to ${email}` });
+      } else if (result?.token) {
+        // Email outage fail-open: the session is already saved by authService
+        issueAndGo(roleHome(result.user?.role));
+      } else {
+        setDone(true);
+      }
+    } catch (err) {
+      setError(err?.message || "We couldn't create your account. This email may already be in use.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerify(e) {
+    e.preventDefault();
+    if (verifying) return;
+    if (otp.length !== 6) {
+      setOtpError("Enter the 6-digit code from your email.");
+      return;
+    }
+    setVerifying(true);
+    setOtpError("");
+    setOtpNote("");
+    try {
+      const result = await verifyEmail({ email: verify.email, otp });
+      issueAndGo(roleHome(result.user?.role));
+    } catch (err) {
+      setOtpError(err?.message || "Verification failed. Try again.");
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  async function handleResend() {
+    if (resendIn > 0 || resending) return;
+    setResending(true);
+    setOtpError("");
+    try {
+      await resendVerification(verify.email);
+      setOtpNote("A new code is on its way. Check your inbox.");
+    } catch (err) {
+      setOtpError(err?.message || "Could not resend the code. Try again.");
+    } finally {
+      setResending(false);
+      setResendIn(RESEND_COOLDOWN_S);
+    }
+  }
+
+  const printed = issued || done;
+  const passStatus = issued
+    ? { title: "Issued", note: "Your dashboard is ready. Taking you in…" }
+    : done
+      ? { title: "Issued", note: "Your account is ready. Sign in to start." }
+      : verify
+        ? { title: "Almost there", note: "Enter the code we emailed you to print your pass." }
+        : loading
+          ? { title: "Printing…", note: "Creating your organizer account." }
+          : { title: "Being made", note: "Your pass prints when your account is created." };
 
   return (
-    <div className="rg-page auth-page auth-register">
-      {/* Ambient gold glow behind the card */}
-      <div className="rg-glow" aria-hidden="true" />
+    <div className="tk-page">
+      <div className="tk-wrap tk-auth">
+        <div className="tk-auth__top">
+          <button className="tk-logo-btn" onClick={() => navigate("/")} aria-label="Tictify home">
+            <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
+          </button>
+          <button className="tk-textlink" onClick={() => navigate("/")}>
+            ← Back to home
+          </button>
+        </div>
 
-      <AuthBrandPanel />
+        <div className="tk-auth__grid" style={{ alignItems: "flex-start" }}>
+          {/* ── Form ── */}
+          <div className="tk-auth__main" style={{ maxWidth: 580 }}>
+            <p className="tk-mono tk-auth__kicker">Box office · Organizers only</p>
+            <h1 className="tk-display tk-auth__title" style={{ fontSize: "clamp(70px, 9vw, 128px)" }}>
+              Get your
+              <br />
+              <span className="tk-accent">pass.</span>
+            </h1>
+            <p className="tk-auth__lead">
+              Create an organizer account to sell tickets, scan guests in and get paid.
+            </p>
+            {inviteCode && <span className="tk-invite">Invited by a Campus Partner ({inviteCode})</span>}
 
-      {modal && (
-        <AuthModal
-          type={modal.type}
-          message={modal.message}
-          onClose={() => {
-            setModal(null);
-            if (modal.type === "success") navigate("/login", { replace: true });
-          }}
-        />
-      )}
+            <div className="tk-auth__note">
+              <Icon name="ticket" />
+              <span>
+                <strong>Just buying a ticket?</strong> You don&apos;t need an account.{" "}
+                <button className="tk-textlink" style={{ padding: 0, fontSize: 16 }} onClick={() => navigate("/events")}>
+                  Browse events
+                </button>{" "}
+                or{" "}
+                <button className="tk-textlink" style={{ padding: 0, fontSize: 16 }} onClick={() => navigate("/my-tickets")}>
+                  find your tickets
+                </button>
+                .
+              </span>
+            </div>
 
-      {loading && (
-        <div className="rg-ov">
-          <div className="rg-load">
-            <div className="rg-spinner" />
-            <p>Creating your account…</p>
+            <div className="tk-form-ticket" style={{ marginTop: 30 }}>
+              <div className="tk-form-ticket__head tk-mono">
+                <span>{verify ? "Verify email" : "Organizer application"}</span>
+                <span>Free</span>
+              </div>
+              <div className="tk-form-ticket__body">
+                {(loading || verifying) && <div className="tk-scanline" aria-hidden="true" />}
+
+                {done ? (
+                  <>
+                    <h2>You&apos;re in the system</h2>
+                    <p className="tk-form-ticket__sub">Your organizer account is ready. Sign in to create your first event.</p>
+                    <button
+                      className="tk-btn tk-btn--ink tk-btn--lg tk-btn--block"
+                      style={{ marginTop: 22 }}
+                      onClick={() => navigate("/login", { replace: true })}
+                    >
+                      Sign in →
+                    </button>
+                  </>
+                ) : verify ? (
+                  <>
+                    <h2>Check your email</h2>
+                    <p className="tk-form-ticket__sub">{verify.message}</p>
+                    <form className="tk-form" onSubmit={handleVerify} noValidate>
+                      <label className="tk-field">
+                        <span className="tk-field__label">6-digit code</span>
+                        <input
+                          className={`tk-input tk-otp${otpError ? " is-bad" : ""}`}
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          placeholder="000000"
+                          value={otp}
+                          onChange={(e) => {
+                            setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
+                            setOtpError("");
+                          }}
+                          // eslint-disable-next-line jsx-a11y/no-autofocus
+                          autoFocus
+                          required
+                        />
+                      </label>
+                      {otpError && <p className="tk-alert tk-alert--err" role="alert">{otpError}</p>}
+                      {!otpError && otpNote && <p className="tk-alert tk-alert--ok" role="status">{otpNote}</p>}
+                      <button
+                        type="submit"
+                        className="tk-btn tk-btn--ink tk-btn--lg tk-btn--block"
+                        disabled={verifying || otp.length !== 6 || issued}
+                      >
+                        {verifying ? "Checking…" : issued ? "Pass issued ✓" : "Verify & print my pass →"}
+                      </button>
+                    </form>
+                    <p className="tk-form-ticket__sub" style={{ marginTop: 18 }}>
+                      Didn&apos;t get it?{" "}
+                      <button type="button" className="tk-form-link" onClick={handleResend} disabled={resendIn > 0 || resending}>
+                        {resendIn > 0 ? `Resend code in ${resendIn}s` : resending ? "Sending…" : "Resend code"}
+                      </button>
+                    </p>
+                    <p className="tk-form-ticket__sub" style={{ fontSize: 14 }}>
+                      The code expires in 10 minutes. Check your spam folder too.
+                    </p>
+                  </>
+                ) : (
+                  <form className="tk-form" style={{ marginTop: 0 }} onSubmit={handleSubmit} noValidate>
+                    <label className="tk-field">
+                      <span className="tk-field__label">Full name</span>
+                      <input
+                        className={`tk-input${errs.name ? " is-bad" : ""}`}
+                        type="text"
+                        autoComplete="name"
+                        placeholder="As it should appear on your pass"
+                        value={form.name}
+                        onChange={set("name")}
+                        aria-invalid={Boolean(errs.name)}
+                        required
+                      />
+                      {errs.name && <span className="tk-hint is-err">{errs.name}</span>}
+                    </label>
+
+                    <label className="tk-field">
+                      <span className="tk-field__label">Email</span>
+                      <input
+                        className={`tk-input${errs.email ? " is-bad" : ""}`}
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={form.email}
+                        onChange={set("email")}
+                        aria-invalid={Boolean(errs.email)}
+                        required
+                      />
+                      {errs.email ? (
+                        <span className="tk-hint is-err">{errs.email}</span>
+                      ) : form.email && emailValid ? (
+                        <span className="tk-hint is-ok"><Icon name="check" /> Looks good</span>
+                      ) : null}
+                    </label>
+
+                    <label className="tk-field">
+                      <span className="tk-field__label">WhatsApp number</span>
+                      <input
+                        className={`tk-input${errs.whatsapp ? " is-bad" : ""}`}
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="0801 234 5678"
+                        value={form.whatsapp}
+                        onChange={set("whatsapp")}
+                        aria-invalid={Boolean(errs.whatsapp)}
+                        required
+                      />
+                      {errs.whatsapp ? (
+                        <span className="tk-hint is-err">{errs.whatsapp}</span>
+                      ) : form.whatsapp && whatsappValid ? (
+                        <span className="tk-hint is-ok"><Icon name="check" /> {formatWhatsApp(form.whatsapp)}</span>
+                      ) : (
+                        <span className="tk-hint">We use this to send sales alerts and let you manage events on WhatsApp.</span>
+                      )}
+                    </label>
+
+                    <div className="tk-field">
+                      <label className="tk-field__label" htmlFor="tk-reg-pw">Password</label>
+                      <div className="tk-pw">
+                        <input
+                          id="tk-reg-pw"
+                          className={`tk-input${errs.password ? " is-bad" : ""}`}
+                          type={showPw ? "text" : "password"}
+                          autoComplete="new-password"
+                          placeholder="At least 8 characters"
+                          value={form.password}
+                          onChange={set("password")}
+                          aria-invalid={Boolean(errs.password)}
+                          aria-describedby="tk-reg-pw-hint"
+                          required
+                        />
+                        <button
+                          type="button"
+                          className="tk-pw__toggle"
+                          onClick={() => setShowPw((v) => !v)}
+                          aria-label={showPw ? "Hide passwords" : "Show passwords"}
+                          aria-pressed={showPw}
+                        >
+                          <Icon name={showPw ? "eyeOff" : "eye"} /> {showPw ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                      <div className="tk-strength" aria-hidden="true">
+                        {[1, 2, 3].map((n) => (
+                          <span key={n} className={pw.score >= n ? "is-on" : ""} style={{ "--c": pw.color }} />
+                        ))}
+                      </div>
+                      <span id="tk-reg-pw-hint" className={`tk-hint${errs.password ? " is-err" : ""}`} style={!errs.password && pw.color ? { color: pw.color } : undefined}>
+                        {errs.password || pw.label}
+                      </span>
+                    </div>
+
+                    <label className="tk-field">
+                      <span className="tk-field__label">Confirm password</span>
+                      <input
+                        className={`tk-input${errs.confirm ? " is-bad" : ""}`}
+                        type={showPw ? "text" : "password"}
+                        autoComplete="new-password"
+                        placeholder="Type it again"
+                        value={form.confirmPassword}
+                        onChange={set("confirmPassword")}
+                        aria-invalid={Boolean(errs.confirm)}
+                        required
+                      />
+                      {errs.confirm ? (
+                        <span className="tk-hint is-err">{errs.confirm}</span>
+                      ) : form.confirmPassword && passwordsMatch ? (
+                        <span className="tk-hint is-ok"><Icon name="check" /> Passwords match</span>
+                      ) : null}
+                    </label>
+
+                    {error && <p className="tk-alert tk-alert--err" role="alert">{error}</p>}
+
+                    <button type="submit" className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block" disabled={loading}>
+                      {loading ? "Printing your pass…" : "Create organizer account →"}
+                    </button>
+                    <p className="tk-form-ticket__sub" style={{ fontSize: 14 }}>
+                      By creating an account you agree to Tictify&apos;s{" "}
+                      <button type="button" className="tk-form-link" style={{ fontSize: 14 }} onClick={() => navigate("/terms")}>Terms</button>{" "}
+                      and{" "}
+                      <button type="button" className="tk-form-link" style={{ fontSize: 14 }} onClick={() => navigate("/privacy")}>Privacy Policy</button>.
+                    </p>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            <p className="tk-under" style={{ textAlign: "left" }}>
+              Already have an organizer account?{" "}
+              <button className="tk-textlink" onClick={() => navigate("/login")}>
+                Check in →
+              </button>
+            </p>
+          </div>
+
+          {/* ── The live pass ── */}
+          <div className="tk-auth__side" style={{ paddingTop: "clamp(0px, 8vw, 120px)" }}>
+            <div className="tk-pass" aria-hidden="true">
+              <div className="tk-pass__top">
+                <img className="tk-pass__bg" src="/hero/hero3.jpg" alt="" />
+                <div className="tk-pass__row tk-mono">
+                  <span>Tictify</span>
+                  <span>Organizer pass</span>
+                </div>
+                <p className="tk-pass__label">Name</p>
+                <p className="tk-pass__name">{form.name.trim() || "Your name"}</p>
+                <div className="tk-pass__grid">
+                  <div>
+                    <p className="tk-pass__label tk-pass__label--flush">WhatsApp</p>
+                    <strong>{whatsappValid ? formatWhatsApp(form.whatsapp) : "—"}</strong>
+                  </div>
+                  <div>
+                    <p className="tk-pass__label tk-pass__label--flush">Pass no.</p>
+                    <strong className="tk-mono" style={{ letterSpacing: ".04em" }}>{code.number}</strong>
+                  </div>
+                </div>
+              </div>
+              <div className="tk-pass__bottom">
+                {printed ? (
+                  <div className="tk-qr is-printing" aria-hidden="true">
+                    {code.cells.map((on, i) => (
+                      <span key={i} className={on ? "on" : ""} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="tk-qr tk-qr--empty" aria-hidden="true">QR prints here</div>
+                )}
+                <div className="tk-pass__status">
+                  <small>Status</small>
+                  <b>{passStatus.title}</b>
+                  <p>{passStatus.note}</p>
+                </div>
+                {printed && (
+                  <div className="tk-stamp-big tk-stamp-big--ok" style={{ top: -34, right: 14, transform: "rotate(10deg)" }} aria-hidden="true">
+                    Issued
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="tk-auth__photo" aria-hidden="true" style={{ marginTop: 40 }}>
+              <img src="/hero/hero5.jpg" alt="" style={{ "--r": "-2deg" }} loading="lazy" />
+              <img src="/hero/hero9.jpg" alt="" style={{ "--r": "2.5deg" }} loading="lazy" />
+            </div>
           </div>
         </div>
-      )}
-
-      <button className="rg-back" onClick={() => navigate("/")}>
-        ← Back
-      </button>
-
-      <div className="rg-card auth-card">
-        <img
-          src={logo}
-          alt="Tictify"
-          className="rg-logo"
-          onClick={() => navigate("/")}
-        />
-
-        {verify ? (
-          /* ── Email verification step ── */
-          <>
-            <h2 className="rg-title">Check your email</h2>
-            <p className="rg-sub">{verify.message}</p>
-
-            <form className="rg-form" onSubmit={handleVerify}>
-              <div>
-                <label className="rg-label">6-Digit Code</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="000000"
-                  className="rg-input rg-otp"
-                  value={otp}
-                  onChange={(e) => {
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
-                    setOtpError("");
-                  }}
-                  aria-label="6-digit verification code"
-                  // eslint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus
-                  required
-                />
-                {otpError && (
-                  <p className="rg-hint is-err" role="alert">
-                    {otpError}
-                  </p>
-                )}
-                {!otpError && otpNote && (
-                  <p className="rg-hint is-ok">{otpNote}</p>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                className="rg-btn rg-btn-gold rg-submit"
-                disabled={verifying || otp.length !== 6}
-              >
-                {verifying ? "Verifying…" : "Verify & Continue →"}
-              </button>
-            </form>
-
-            <p className="rg-alt">
-              Didn&apos;t get it?{" "}
-              <button
-                type="button"
-                className="rg-link"
-                onClick={handleResend}
-                disabled={resendIn > 0 || resending}
-              >
-                {resendIn > 0
-                  ? `Resend code in ${resendIn}s`
-                  : resending
-                    ? "Sending…"
-                    : "Resend code"}
-              </button>
-            </p>
-            <p className="rg-otp-note">
-              The code expires in 10 minutes. Check your spam folder too.
-            </p>
-          </>
-        ) : (
-          /* ── Registration form ── */
-          <>
-        <h2 className="rg-title">Create an account</h2>
-        <p className="rg-sub">
-          Register as an organizer on <strong>Tictify</strong>
-        </p>
-
-        {inviteCode && (
-          <div className="rg-invite-pill">
-            Invited by a Campus Partner ({inviteCode})
-          </div>
-        )}
-
-        <form className="rg-form" onSubmit={handleSubmit}>
-          {/* Name */}
-          <div>
-            <label className="rg-label">Full Name</label>
-            <input
-              type="text"
-              className={`rg-input${focused.name ? " is-f" : ""}`}
-              placeholder="Gabriel Ogunfunminiyi"
-              value={form.name}
-              onChange={set("name")}
-              onFocus={() => setFocused((f) => ({ ...f, name: true }))}
-              onBlur={() => setFocused((f) => ({ ...f, name: false }))}
-              required
-            />
-          </div>
-
-          {/* Email */}
-          <div>
-            <label className="rg-label">Email Address</label>
-            <input
-              type="email"
-              className={`rg-input${focused.email ? " is-f" : ""}`}
-              placeholder="gabriel@tictify.ng"
-              value={form.email}
-              onChange={set("email")}
-              onFocus={() => setFocused((f) => ({ ...f, email: true }))}
-              onBlur={() => setFocused((f) => ({ ...f, email: false }))}
-              required
-            />
-            {form.email && (
-              <p className={`rg-hint ${emailValid ? "is-ok" : "is-err"}`}>
-                {emailValid ? (
-                  <>
-                    <Icon name="check" size={11} /> Valid address
-                  </>
-                ) : (
-                  "Enter a valid email"
-                )}
-              </p>
-            )}
-          </div>
-
-          {/* WhatsApp — required: it links the account to the bot */}
-          <div>
-            <label className="rg-label">WhatsApp Number</label>
-            <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              className={`rg-input${focused.whatsapp ? " is-f" : ""}`}
-              placeholder="0801 234 5678"
-              value={form.whatsapp}
-              onChange={set("whatsapp")}
-              onFocus={() => setFocused((f) => ({ ...f, whatsapp: true }))}
-              onBlur={() => setFocused((f) => ({ ...f, whatsapp: false }))}
-              required
-            />
-            {form.whatsapp ? (
-              <p className={`rg-hint ${whatsappValid ? "is-ok" : "is-err"}`}>
-                {whatsappValid
-                  ? <><Icon name="check" size={11} /> {formatWhatsApp(form.whatsapp)}</>
-                  : "Enter a valid WhatsApp number"}
-              </p>
-            ) : (
-              <p className="rg-hint rg-hint-note">
-                We use this to manage your events on WhatsApp and alert you
-                about sales.
-              </p>
-            )}
-          </div>
-
-          {/* Password */}
-          <div>
-            <PasswordField
-              label="Password"
-              value={form.password}
-              onChange={set("password")}
-              placeholder="Min. 8 characters"
-            />
-            {form.password && (
-              <div className="rg-sb-wrap">
-                <StrengthBar password={form.password} />
-              </div>
-            )}
-          </div>
-
-          {/* Confirm */}
-          <div>
-            <PasswordField
-              label="Confirm Password"
-              value={form.confirmPassword}
-              onChange={set("confirmPassword")}
-              placeholder="Repeat your password"
-            />
-            {form.confirmPassword && (
-              <p className={`rg-hint ${passwordsMatch ? "is-ok" : "is-err"}`}>
-                {passwordsMatch ? (
-                  <>
-                    <Icon name="check" size={11} /> Passwords match
-                  </>
-                ) : (
-                  "Passwords don't match"
-                )}
-              </p>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className="rg-btn rg-btn-gold rg-submit"
-            disabled={loading}
-          >
-            Create Organizer Account →
-          </button>
-        </form>
-
-        <p className="rg-alt">
-          Already registered?{" "}
-          <button
-            type="button"
-            className="rg-link"
-            onClick={() => navigate("/login")}
-          >
-            Sign in
-          </button>
-        </p>
-          </>
-        )}
       </div>
     </div>
   );
 }
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-html { font-size:16px; }
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-input, button { font-family:var(--font-b); outline:none; }
-
-@keyframes rgSpin { to { transform:rotate(360deg); } }
-@keyframes rgFadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-@keyframes rgGlow { 0%,100% { opacity:.5; } 50% { opacity:.95; } }
-
-/* ── Page ── */
-.rg-page {
-  min-height:100svh; background:var(--bg); display:grid; place-items:center;
-  padding:clamp(16px,5vw,40px); position:relative; font-family:var(--font-b);
-}
-.rg-glow {
-  position:fixed; top:12%; left:50%; transform:translateX(-50%);
-  width:min(640px,86vw); height:340px;
-  background:radial-gradient(ellipse at center, var(--gold-glo), transparent 68%);
-  opacity:.4; pointer-events:none; z-index:0; animation:rgGlow 6s ease-in-out infinite;
-}
-
-/* ── Back pill ── */
-.rg-back {
-  position:fixed; top:20px; left:20px; z-index:10;
-  background:rgba(13,15,22,.9); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  border:1px solid var(--border); color:var(--text);
-  padding:9px 16px; border-radius:999px; cursor:pointer; font-size:13px;
-  transition:transform .25s, border-color .25s;
-}
-.rg-back:hover { border-color:var(--border-h); transform:translateY(-2px); }
-
-/* ── Card ── */
-.rg-card {
-  position:relative; z-index:1; width:min(100%,460px);
-  background:var(--card); border:1px solid var(--border); border-radius:var(--r);
-  padding:clamp(24px,6vw,44px); animation:rgFadeUp .4s ease;
-  box-shadow:0 32px 80px rgba(0,0,0,.5);
-}
-.rg-logo { height:34px; display:block; cursor:pointer; margin-bottom:28px; }
-
-.rg-title {
-  font-family:var(--font-h); font-weight:800; letter-spacing:-.02em;
-  font-size:clamp(23px,5.5vw,29px); line-height:1.1; margin-bottom:6px;
-}
-.rg-sub { font-size:clamp(13.5px,1.8vw,14.5px); color:var(--muted); line-height:1.55; margin-bottom:32px; }
-.rg-sub strong { color:var(--text); }
-
-/* ── Invite pill ── */
-.rg-invite-pill {
-  display:inline-block; margin:-16px 0 24px; padding:8px 16px;
-  background:var(--gold-dim); border:1px solid rgba(232,201,106,.35);
-  color:var(--gold); font-size:12.5px; font-weight:600; letter-spacing:.02em;
-  border-radius:999px; overflow-wrap:anywhere;
-}
-
-/* ── Form ── */
-.rg-form { display:flex; flex-direction:column; gap:16px; }
-.rg-label {
-  display:block; font-size:12px; font-weight:600; letter-spacing:.08em;
-  text-transform:uppercase; color:var(--muted); margin-bottom:8px;
-}
-.rg-input {
-  width:100%; padding:14px 16px; background:var(--card);
-  border:1px solid var(--border); border-radius:var(--r-sm);
-  color:var(--text); font-size:14px;
-  transition:border-color .2s, box-shadow .2s;
-}
-.rg-input::placeholder { color:var(--muted); opacity:.75; }
-.rg-input:focus, .rg-input.is-f {
-  border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim);
-}
-.rg-pwrap { position:relative; }
-.rg-input-pw { padding-right:48px; }
-.rg-eye {
-  position:absolute; right:14px; top:50%; transform:translateY(-50%);
-  background:none; border:none; cursor:pointer; font-size:16px;
-  color:var(--muted); padding:4px; line-height:1; transition:color .2s;
-}
-.rg-eye:hover { color:var(--text); }
-
-.rg-hint { font-size:12px; margin-top:6px; }
-.rg-hint.is-ok { color:var(--live); }
-.rg-hint.is-err { color:var(--danger); }
-/* Neutral helper copy — explains why we ask, without reading as an error. */
-.rg-hint.rg-hint-note { color:var(--muted); line-height:1.5; }
-
-/* ── Strength bar ── */
-.rg-sb-wrap { margin-top:10px; }
-.rg-sb { margin-bottom:4px; }
-.rg-sb-track { height:4px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:6px; }
-.rg-sb-fill { height:100%; border-radius:4px; transition:width .3s, background .3s; }
-.rg-sb-label { font-size:12px; font-weight:600; }
-
-/* ── Buttons ── */
-.rg-btn {
-  border-radius:999px; border:1px solid transparent; cursor:pointer;
-  font-family:var(--font-h); font-weight:700; font-size:15px;
-  padding:15px 24px; transition:transform .25s, box-shadow .25s, opacity .2s;
-}
-.rg-btn-gold { background:var(--gold); color:#080910; box-shadow:0 8px 24px var(--gold-dim); }
-.rg-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 34px var(--gold-glo); }
-.rg-btn:disabled { cursor:not-allowed; opacity:.7; }
-.rg-submit { width:100%; margin-top:4px; }
-.rg-w100 { width:100%; }
-
-.rg-alt { margin-top:28px; text-align:center; font-size:13px; color:var(--muted); }
-.rg-link {
-  background:none; border:none; color:var(--gold); cursor:pointer;
-  font-weight:600; font-size:13px; text-decoration:underline; padding:0;
-}
-.rg-link:disabled { color:var(--muted); cursor:default; text-decoration:none; }
-
-/* ── Email verification (OTP) step ── */
-.rg-otp {
-  text-align:center; font-size:22px !important; font-weight:700;
-  letter-spacing:10px; font-family:var(--font-h);
-}
-.rg-otp::placeholder { letter-spacing:10px; }
-.rg-otp-note {
-  margin-top:14px; text-align:center; font-size:12px;
-  color:var(--muted); line-height:1.6;
-}
-
-/* ── Overlays (modal + loading) ── */
-.rg-ov {
-  position:fixed; inset:0; background:rgba(8,9,16,.85);
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  display:grid; place-items:center; z-index:2000; padding:24px;
-}
-.rg-modal {
-  background:var(--surface); border:1px solid var(--border); border-radius:var(--r);
-  padding:clamp(24px,5vw,36px); width:min(100%,360px); text-align:center;
-  animation:rgFadeUp .3s ease;
-}
-.rg-modal-ic { font-size:36px; margin-bottom:14px; }
-.rg-modal-title { font-family:var(--font-h); font-weight:700; font-size:18px; margin-bottom:10px; }
-.rg-modal-title.is-err { color:var(--danger); }
-.rg-modal-title.is-ok { color:var(--live); }
-.rg-modal-msg { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:24px; }
-
-.rg-load { text-align:center; }
-.rg-load p { font-family:var(--font-h); font-weight:600; }
-.rg-spinner {
-  width:44px; height:44px; border:3px solid var(--border); border-top-color:var(--gold);
-  border-radius:50%; animation:rgSpin 1s linear infinite; margin:0 auto 16px;
-}
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (min-width: 1024px) {
-  .rg-glow { width:720px; height:400px; }
-}
-@media (max-width: 768px) {
-  .rg-page { padding-top:84px; align-content:start; }
-}
-@media (max-width: 480px) {
-  .rg-back { top:14px; left:14px; padding:8px 14px; }
-  .rg-card { padding:24px 18px 28px; }
-  .rg-input { font-size:16px; }   /* prevents iOS focus zoom */
-  .rg-form { gap:14px; }
-  .rg-logo { height:30px; margin-bottom:22px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;
