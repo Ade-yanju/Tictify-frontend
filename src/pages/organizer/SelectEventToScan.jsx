@@ -230,7 +230,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .ses-banner-wrap { width:84px; height:84px; border-radius:var(--r-sm); overflow:hidden; background:#000; }
 .ses-banner { width:100%; height:100%; object-fit:cover; display:block; }
 .ses-info { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.ses-badge { display:inline-flex; align-items:center; gap:6px; width:fit-content; font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--live); background:rgba(107,240,160,.1); border:1px solid rgba(107,240,160,.3); padding:3px 9px; border-radius:999px; margin-bottom:2px; }
+.ses-badge { display:inline-flex; align-items:center; gap:6px; width:fit-content; font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--live); background:rgba(107,240,160,.1); border:1px solid rgba(107,240,160,.3); padding:3px 9px; border-radius:999px; margin-bottom:2px; }
 .ses-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--live); animation:sesPulse 2s ease-in-out infinite; }
 .ses-event-title { font-family:var(--font-h); font-weight:700; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ses-meta { font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
