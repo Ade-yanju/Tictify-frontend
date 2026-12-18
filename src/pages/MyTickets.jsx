@@ -255,13 +255,13 @@ img { display:block; }
 
 /* ── Form ── */
 .mtw-form { text-align:left; }
-.mtw-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.mtw-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .mtw-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .mtw-input::placeholder { color:var(--muted); opacity:.7; }
 .mtw-input:hover { border-color:var(--border-h); }
 .mtw-input.is-focus { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
 .mtw-input.is-invalid { border-color:rgba(224,92,92,.5); }
-.mtw-field-err { font-size:11px; color:var(--danger); margin-top:6px; }
+.mtw-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 
 .mtw-error { margin-top:14px; padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
 
