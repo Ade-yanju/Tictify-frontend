@@ -21,7 +21,7 @@
 .orgx-page-kicker {
   margin: 0 0 8px;
   color: #7418ed;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -35,7 +35,7 @@
 .orgx-page-subtitle {
   max-width: 620px;
   margin: 9px 0 0;
-  color: #8c8099;
+  color: #5c4e6c;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -72,10 +72,10 @@
 .wdr-cta { min-height: 44px; margin-top: 7px; }
 .wdr-note { margin: 2px 0 0; }
 .wdr-status-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.wdr-status-label { color: #766682; font-size: 10px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; }
-.wdr-status-topline strong { color: #7418ed; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.wdr-status-label { color: #766682; font-size: 12px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; }
+.wdr-status-topline strong { color: #7418ed; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .wdr-status-card p { margin: 9px 0 0; color: #574766; font-size: 12px; line-height: 1.55; }
-.wdr-status-card small { display: block; margin-top: 7px; color: #8d8099; font-size: 11px; }
+.wdr-status-card small { display: block; margin-top: 7px; color: #5c4e6c; font-size: 12px; }
 .wdr-status-card.is-processing, .wdr-status-card.is-success { border-color: #bfe8d3 !important; background: #f3fcf7 !important; }
 .wdr-status-card.is-processing .wdr-status-topline strong, .wdr-status-card.is-success .wdr-status-topline strong { color: #20865c; }
 .wdr-status-card.is-failed, .wdr-status-card.is-rejected { border-color: #f0cbd4 !important; background: #fff7f8 !important; }
@@ -93,11 +93,11 @@
 .sct-offline-banner > span:nth-child(2), .sct-sync-strip > span { min-width: 0; line-height: 1.45; }
 .sct-offline-dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #d45a70; }
 .sct-offline-banner > span:first-child { flex: 0 0 8px; }
-.sct-mini-btn { flex: 0 0 auto; min-height: 31px; padding: 7px 11px; border: 1px solid #ded4e8; border-radius: 8px; background: #fff; color: #665775; font-size: 10px; font-weight: 800; cursor: pointer; }
+.sct-mini-btn { flex: 0 0 auto; min-height: 31px; padding: 7px 11px; border: 1px solid #ded4e8; border-radius: 8px; background: #fff; color: #665775; font-size: 12px; font-weight: 800; cursor: pointer; }
 .sct-mini-btn:hover:not(:disabled) { border-color: #a777db; color: #7418ed; }
 .sct-gate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sct-gate-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #2fb477; }
-.sct-gate-nums em { margin-left: 4px; color: #9b8eaa; font-style: normal; font-size: 12px; }
+.sct-gate-nums em { margin-left: 4px; color: #5c4e6c; font-style: normal; font-size: 12px; }
 .sct-scanner-card { position: relative; }
 .sct-viewport { position: relative; overflow: hidden; min-height: 360px; border-radius: 15px 15px 0 0; }
 .sct-camera { width: 100%; min-height: 360px; background: #211834; }
@@ -116,7 +116,7 @@
 .sct-idle p { margin: 0; font-size: 12px; }
 .sct-scanner-card .sct-btn { min-height: 43px; }
 .sct-btn-stop { border: 1px solid #efccd5 !important; background: #fff6f8 !important; color: #b3455d !important; }
-.sct-divider { display: flex; align-items: center; gap: 12px; margin: 4px 0; color: #a092ae; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.sct-divider { display: flex; align-items: center; gap: 12px; margin: 4px 0; color: #a092ae; font-size: 12px; font-weight: 900; letter-spacing: .16em; }
 .sct-divider::before, .sct-divider::after { height: 1px; flex: 1; background: #e8e0f1; content: ""; }
 .sct-form { display: grid; gap: 10px; }
 .sct-form .sct-btn { min-height: 42px; }
