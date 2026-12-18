@@ -9,6 +9,7 @@ const NAV = [
   ["Overview", "/organizer/dashboard", "grid"],
   ["Create event", "/organizer/create-event", "plusCircle"],
   ["My events", "/organizer/events", "calendar"],
+  ["Guests & invites", "/organizer/guests", "users"],
   ["Sales", "/organizer/sales", "bars"],
   ["Transactions", "/organizer/transactions", "ticket"],
   ["Scan tickets", "/organizer/scan/select", "qr"],
