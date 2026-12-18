@@ -103,6 +103,7 @@ export default function AdminDashboard() {
           <ActionCard title="Analytics" desc="Explore revenue and sales" icon={"bars"} onClick={() => navigate("/admin/sales")} />
           <ActionCard title="Installments" desc="Track reserved payment plans" icon={"ticket"} onClick={() => navigate("/admin/installments")} />
           <ActionCard title="Feedback" desc="Review community feedback" icon={"mail"} onClick={() => navigate("/admin/feedback")} />
+          <ActionCard title="Ads" desc="Create pop-up adverts for visitors" icon={"image"} onClick={() => navigate("/admin/ads")} />
         </div>
       </section>
       </div>
@@ -262,7 +263,7 @@ const CSS = `
 .adb-kpi-icon { width:40px; height:40px; border-radius:12px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; flex:0 0 auto; }
 .adb-kpi-icon svg { width:18px; height:18px; }
 .adb-kpi-content { min-width:0; }
-.adb-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.adb-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .adb-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,24px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 .adb-kpi-trend { font-size:12px; color:var(--live); font-weight:600; margin-top:4px; }
 
@@ -286,7 +287,7 @@ const CSS = `
 .adb-finance-balance.is-unavailable { border-color:rgba(224,92,92,.35); background:rgba(224,92,92,.06); }
 .adb-finance-balance-top { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); }
 .adb-finance-balance-top svg { color:var(--gold); width:24px; height:24px; }
-.adb-finance-balance-label { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.adb-finance-balance-label { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
 .adb-finance-balance-value { font-family:var(--font-h); font-size:clamp(30px,4vw,44px); line-height:1.15; color:var(--gold); margin-top:14px; font-variant-numeric:tabular-nums; word-break:break-word; }
 .adb-finance-balance.is-unavailable .adb-finance-balance-value { color:var(--danger); font-size:clamp(25px,3.5vw,36px); }
 .adb-finance-balance-note { color:var(--muted); font-size:12.5px; line-height:1.55; margin-top:10px; max-width:410px; }
@@ -294,7 +295,7 @@ const CSS = `
 .adb-finance-metric { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2vw,21px); min-width:0; }
 .adb-finance-metric.is-positive { border-color:rgba(107,240,160,.25); }
 .adb-finance-metric.is-negative { border-color:rgba(224,92,92,.25); }
-.adb-finance-metric-label { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
+.adb-finance-metric-label { color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
 .adb-finance-metric-value { display:block; font-family:var(--font-h); font-size:clamp(18px,2.2vw,25px); margin-top:8px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .adb-finance-metric.is-positive .adb-finance-metric-value { color:var(--live); }
 .adb-finance-metric.is-negative .adb-finance-metric-value { color:var(--danger); }
@@ -304,7 +305,7 @@ const CSS = `
 .adb-finance-ledger-head .adb-card-title { margin-bottom:4px; }
 .adb-finance-ledger-table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
 .adb-finance-ledger-table { width:100%; border-collapse:collapse; font-size:13px; min-width:680px; }
-.adb-finance-ledger-table th { text-align:left; color:var(--muted); font-family:var(--font-h); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; padding:11px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+.adb-finance-ledger-table th { text-align:left; color:var(--muted); font-family:var(--font-h); font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:11px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
 .adb-finance-ledger-table td { padding:12px 10px; border-bottom:1px solid var(--border); color:var(--text); vertical-align:middle; }
 .adb-finance-ledger-table tr:last-child td { border-bottom:none; }
 .adb-finance-ledger-table td:first-child { color:var(--muted); white-space:nowrap; }
@@ -320,8 +321,8 @@ const CSS = `
 .adb-settlement-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
 .adb-settlement-top strong { font-family:var(--font-h); font-size:14px; overflow-wrap:anywhere; }.adb-settlement-top p { color:var(--muted); font-size:12px; margin-top:4px; overflow-wrap:anywhere; }
 .adb-settlement-account { color:var(--gold); font-family:var(--font-mono); font-size:13px; letter-spacing:.08em; margin:17px 0 12px; }
-.adb-settlement-money { display:flex; align-items:baseline; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding-top:11px; }.adb-settlement-money span { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }.adb-settlement-money strong { color:var(--live); font-family:var(--font-h); font-size:18px; white-space:nowrap; }
-.adb-settlement-meta { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:11px; margin-top:9px; flex-wrap:wrap; }.adb-settlement-reference { color:var(--text-dim); font-family:var(--font-mono); font-size:10px; margin-top:11px; overflow-wrap:anywhere; }
+.adb-settlement-money { display:flex; align-items:baseline; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding-top:11px; }.adb-settlement-money span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }.adb-settlement-money strong { color:var(--live); font-family:var(--font-h); font-size:18px; white-space:nowrap; }
+.adb-settlement-meta { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:12px; margin-top:9px; flex-wrap:wrap; }.adb-settlement-reference { color:var(--text-dim); font-family:var(--font-mono); font-size:12px; margin-top:11px; overflow-wrap:anywhere; }
 
 /* ── Cards / charts ── */
 .adb-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); gap:clamp(12px,2vw,20px); }
@@ -364,7 +365,7 @@ const CSS = `
 .adb-sbe { display:flex; flex-direction:column; gap:16px; }
 .adb-table-wrap { width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:var(--r); background:var(--card); -webkit-overflow-scrolling:touch; }
 .adb-table { width:100%; border-collapse:collapse; font-size:14px; min-width:640px; }
-.adb-table thead th { text-align:left; font-family:var(--font-h); font-weight:700; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:14px 16px; border-bottom:1px solid var(--border); white-space:nowrap; }
+.adb-table thead th { text-align:left; font-family:var(--font-h); font-weight:700; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:14px 16px; border-bottom:1px solid var(--border); white-space:nowrap; }
 .adb-table tbody td { padding:14px 16px; border-bottom:1px solid var(--border); color:var(--text); vertical-align:middle; }
 .adb-table tbody tr:last-child td { border-bottom:none; }
 .adb-table tbody tr { transition:background .2s; }
@@ -375,7 +376,7 @@ const CSS = `
 .adb-table thead th.adb-num { text-align:right; }
 
 /* ── Status chip ── */
-.adb-chip { display:inline-block; font-family:var(--font-h); font-weight:700; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; padding:4px 10px; border-radius:999px; border:1px solid var(--border); color:var(--muted); white-space:nowrap; }
+.adb-chip { display:inline-block; font-family:var(--font-h); font-weight:700; font-size:12px; letter-spacing:.05em; text-transform:uppercase; padding:4px 10px; border-radius:999px; border:1px solid var(--border); color:var(--muted); white-space:nowrap; }
 .adb-chip-live { color:var(--live); border-color:rgba(107,240,160,.4); background:rgba(107,240,160,.1); }
 .adb-chip-paid { color:var(--live); border-color:rgba(107,240,160,.4); background:rgba(107,240,160,.1); }
 .adb-chip-approved { color:var(--gold); border-color:rgba(232,201,106,.4); background:var(--gold-dim); }
@@ -434,7 +435,7 @@ const CSS = `
   .adb-table tbody tr:hover { background:var(--card); }
   .adb-table tbody td { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:9px 0; border-bottom:1px solid var(--border); text-align:right; }
   .adb-table tbody tr td:last-child { border-bottom:none; }
-  .adb-table tbody td::before { content:attr(data-label); font-family:var(--font-h); font-weight:700; font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); text-align:left; flex:0 0 auto; }
+  .adb-table tbody td::before { content:attr(data-label); font-family:var(--font-h); font-weight:700; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); text-align:left; flex:0 0 auto; }
   .adb-num { text-align:right; }
 
   .adb-finance-ledger-table-wrap { overflow-x:visible; }
@@ -444,7 +445,7 @@ const CSS = `
   .adb-finance-ledger-table tbody tr { display:block; border:1px solid var(--border); border-radius:var(--r-sm); padding:5px 12px; }
   .adb-finance-ledger-table tbody td { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:8px 0; text-align:right; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
   .adb-finance-ledger-table tbody tr td:last-child { border-bottom:none; }
-  .adb-finance-ledger-table tbody td::before { content:attr(data-label); color:var(--muted); font-family:var(--font-h); font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; text-align:left; flex:0 0 auto; }
+  .adb-finance-ledger-table tbody td::before { content:attr(data-label); color:var(--muted); font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; text-align:left; flex:0 0 auto; }
 }
 @media (max-width:480px) {
   .adb-kpi { padding:14px; }
