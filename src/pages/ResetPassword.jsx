@@ -231,7 +231,7 @@ img { display:block; }
 .rp-sub { font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:28px; }
 
 .rp-form { display:flex; flex-direction:column; gap:16px; }
-.rp-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.rp-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .rp-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .rp-input::placeholder { color:var(--muted); opacity:.75; }
 .rp-input:hover { border-color:var(--border-h); }
@@ -240,7 +240,7 @@ img { display:block; }
 .rp-input-pw { padding-right:48px; }
 .rp-eye { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:16px; color:var(--muted); padding:4px; line-height:1; transition:color .2s; }
 .rp-eye:hover { color:var(--text); }
-.rp-hint { font-size:11px; margin-top:6px; }
+.rp-hint { font-size:12px; margin-top:6px; }
 .rp-hint.is-ok { color:var(--live); }
 .rp-hint.is-err { color:var(--danger); }
 
