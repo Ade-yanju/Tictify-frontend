@@ -1,15 +1,17 @@
 /* ═══════════════════════════════════════════════════════════
-   Login.jsx  — Tictify 2026 Redesign
+   Login.jsx — Tictify "The Ticket": the gate
+   Organizers (and admins, partners, affiliates) check in here.
+   Guests never need an account; they're pointed to /my-tickets.
+   Styles: styles/tictify-ticket.css (tk- classes).
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
-import AuthBrandPanel from "../components/AuthBrandPanel";
-import {
-  login,
-  verifyEmail,
-  resendVerification,
-} from "../services/authService";
+import { login, verifyEmail, resendVerification } from "../services/authService";
+import "../styles/tictify-ticket.css";
+
+const logo = "/logo.png";
+const RESEND_COOLDOWN_S = 30;
 
 /* Where a fresh session lands */
 function roleHome(role) {
@@ -22,235 +24,27 @@ function roleHome(role) {
         : "/organizer/dashboard";
 }
 
-const RESEND_COOLDOWN_S = 30;
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-const BASE_CSS = `
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04); --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.16);
-    --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.25);
-    --text:#F0EDE8; --muted:#7A7870; --danger:#E05C5C; --live:#6BF0A0;
-    --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif; --r:20px; --r-sm:12px;
-  }
-  html { font-size:16px; }
-  body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-  input,select,button { font-family:var(--font-b); outline:none; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes glowPulse { 0%,100% { opacity:.6; transform:scale(1); } 50% { opacity:1; transform:scale(1.04); } }
-
-  /* ── Responsive layout fixes (320px–768px) ── */
-  @media (max-width:768px) {
-    /* keep the card clear of the fixed Back pill on short/narrow viewports */
-    .lg-page { padding-top:84px !important; align-content:start; }
-  }
-  @media (max-width:480px) {
-    .lg-back { top:14px !important; left:14px !important; padding:8px 14px !important; }
-    .lg-card { padding:24px 18px 28px !important; }
-    .lg-input { font-size:16px !important; } /* prevents iOS focus zoom */
-  }
-
-  .lg-forgot { display:block; margin:14px auto 0; background:none; border:none; color:var(--muted); font-size:13px; font-weight:500; cursor:pointer; padding:4px 8px; transition:color .2s; }
-  .lg-forgot:hover { color:var(--gold); }
-
-  /* ── Email verification (OTP) step ── */
-  .lg-otp {
-    width:100%; padding:14px 16px; background:var(--card);
-    border:1px solid var(--border); border-radius:var(--r-sm);
-    color:var(--text); text-align:center; font-size:22px !important;
-    font-weight:700; letter-spacing:10px; font-family:var(--font-h);
-    transition:border-color .2s, box-shadow .2s;
-  }
-  .lg-otp:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
-  .lg-otp::placeholder { color:var(--muted); opacity:.6; letter-spacing:10px; }
-  .lg-resend {
-    background:none; border:none; color:var(--gold); cursor:pointer;
-    font-weight:600; font-size:13px; text-decoration:underline; padding:0;
-  }
-  .lg-resend:disabled { color:var(--muted); cursor:default; text-decoration:none; }
-  .lg-otp-note { margin-top:14px; text-align:center; font-size:12px; color:var(--muted); line-height:1.6; }
-
-  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
-`;
-
-function StrengthBar({ password }) {
-  const getStrength = (p) => {
-    if (!p) return null;
-    if (p.length < 4) return { label: "Too short", pct: 15, color: "#E05C5C" };
-    if (p.length < 6) return { label: "Weak", pct: 35, color: "#E8874A" };
-    if (p.length < 9) return { label: "Good", pct: 68, color: "#E8C96A" };
-    return { label: "Strong", pct: 100, color: "#6BF0A0" };
-  };
-  const s = getStrength(password);
-  if (!s) return null;
+function reducedMotion() {
   return (
-    <div style={{ marginBottom: 4 }}>
-      <div
-        style={{
-          height: 4,
-          background: "var(--border)",
-          borderRadius: 4,
-          overflow: "hidden",
-          marginBottom: 6,
-        }}
-      >
-        <div
-          style={{
-            height: "100%",
-            width: `${s.pct}%`,
-            background: s.color,
-            borderRadius: 4,
-            transition: "width .3s, background .3s",
-          }}
-        />
-      </div>
-      <p style={{ fontSize: 12, color: s.color, fontWeight: 600 }}>{s.label}</p>
-    </div>
-  );
-}
-
-function AuthModal({ type, message, onClose }) {
-  return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(8,9,16,.85)",
-        backdropFilter: "blur(12px)",
-        display: "grid",
-        placeItems: "center",
-        zIndex: 2000,
-      }}
-    >
-      <div
-        style={{
-          background: "#0d0f16",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--r)",
-          padding: "clamp(24px,5vw,36px)",
-          width: "min(100% - 48px, 360px)",
-          textAlign: "center",
-          animation: "fadeUp .3s ease",
-        }}
-      >
-        <div style={{ fontSize: 36, marginBottom: 14 }}>
-          {type === "error" ? (
-            <Icon name="alertTriangle" />
-          ) : (
-            <Icon name="check" />
-          )}
-        </div>
-        <h3
-          style={{
-            fontFamily: "var(--font-h)",
-            fontWeight: 700,
-            fontSize: 18,
-            color: type === "error" ? "var(--danger)" : "var(--live)",
-            marginBottom: 10,
-          }}
-        >
-          {type === "error" ? "Login Failed" : "Success"}
-        </h3>
-        <p
-          style={{
-            color: "var(--muted)",
-            fontSize: 14,
-            lineHeight: 1.6,
-            marginBottom: 24,
-          }}
-        >
-          {message}
-        </p>
-        <button
-          onClick={onClose}
-          style={{
-            width: "100%",
-            padding: "13px 24px",
-            borderRadius: 999,
-            border: "none",
-            background: "linear-gradient(135deg,#E8C96A,#F5E196)",
-            color: "#080910",
-            fontFamily: "var(--font-h)",
-            fontWeight: 700,
-            fontSize: 14,
-            cursor: "pointer",
-          }}
-        >
-          OK
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function PasswordInput({ value, onChange, placeholder = "Password" }) {
-  const [show, setShow] = useState(false);
-  const [focused, setFocused] = useState(false);
-  return (
-    <div style={{ position: "relative" }}>
-      <input
-        type={show ? "text" : "password"}
-        className="lg-input"
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={{
-          width: "100%",
-          padding: "14px 48px 14px 16px",
-          background: "var(--card)",
-          border: `1px solid ${focused ? "rgba(232,201,106,.5)" : "var(--border)"}`,
-          borderRadius: "var(--r-sm)",
-          color: "var(--text)",
-          fontSize: 14,
-          transition: "border-color .2s, box-shadow .2s",
-          boxShadow: focused ? "0 0 0 3px var(--gold-dim)" : "none",
-        }}
-      />
-      <button
-        type="button"
-        onClick={() => setShow(!show)}
-        style={{
-          position: "absolute",
-          right: 14,
-          top: "50%",
-          transform: "translateY(-50%)",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          fontSize: 16,
-          color: "var(--muted)",
-          padding: 4,
-          transition: "color .2s",
-        }}
-      >
-        <Icon name={show ? "eyeOff" : "eye"} size={17} />
-      </button>
-    </div>
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 
 export default function Login() {
-  injectStyles("tictify-base", BASE_CSS);
   const navigate = useNavigate();
   const location = useLocation();
   const touchStartX = useRef(0);
+  const leaveTimer = useRef(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [emailFocused, setEmailFocused] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [tried, setTried] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [modal, setModal] = useState(null);
+  const [error, setError] = useState("");
+  const [admitted, setAdmitted] = useState(false);
 
   /* Email verification step (403 { requiresVerification: true }) */
   const [verify, setVerify] = useState(null); // { email, message }
@@ -261,6 +55,8 @@ export default function Login() {
   const [resendIn, setResendIn] = useState(0);
   const [resending, setResending] = useState(false);
 
+  useEffect(() => () => clearTimeout(leaveTimer.current), []);
+
   /* Resend cooldown countdown */
   useEffect(() => {
     if (resendIn <= 0) return undefined;
@@ -268,89 +64,7 @@ export default function Login() {
     return () => clearTimeout(t);
   }, [resendIn]);
 
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const wantsAffiliateDashboard =
-    new URLSearchParams(location.search).get("welcome") === "affiliate";
-  const loginHome = (user) =>
-    wantsAffiliateDashboard && user?.affiliateCode
-      ? "/affiliate/dashboard"
-      : roleHome(user?.role);
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    if (loading) return;
-    if (!emailValid)
-      return setModal({
-        type: "error",
-        message: "Please enter a valid email address",
-      });
-    if (!password)
-      return setModal({ type: "error", message: "Password is required" });
-
-    setLoading(true);
-    try {
-      const res = await login({ email, password });
-      const { user } = res;
-      if (!user?.role) throw new Error();
-      navigate(loginHome(user), { replace: true });
-    } catch (err) {
-      if (err?.requiresVerification) {
-        // Correct password, unverified email — the server just emailed
-        // a fresh 6-digit code. Swap the card to the verify step.
-        setOtp("");
-        setOtpError("");
-        setOtpNote("");
-        setResendIn(RESEND_COOLDOWN_S);
-        setVerify({
-          email: email.trim().toLowerCase(),
-          message:
-            err.message || "Verify your email — we just sent you a new code",
-        });
-      } else {
-        setModal({ type: "error", message: err?.status === 401 ? "Invalid email or password" : err?.message || "We could not reach Tictify. Check your connection and try again." });
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleVerify(e) {
-    e.preventDefault();
-    if (verifying) return;
-    if (otp.length !== 6) {
-      setOtpError("Enter the 6-digit code from your email.");
-      return;
-    }
-
-    setVerifying(true);
-    setOtpError("");
-    setOtpNote("");
-    try {
-      // Same response shape + persistence as a successful login
-      const result = await verifyEmail({ email: verify.email, otp });
-      navigate(loginHome(result.user), { replace: true });
-    } catch (err) {
-      setOtpError(err?.message || "Verification failed. Try again.");
-    } finally {
-      setVerifying(false);
-    }
-  }
-
-  async function handleResend() {
-    if (resendIn > 0 || resending) return;
-    setResending(true);
-    setOtpError("");
-    try {
-      await resendVerification(verify.email);
-      setOtpNote("A new code is on its way — check your inbox.");
-    } catch (err) {
-      setOtpError(err?.message || "Could not resend the code. Try again.");
-    } finally {
-      setResending(false);
-      setResendIn(RESEND_COOLDOWN_S);
-    }
-  }
-
+  /* Swipe right to go home (mobile) */
   useEffect(() => {
     const start = (e) => (touchStartX.current = e.touches[0].clientX);
     const end = (e) => {
@@ -364,429 +78,321 @@ export default function Login() {
     };
   }, [navigate]);
 
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const wantsAffiliateDashboard =
+    new URLSearchParams(location.search).get("welcome") === "affiliate";
+  const loginHome = (user) =>
+    wantsAffiliateDashboard && user?.affiliateCode
+      ? "/affiliate/dashboard"
+      : roleHome(user?.role);
+
+  /* Show the ADMITTED stamp for a beat, then go in. */
+  function admitAndGo(path) {
+    setAdmitted(true);
+    if (reducedMotion()) {
+      navigate(path, { replace: true });
+      return;
+    }
+    leaveTimer.current = setTimeout(() => navigate(path, { replace: true }), 650);
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (loading || admitted) return;
+    setTried(true);
+    setError("");
+    if (!emailValid || !password) return;
+
+    setLoading(true);
+    try {
+      const res = await login({ email: email.trim(), password });
+      const { user } = res;
+      if (!user?.role) throw new Error();
+      admitAndGo(loginHome(user));
+    } catch (err) {
+      if (err?.requiresVerification) {
+        // Correct password, unverified email: the server just emailed a code.
+        setOtp("");
+        setOtpError("");
+        setOtpNote("");
+        setResendIn(RESEND_COOLDOWN_S);
+        setVerify({
+          email: email.trim().toLowerCase(),
+          message: err.message || "Verify your email. We just sent you a new code.",
+        });
+      } else {
+        setError(
+          err?.status === 401
+            ? "That email and password don't match. Check them, or reset your password."
+            : err?.message || "We could not reach Tictify. Check your connection and try again.",
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerify(e) {
+    e.preventDefault();
+    if (verifying) return;
+    if (otp.length !== 6) {
+      setOtpError("Enter the 6-digit code from your email.");
+      return;
+    }
+    setVerifying(true);
+    setOtpError("");
+    setOtpNote("");
+    try {
+      const result = await verifyEmail({ email: verify.email, otp });
+      admitAndGo(loginHome(result.user));
+    } catch (err) {
+      setOtpError(err?.message || "Verification failed. Try again.");
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  async function handleResend() {
+    if (resendIn > 0 || resending) return;
+    setResending(true);
+    setOtpError("");
+    try {
+      await resendVerification(verify.email);
+      setOtpNote("A new code is on its way. Check your inbox.");
+    } catch (err) {
+      setOtpError(err?.message || "Could not resend the code. Try again.");
+    } finally {
+      setResending(false);
+      setResendIn(RESEND_COOLDOWN_S);
+    }
+  }
+
+  const status = admitted
+    ? { text: "Admitted", color: "var(--tk-mint)" }
+    : loading || verifying
+      ? { text: "Scanning…", color: "var(--tk-lilac)" }
+      : error
+        ? { text: "Not admitted", color: "var(--tk-err-dark)" }
+        : verify
+          ? { text: "Code sent", color: "var(--tk-lilac)" }
+          : { text: "Waiting", color: "var(--tk-lilac)" };
+
+  const emailErr = tried && !emailValid;
+  const pwErr = tried && !password;
+
   return (
-    <div
-      className="lg-page auth-page auth-login"
-      style={{
-        minHeight: "100svh",
-        background: "var(--bg)",
-        display: "grid",
-        placeItems: "center",
-        padding: "clamp(16px,5vw,40px)",
-        position: "relative",
-        fontFamily: "var(--font-b)",
-      }}
-    >
-      {/* Ambient glow */}
-      <div
-        style={{
-          position: "fixed",
-          top: "20%",
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "min(600px,80vw)",
-          height: 300,
-          background:
-            "radial-gradient(ellipse, rgba(232,201,106,.06), transparent 70%)",
-          pointerEvents: "none",
-          zIndex: 0,
-          animation: "glowPulse 4s ease infinite",
-        }}
-      />
-
-      <AuthBrandPanel />
-
-      {modal && (
-        <AuthModal
-          type={modal.type}
-          message={modal.message}
-          onClose={() => setModal(null)}
-        />
-      )}
-
-      {loading && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(8,9,16,.85)",
-            backdropFilter: "blur(12px)",
-            display: "grid",
-            placeItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div style={{ textAlign: "center" }}>
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                border: "3px solid var(--border)",
-                borderTopColor: "var(--gold)",
-                borderRadius: "50%",
-                animation: "spin 1s linear infinite",
-                margin: "0 auto 16px",
-              }}
-            />
-            <p style={{ fontFamily: "var(--font-h)", fontWeight: 600 }}>
-              Signing you in…
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Back */}
-      <button
-        className="lg-back"
-        onClick={() => navigate("/")}
-        style={{
-          position: "fixed",
-          top: 20,
-          left: 20,
-          background: "rgba(13,15,22,.9)",
-          backdropFilter: "blur(12px)",
-          border: "1px solid var(--border)",
-          color: "var(--text)",
-          padding: "9px 16px",
-          borderRadius: 999,
-          cursor: "pointer",
-          fontSize: 13,
-          zIndex: 10,
-        }}
-      >
-        ← Back
-      </button>
-
-      {/* Card */}
-      <div
-        className="lg-card auth-card"
-        style={{
-          position: "relative",
-          zIndex: 1,
-          width: "min(100%, 420px)",
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--r)",
-          padding: "clamp(28px,6vw,44px)",
-          animation: "fadeUp .4s ease",
-          boxShadow: "0 32px 80px rgba(0,0,0,.5)",
-        }}
-      >
-        {/* Logo mark */}
-        <div
-          className="auth-mark"
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            background: "linear-gradient(135deg,#E8C96A,#F5E196)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 22,
-            marginBottom: 28,
-            boxShadow: "0 8px 24px rgba(232,201,106,.3)",
-          }}
-        >
-          <Icon name="ticket" size={24} />
+    <div className="tk-page">
+      <div className="tk-wrap tk-auth">
+        <div className="tk-auth__top">
+          <button className="tk-logo-btn" onClick={() => navigate("/")} aria-label="Tictify home">
+            <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
+          </button>
+          <button className="tk-textlink" onClick={() => navigate("/")}>
+            ← Back to home
+          </button>
         </div>
 
-        {verify ? (
-          /* ── Email verification step ── */
-          <>
-            <h2
-              style={{
-                fontFamily: "var(--font-h)",
-                fontSize: "clamp(22px,4vw,28px)",
-                fontWeight: 800,
-                letterSpacing: "-.02em",
-                marginBottom: 6,
-              }}
-            >
-              Check your email
-            </h2>
-            <p
-              style={{
-                fontSize: 14,
-                color: "var(--muted)",
-                marginBottom: 32,
-                lineHeight: 1.5,
-              }}
-            >
-              {verify.message}
+        <div className="tk-auth__grid">
+          {/* ── The gate sign ── */}
+          <div className="tk-auth__side">
+            <p className="tk-mono tk-auth__kicker">Gate 01 · Organizer sign in</p>
+            <h1 className="tk-display tk-auth__title">
+              Check
+              <br />
+              <span className="tk-accent">in.</span>
+            </h1>
+            <p className="tk-auth__lead">
+              Organizers, campus partners and affiliates sign in here to run
+              their events and see their sales.
             </p>
 
-            <form
-              onSubmit={handleVerify}
-              style={{ display: "flex", flexDirection: "column", gap: 14 }}
-            >
+            <div className="tk-pass-mini" aria-live="polite">
               <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    letterSpacing: ".08em",
-                    textTransform: "uppercase",
-                    color: "var(--muted)",
-                    marginBottom: 8,
-                  }}
-                >
-                  6-Digit Code
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="000000"
-                  className="lg-otp"
-                  value={otp}
-                  onChange={(e) => {
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
-                    setOtpError("");
-                  }}
-                  aria-label="6-digit verification code"
-                  // eslint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus
-                  required
-                />
-                {otpError && (
-                  <p
-                    role="alert"
-                    style={{ fontSize: 12, marginTop: 8, color: "var(--danger)" }}
-                  >
-                    {otpError}
-                  </p>
-                )}
-                {!otpError && otpNote && (
-                  <p style={{ fontSize: 12, marginTop: 8, color: "var(--live)" }}>
-                    {otpNote}
-                  </p>
-                )}
+                <small>Admit</small>
+                <strong>{(verify && verify.email) || email.trim() || "your@email.com"}</strong>
               </div>
+              <div>
+                <small>Status</small>
+                <strong style={{ color: status.color }}>{status.text}</strong>
+              </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={verifying || otp.length !== 6}
-                style={{
-                  width: "100%",
-                  padding: "16px 24px",
-                  marginTop: 8,
-                  borderRadius: 999,
-                  border: "none",
-                  background: "linear-gradient(135deg,#E8C96A,#F5E196)",
-                  color: "#080910",
-                  fontFamily: "var(--font-h)",
-                  fontWeight: 700,
-                  fontSize: 15,
-                  cursor:
-                    verifying || otp.length !== 6 ? "not-allowed" : "pointer",
-                  opacity: verifying || otp.length !== 6 ? 0.7 : 1,
-                  transition: "opacity .2s, box-shadow .2s",
-                  boxShadow: "0 8px 24px rgba(232,201,106,.2)",
-                }}
-              >
-                {verifying ? "Verifying…" : "Verify & Continue →"}
+            <div className="tk-auth__note">
+              <Icon name="ticket" />
+              <span>
+                <strong>Bought a ticket?</strong> You don&apos;t need an account.{" "}
+                <button className="tk-textlink" style={{ padding: 0, fontSize: 16 }} onClick={() => navigate("/my-tickets")}>
+                  Find your tickets with your email
+                </button>
+              </span>
+            </div>
+            <div className="tk-auth__links">
+              <button className="tk-textlink" onClick={() => navigate("/gate/login")}>
+                Working a gate? Gate staff login →
               </button>
-            </form>
+            </div>
 
-            <p
-              style={{
-                marginTop: 28,
-                textAlign: "center",
-                fontSize: 13,
-                color: "var(--muted)",
-              }}
-            >
-              Didn&apos;t get it?{" "}
-              <button
-                type="button"
-                className="lg-resend"
-                onClick={handleResend}
-                disabled={resendIn > 0 || resending}
-              >
-                {resendIn > 0
-                  ? `Resend code in ${resendIn}s`
-                  : resending
-                    ? "Sending…"
-                    : "Resend code"}
-              </button>
-            </p>
-            <p className="lg-otp-note">
-              The code expires in 10 minutes. Check your spam folder too.
-            </p>
-          </>
-        ) : (
-          /* ── Login form ── */
-          <>
-        <h2
-          style={{
-            fontFamily: "var(--font-h)",
-            fontSize: "clamp(22px,4vw,28px)",
-            fontWeight: 800,
-            letterSpacing: "-.02em",
-            marginBottom: 6,
-          }}
-        >
-          Welcome back
-        </h2>
-        <p
-          style={{
-            fontSize: 14,
-            color: "var(--muted)",
-            marginBottom: 32,
-            lineHeight: 1.5,
-          }}
-        >
-          Sign in to manage your events on{" "}
-          <strong style={{ color: "var(--text)" }}>Tictify</strong>
-        </p>
+            <div className="tk-auth__photo" aria-hidden="true">
+              <img src="/hero/hero4.jpg" alt="" style={{ "--r": "-3deg" }} loading="lazy" />
+              <img src="/hero/hero7.jpg" alt="" style={{ "--r": "2deg" }} loading="lazy" />
+              <img src="/hero/hero2.jpg" alt="" style={{ "--r": "-1.5deg" }} loading="lazy" />
+            </div>
+          </div>
 
-        <form
-          onSubmit={handleSubmit}
-          style={{ display: "flex", flexDirection: "column", gap: 14 }}
-        >
-          {/* Email */}
-          <div>
-            <label
-              style={{
-                display: "block",
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: ".08em",
-                textTransform: "uppercase",
-                color: "var(--muted)",
-                marginBottom: 8,
-              }}
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              className="lg-input"
-              placeholder="gabriel@tictify.ng"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onFocus={() => setEmailFocused(true)}
-              onBlur={() => setEmailFocused(false)}
-              required
-              style={{
-                width: "100%",
-                padding: "14px 16px",
-                background: "var(--card)",
-                border: `1px solid ${emailFocused ? "rgba(232,201,106,.5)" : "var(--border)"}`,
-                borderRadius: "var(--r-sm)",
-                color: "var(--text)",
-                fontSize: 14,
-                transition: "border-color .2s, box-shadow .2s",
-                boxShadow: emailFocused ? "0 0 0 3px var(--gold-dim)" : "none",
-              }}
-            />
-            {email && (
-              <p
-                style={{
-                  fontSize: 12,
-                  marginTop: 6,
-                  color: emailValid ? "var(--live)" : "var(--danger)",
-                }}
-              >
-                {emailValid ? (
+          {/* ── The boarding pass (form) ── */}
+          <div className="tk-auth__main">
+            <div className="tk-form-ticket">
+              <div className="tk-form-ticket__head tk-mono">
+                <span>{verify ? "Verify email" : "Boarding pass"}</span>
+                <span>TCT · 000 001</span>
+              </div>
+              <div className="tk-form-ticket__body">
+                {(loading || verifying) && <div className="tk-scanline" aria-hidden="true" />}
+                {admitted && <div className="tk-stamp-big tk-stamp-big--ok" aria-hidden="true">Admitted</div>}
+                {!admitted && error && <div className="tk-stamp-big tk-stamp-big--err" aria-hidden="true">Not admitted</div>}
+
+                {verify ? (
                   <>
-                    <Icon name="check" size={11} /> Valid address
+                    <h2>Check your email</h2>
+                    <p className="tk-form-ticket__sub">{verify.message}</p>
+                    <form className="tk-form" onSubmit={handleVerify} noValidate>
+                      <label className="tk-field">
+                        <span className="tk-field__label">6-digit code</span>
+                        <input
+                          className={`tk-input tk-otp${otpError ? " is-bad" : ""}`}
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          placeholder="000000"
+                          value={otp}
+                          onChange={(e) => {
+                            setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
+                            setOtpError("");
+                          }}
+                          // eslint-disable-next-line jsx-a11y/no-autofocus
+                          autoFocus
+                          required
+                        />
+                      </label>
+                      {otpError && <p className="tk-alert tk-alert--err" role="alert">{otpError}</p>}
+                      {!otpError && otpNote && <p className="tk-alert tk-alert--ok" role="status">{otpNote}</p>}
+                      <button
+                        type="submit"
+                        className="tk-btn tk-btn--ink tk-btn--lg tk-btn--block"
+                        disabled={verifying || otp.length !== 6 || admitted}
+                      >
+                        {verifying ? "Checking…" : "Verify & check in →"}
+                      </button>
+                    </form>
+                    <p className="tk-form-ticket__sub" style={{ marginTop: 18 }}>
+                      Didn&apos;t get it?{" "}
+                      <button
+                        type="button"
+                        className="tk-form-link"
+                        onClick={handleResend}
+                        disabled={resendIn > 0 || resending}
+                      >
+                        {resendIn > 0 ? `Resend code in ${resendIn}s` : resending ? "Sending…" : "Resend code"}
+                      </button>
+                    </p>
+                    <p className="tk-form-ticket__sub" style={{ fontSize: 14 }}>
+                      The code expires in 10 minutes. Check your spam folder too.
+                    </p>
                   </>
                 ) : (
-                  "Enter a valid email"
+                  <>
+                    <h2>Welcome back</h2>
+                    <p className="tk-form-ticket__sub">Sign in to manage your events on Tictify.</p>
+                    <form className="tk-form" onSubmit={handleSubmit} noValidate>
+                      <label className="tk-field">
+                        <span className="tk-field__label">Email</span>
+                        <input
+                          className={`tk-input${emailErr ? " is-bad" : ""}`}
+                          type="email"
+                          autoComplete="email"
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            setError("");
+                          }}
+                          aria-invalid={emailErr}
+                          required
+                        />
+                        {emailErr && (
+                          <span className="tk-hint is-err">
+                            {email ? "That email doesn't look right." : "Enter your email."}
+                          </span>
+                        )}
+                      </label>
+
+                      <div className="tk-field">
+                        <span className="tk-field__label">
+                          <label htmlFor="tk-login-pw">Password</label>
+                          <button type="button" className="tk-form-link" onClick={() => navigate("/forgot-password")}>
+                            Forgot password?
+                          </button>
+                        </span>
+                        <div className="tk-pw">
+                          <input
+                            id="tk-login-pw"
+                            className={`tk-input${pwErr ? " is-bad" : ""}`}
+                            type={showPw ? "text" : "password"}
+                            autoComplete="current-password"
+                            placeholder="Your password"
+                            value={password}
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              setError("");
+                            }}
+                            aria-invalid={pwErr}
+                            required
+                          />
+                          <button
+                            type="button"
+                            className="tk-pw__toggle"
+                            onClick={() => setShowPw((v) => !v)}
+                            aria-label={showPw ? "Hide password" : "Show password"}
+                            aria-pressed={showPw}
+                          >
+                            <Icon name={showPw ? "eyeOff" : "eye"} /> {showPw ? "Hide" : "Show"}
+                          </button>
+                        </div>
+                        {pwErr && <span className="tk-hint is-err">Enter your password.</span>}
+                      </div>
+
+                      {error && <p className="tk-alert tk-alert--err" role="alert">{error}</p>}
+
+                      <button
+                        type="submit"
+                        className="tk-btn tk-btn--ink tk-btn--lg tk-btn--block"
+                        disabled={loading || admitted}
+                      >
+                        {loading ? "Checking…" : admitted ? "You're in ✓" : "Check in →"}
+                      </button>
+                    </form>
+                  </>
                 )}
-              </p>
-            )}
-          </div>
-
-          {/* Password */}
-          <div>
-            <label
-              style={{
-                display: "block",
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: ".08em",
-                textTransform: "uppercase",
-                color: "var(--muted)",
-                marginBottom: 8,
-              }}
-            >
-              Password
-            </label>
-            <PasswordInput
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {password && (
-              <div style={{ marginTop: 10 }}>
-                <StrengthBar password={password} />
               </div>
-            )}
+            </div>
+
+            <p className="tk-under">
+              {verify ? (
+                <button className="tk-textlink" onClick={() => setVerify(null)}>
+                  ← Use a different email
+                </button>
+              ) : (
+                <>
+                  Running an event?{" "}
+                  <button className="tk-textlink" onClick={() => navigate("/register")}>
+                    Create an organizer account →
+                  </button>
+                </>
+              )}
+            </p>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: "100%",
-              padding: "16px 24px",
-              marginTop: 8,
-              borderRadius: 999,
-              border: "none",
-              background: "linear-gradient(135deg,#E8C96A,#F5E196)",
-              color: "#080910",
-              fontFamily: "var(--font-h)",
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: loading ? "not-allowed" : "pointer",
-              opacity: loading ? 0.7 : 1,
-              transition: "opacity .2s, box-shadow .2s",
-              boxShadow: "0 8px 24px rgba(232,201,106,.2)",
-            }}
-          >
-            Sign In →
-          </button>
-        </form>
-
-        <button
-          type="button"
-          className="lg-forgot"
-          onClick={() => navigate("/forgot-password")}
-        >
-          Forgot password?
-        </button>
-
-        <p
-          style={{
-            marginTop: 28,
-            textAlign: "center",
-            fontSize: 13,
-            color: "var(--muted)",
-          }}
-        >
-          New organizer?{" "}
-          <button
-            type="button"
-            onClick={() => navigate("/register")}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--gold)",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: 13,
-              textDecoration: "underline",
-            }}
-          >
-            Create an account
-          </button>
-        </p>
-          </>
-        )}
+        </div>
       </div>
     </div>
   );
