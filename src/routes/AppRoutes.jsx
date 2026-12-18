@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import PageVisitTracker from "../components/PageVisitTracker";
+import AdPopup from "../components/AdPopup";
 
 /* ================= PUBLIC ================= */
 import Home from "../pages/Home";
@@ -19,6 +20,7 @@ import Contact from "../pages/Contact";
 import Feedback from "../pages/Feedback";
 import AffiliateDashboard from "../pages/AffiliateDashboard";
 import GateLogin from "../pages/GateLogin";
+import InviteRegistration from "../pages/InviteRegistration";
 /* ================= AUTH ================= */
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -39,6 +41,7 @@ import OrganizerReferrals from "../pages/organizer/OrganizerReferrals";
 import OrganizerInsights from "../pages/organizer/OrganizerInsights";
 import AcceptCohostInvite from "../pages/organizer/AcceptCohostInvite";
 import SelectEventToScan from "../pages/organizer/SelectEventToScan";
+import OrganizerGuests from "../pages/organizer/OrganizerGuests";
 /* ================= ADMIN ================= */
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminOrganizers from "../pages/admin/AdminOrganizers";
@@ -51,6 +54,7 @@ import AdminPaystackActivity from "../pages/admin/AdminPaystackActivity";
 import AdminAmbassadors from "../pages/admin/AdminAmbassadors";
 import AdminAffiliates from "../pages/admin/AdminAffiliates";
 import AdminFeedback from "../pages/admin/AdminFeedback";
+import AdminAds from "../pages/admin/AdminAds";
 
 /* ================= GUARDS ================= */
 import ProtectedRoute from "./ProtectedRoute";
@@ -61,6 +65,7 @@ export default function AppRoutes() {
   return (
     <BrowserRouter>
       <PageVisitTracker />
+      <AdPopup />
       <Routes>
         {/* ========= PUBLIC ========= */}
         <Route path="/" element={<Home />} />
@@ -84,6 +89,7 @@ export default function AppRoutes() {
         <Route path="/become-affiliate" element={<BecomeAffiliate />} />
         <Route path="/affiliate/dashboard" element={<AffiliateDashboard />} />
         <Route path="/gate/login" element={<GateLogin />} />
+        <Route path="/invite/:token" element={<InviteRegistration />} />
         <Route path="/gate/scan" element={<ScanTicket standalone />} />
 
         {/* ========= AUTH ========= */}
@@ -192,6 +198,7 @@ export default function AppRoutes() {
           }
         />
 
+        <Route path="/organizer/guests" element={<ProtectedRoute><OrganizerRoute><OrganizerGuests /></OrganizerRoute></ProtectedRoute>} />
         <Route path="/organizer/transactions" element={<ProtectedRoute><OrganizerRoute><OrganizerTransactions /></OrganizerRoute></ProtectedRoute>} />
         <Route path="/organizer/profile" element={<ProtectedRoute><OrganizerRoute><OrganizerProfile /></OrganizerRoute></ProtectedRoute>} />
 
@@ -306,6 +313,7 @@ export default function AppRoutes() {
           }
         />
         <Route path="/admin/feedback" element={<ProtectedRoute><AdminRoute><AdminFeedback /></AdminRoute></ProtectedRoute>} />
+        <Route path="/admin/ads" element={<ProtectedRoute><AdminRoute><AdminAds /></AdminRoute></ProtectedRoute>} />
 
         {/* ========= FALLBACK ========= */}
         <Route path="*" element={<Home />} />
