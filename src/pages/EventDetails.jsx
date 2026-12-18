@@ -41,10 +41,10 @@ function Header() {
             Find my tickets
           </button>
           <button className="ed-btn ed-btn-ghost" onClick={() => navigate("/login")}>
-            Login
+            Organizer login
           </button>
           <button className="ed-btn ed-btn-gold" onClick={() => navigate("/register")}>
-            Sign Up
+            Sell tickets
           </button>
         </nav>
       </div>
