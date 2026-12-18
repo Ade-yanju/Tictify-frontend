@@ -870,7 +870,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-wa-input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
 .odb-wa-input.is-invalid { border-color:rgba(224,92,92,.55); }
 .odb-wa-form .odb-btn:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
-.odb-wa-hint { font-size:11.5px; margin-top:9px; line-height:1.5; }
+.odb-wa-hint { font-size:12px; margin-top:9px; line-height:1.5; }
 .odb-wa-hint.is-ok { color:var(--live); }
 .odb-wa-hint.is-err { color:var(--danger); }
 @media (max-width:520px) {
@@ -885,8 +885,8 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-wallet::after { content:''; position:absolute; top:-80%; left:-40%; width:45%; height:260%; background:linear-gradient(105deg, transparent, rgba(255,255,255,.07), transparent); transform:translateX(-140%) rotate(10deg); animation:odbShine 6.5s ease-in-out infinite; pointer-events:none; }
 @keyframes odbShine { 0%, 55%, 100% { transform:translateX(-140%) rotate(10deg); } 28% { transform:translateX(420%) rotate(10deg); } }
 .odb-wallet-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
-.odb-wallet-label { font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
-.odb-live-pill { display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700; letter-spacing:.1em; color:var(--live); background:rgba(107,240,160,.1); border:1px solid rgba(107,240,160,.25); padding:4px 11px; border-radius:999px; }
+.odb-wallet-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+.odb-live-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--live); background:rgba(107,240,160,.1); border:1px solid rgba(107,240,160,.25); padding:4px 11px; border-radius:999px; }
 .odb-live-dot { width:6px; height:6px; border-radius:50%; background:var(--live); animation:odbPulse 2s ease-in-out infinite; }
 @keyframes odbPulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.45; transform:scale(.75); } }
 .odb-wallet-bottom { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
@@ -899,7 +899,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:12px; margin-bottom:32px; }
 .odb-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 16px; transition:border-color .25s; min-width:0; }
 .odb-kpi:hover { border-color:var(--border-h); }
-.odb-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.odb-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
 .odb-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(19px,2.2vw,24px); letter-spacing:-.01em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .odb-kpi-value.is-accent { color:var(--live); }
 
@@ -927,11 +927,11 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-event-meta { color:var(--muted); font-size:13px; }
 .odb-progress { height:4px; background:rgba(255,255,255,.08); border-radius:99px; margin-top:10px; max-width:260px; overflow:hidden; }
 .odb-progress-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#E8C96A,#F5E196); transition:width .5s ease; }
-.odb-pct { font-size:11.5px; color:var(--muted); margin-top:5px; display:block; }
+.odb-pct { font-size:12px; color:var(--muted); margin-top:5px; display:block; }
 .odb-event-side { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 
 /* ── Status badges ── */
-.odb-badge { display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.odb-badge { display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
 .odb-badge.is-live { background:rgba(107,240,160,.12); color:var(--live); }
 .odb-badge.is-draft { background:rgba(255,255,255,.07); color:var(--muted); }
 .odb-badge.is-ended { background:rgba(224,92,92,.12); color:var(--danger); }
