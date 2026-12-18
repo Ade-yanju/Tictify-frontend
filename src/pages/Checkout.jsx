@@ -145,6 +145,8 @@ export default function Checkout() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState(searchParams.get("email") || "");
+  const [phone, setPhone] = useState("");
+  const [answers, setAnswers] = useState({});
   const [qty, setQty] = useState(1);
   const [focused, setFocused] = useState({});
   const [event, setEvent] = useState(null);
@@ -203,6 +205,13 @@ export default function Checkout() {
     [email],
   );
   const nameValid = name.trim().length >= 2;
+
+  /* Event-specific registration questions (meal, arrival time, …) */
+  const questions = event?.registrationQuestions || [];
+  const needsRegistration = questions.length > 0;
+  const phoneValid = !needsRegistration || /^\+?\d{7,15}$/.test(phone.replace(/[\s-()]/g, ""));
+  const answersValid = questions.every((q) => !q.required || String(answers[q.key] || "").trim());
+  const registrationValid = phoneValid && answersValid;
   /* The server refuses any sale past salesEndAt — say so up front
      instead of rendering a button that's guaranteed to fail. */
   const salesClosed = Boolean(event?.salesClosed);
@@ -241,6 +250,7 @@ export default function Checkout() {
   const canPay =
     emailValid &&
     nameValid &&
+    registrationValid &&
     ticket &&
     !processing &&
     !salesClosed &&
@@ -373,6 +383,8 @@ export default function Checkout() {
           quantity: qty,
           name,
           email,
+          ...(phone.trim() ? { phone: phone.trim() } : {}),
+          ...(needsRegistration ? { answers } : {}),
           payMethod: method,
           ...(promoterRef ? { promoter: promoterRef } : {}),
           ...(coHostToken ? { coHostToken } : {}),
@@ -794,6 +806,64 @@ export default function Checkout() {
                   onFocus={() => setFocused((f) => ({ ...f, email: true }))}
                   onBlur={() => setFocused((f) => ({ ...f, email: false }))}
                 />
+
+                {needsRegistration && (
+                  <>
+                    <p className="ck-reg-note">Enter your full name exactly as it appears on a valid government-issued ID.</p>
+                    <InputField
+                      label="Phone / WhatsApp number"
+                      type="tel"
+                      placeholder="+234 803 000 0000"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      error={phoneValid ? "" : "Enter an active phone/WhatsApp number"}
+                      focused={focused.phone}
+                      onFocus={() => setFocused((f) => ({ ...f, phone: true }))}
+                      onBlur={() => setFocused((f) => ({ ...f, phone: false }))}
+                    />
+                    {questions.map((q) => (
+                      <div className="ck-field" key={q.key}>
+                        <label className="ck-label" htmlFor={`ck-q-${q.key}`}>
+                          {q.label}{q.required ? " *" : " (optional)"}
+                        </label>
+                        {q.type === "select" ? (
+                          <div className="ck-choices" role="radiogroup" aria-label={q.label} id={`ck-q-${q.key}`}>
+                            {q.options.map((option) => (
+                              <button
+                                key={option}
+                                type="button"
+                                role="radio"
+                                aria-checked={answers[q.key] === option}
+                                className={`ck-choice${answers[q.key] === option ? " is-selected" : ""}`}
+                                onClick={() => setAnswers((a) => ({ ...a, [q.key]: option }))}
+                              >
+                                {option}
+                              </button>
+                            ))}
+                          </div>
+                        ) : q.type === "textarea" ? (
+                          <textarea
+                            id={`ck-q-${q.key}`}
+                            className="ck-input ck-textarea"
+                            rows={3}
+                            maxLength={1000}
+                            value={answers[q.key] || ""}
+                            onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
+                          />
+                        ) : (
+                          <input
+                            id={`ck-q-${q.key}`}
+                            className="ck-input"
+                            maxLength={200}
+                            value={answers[q.key] || ""}
+                            onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
+                          />
+                        )}
+                      </div>
+                    ))}
+                    {!answersValid && <p className="ck-field-err">Please answer every required question above.</p>}
+                  </>
+                )}
 
                 {event.ticketTypes.length > 0 && (
                   <div className="ck-field">
@@ -1384,7 +1454,7 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 /* ── Progress ── */
 .ck-progress { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 10px; margin-bottom:clamp(20px,4vw,32px); }
 .ck-progress-seg { display:inline-flex; align-items:center; gap:10px; }
-.ck-progress-step { display:inline-flex; align-items:center; gap:7px; font-family:var(--font-h); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.ck-progress-step { display:inline-flex; align-items:center; gap:7px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .ck-progress-dot { width:7px; height:7px; border-radius:50%; background:var(--border-h); }
 .ck-progress-step.is-done { color:var(--text); }
 .ck-progress-step.is-done .ck-progress-dot { background:var(--live); }
@@ -1412,16 +1482,22 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-formcard { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--r); padding:clamp(20px,4vw,32px); animation:ckFadeUp .4s ease .06s both; }
 .ck-formcard-title { font-family:var(--font-h); font-size:15px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:20px; }
 .ck-fields { display:flex; flex-direction:column; gap:14px; }
+.ck-reg-note { margin:0; padding:10px 12px; border-radius:10px; background:rgba(232,201,106,.12); color:#f0da96; font-size:14px; line-height:1.5; }
+.ck-choices { display:flex; flex-wrap:wrap; gap:8px; }
+.ck-choice { min-height:44px; padding:10px 16px; border:1px solid var(--border-h); border-radius:999px; background:var(--card); color:var(--text); font:600 15px var(--font-b, 'DM Sans', sans-serif); cursor:pointer; }
+.ck-choice:hover { border-color:var(--gold); }
+.ck-choice.is-selected { background:var(--gold); border-color:var(--gold); color:#0a0b12; }
+.ck-textarea { resize:vertical; min-height:88px; font-family:inherit; }
 
 /* ── Fields ── */
 .ck-field { display:flex; flex-direction:column; }
-.ck-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.ck-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .ck-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .ck-input::placeholder { color:var(--muted); opacity:.7; }
 .ck-input:hover { border-color:var(--border-h); }
 .ck-input:focus, .ck-input.is-focused { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
 .ck-input.is-invalid { border-color:rgba(224,92,92,.45); }
-.ck-field-err { font-size:11px; color:var(--danger); margin-top:6px; }
+.ck-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 
 /* ── In-app browser notice — informational, not alarming: transfer
       works right here, so this is guidance rather than a dead end ── */
@@ -1447,8 +1523,8 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-pm-icon { font-size:18px; line-height:1; flex-shrink:0; display:inline-flex; }
 .ck-pm-text { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
 .ck-pm-label { font-size:13.5px; font-weight:600; }
-.ck-pm-note { font-size:11px; color:var(--muted); line-height:1.35; }
-.ck-pm-tick { color:var(--gold); font-size:10px; flex-shrink:0; }
+.ck-pm-note { font-size:12px; color:var(--muted); line-height:1.35; }
+.ck-pm-tick { color:var(--gold); font-size:12px; flex-shrink:0; }
 @media (max-width:380px) {
   .ck-pm { grid-template-columns:1fr; }
 }
@@ -1459,7 +1535,7 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-tr-sub { font-size:13.5px; color:var(--muted); line-height:1.65; margin-bottom:20px; }
 .ck-tr-card { display:grid; gap:14px; padding:clamp(14px,3vw,20px); border-radius:var(--r-sm); background:var(--card); border:1px solid var(--border); margin-bottom:16px; }
 .ck-tr-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-.ck-tr-k { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.ck-tr-k { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .ck-tr-v { font-size:14px; font-weight:500; text-align:right; overflow-wrap:anywhere; }
 .ck-tr-vrow { display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .ck-tr-acct { display:grid; gap:8px; padding:14px 0; border-top:1px dashed var(--border-h); border-bottom:1px dashed var(--border-h); }
@@ -1524,7 +1600,7 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-tier-head { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
 .ck-tier-name { font-family:var(--font-h); font-weight:700; font-size:14.5px; color:var(--text); }
 .ck-tier-tag {
-  font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+  font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
   color:var(--gold); background:rgba(232,201,106,.13);
   border:1px solid rgba(232,201,106,.3); padding:2px 7px; border-radius:999px;
 }
@@ -1534,9 +1610,9 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-tier-track { height:3px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden; }
 .ck-tier-fill { display:block; height:100%; border-radius:999px; background:var(--gold); transition:width .4s ease; }
 .ck-tier-fill.is-low { background:var(--danger); }
-.ck-tier-stock { font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.ck-tier-stock { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .ck-tier-stock.is-low { color:var(--danger); font-weight:600; }
-.ck-tier-stock.is-out { color:var(--danger); font-weight:600; font-size:11.5px; }
+.ck-tier-stock.is-out { color:var(--danger); font-weight:600; font-size:12px; }
 
 /* Right-hand stub: dashed perforation + punched notches */
 .ck-tier-stub {
@@ -1553,7 +1629,7 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-tier-stub::after { top:100%; }
 .ck-tier-price { font-family:var(--font-h); font-weight:800; font-size:15px; color:var(--gold); font-variant-numeric:tabular-nums; }
 .ck-tier.is-out .ck-tier-price { color:var(--muted); text-decoration:line-through; }
-.ck-tier-was { font-size:11px; color:var(--muted); text-decoration:line-through; }
+.ck-tier-was { font-size:12px; color:var(--muted); text-decoration:line-through; }
 
 @media (prefers-reduced-motion:reduce) {
   .ck-tier, .ck-tier-fill { transition:none; }
@@ -1582,16 +1658,16 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-sum-val { color:var(--text); font-weight:500; text-align:right; }
 .ck-num { font-variant-numeric:tabular-nums; }
 .ck-sum-fee { display:grid; gap:5px; padding:12px 13px; background:#f7f3ea; border:1px solid #e3d9c8; border-radius:12px; }
-.ck-sum-fee .ck-sum-row { color:#655b70; }
+.ck-sum-fee .ck-sum-row { color:#5c4e6c; }
 .ck-sum-fee .ck-sum-val { color:#21152c; font-weight:700; }
-.ck-sum-caption { font-size:11.5px; color:#655b70; opacity:1; line-height:1.5; }
+.ck-sum-caption { font-size:12px; color:#5c4e6c; opacity:1; line-height:1.5; }
 .ck-sum-fees-total { display:flex; justify-content:space-between; gap:12px; padding:10px 13px; border-top:1px dashed #cbbda9; color:#21152c; font-size:13px; font-weight:700; }
 .ck-sum-fees-total strong { font-variant-numeric:tabular-nums; }
 .ck-sum-divider { height:1px; background:var(--border); margin-bottom:16px; }
 .ck-assure { display:flex; align-items:center; justify-content:center; gap:7px; font-size:12px; color:var(--muted); margin-bottom:16px; text-align:center; line-height:1.5; }
 .ck-assure svg { width:13px; height:13px; color:var(--gold); flex-shrink:0; }
 .ck-sum-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 18px; background:var(--gold-dim); border:1px solid rgba(232,201,106,.22); border-radius:var(--r-sm); margin-bottom:16px; }
-.ck-sum-total-label { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.ck-sum-total-label { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .ck-sum-total-num { font-family:var(--font-h); font-weight:800; font-size:clamp(22px,3vw,26px); color:var(--gold); font-variant-numeric:tabular-nums; }
 
 /* ── Discount code ── */
@@ -1609,7 +1685,7 @@ img.ck-bimg-front { position:relative; z-index:1; object-fit:contain; }
 .ck-disc-remove:hover { opacity:1; }
 
 /* ── Early bird ── */
-.ck-eb-badge { display:inline-block; margin-left:8px; font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.35); border-radius:999px; padding:2px 8px; vertical-align:middle; white-space:nowrap; }
+.ck-eb-badge { display:inline-block; margin-left:8px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.35); border-radius:999px; padding:2px 8px; vertical-align:middle; white-space:nowrap; }
 .ck-eb-strike { color:var(--muted); text-decoration:line-through; margin-right:8px; font-weight:400; }
 
 /* ── Error banner ── */
