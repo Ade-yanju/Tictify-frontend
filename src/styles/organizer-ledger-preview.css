@@ -12,7 +12,7 @@
 
 .odb-ledger-preview .odb-kicker { margin: 0 0 6px; }
 .odb-ledger-preview .odb-section-title { margin: 0; }
-.odb-ledger-preview p:last-child { margin: 7px 0 0; color: #8c8099; font-size: 12px; }
+.odb-ledger-preview p:last-child { margin: 7px 0 0; color: #5c4e6c; font-size: 12px; }
 .odb-ledger-preview .odb-link { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .odb-ledger-preview .odb-link svg { width: 15px; }
 
