@@ -362,7 +362,7 @@ img { display:block; }
 
 .baf-form { display:flex; flex-direction:column; gap:16px; }
 .baf-field { display:flex; flex-direction:column; gap:8px; }
-.baf-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.baf-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .baf-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .baf-input::placeholder { color:var(--muted); opacity:.7; }
 .baf-input:hover { border-color:var(--border-h); }
@@ -371,7 +371,7 @@ img { display:block; }
 .baf-pw-input { padding-right:48px; }
 .baf-pw-toggle { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:16px; color:var(--muted); padding:4px; transition:color .2s; }
 .baf-pw-toggle:hover { color:var(--text); }
-.baf-field-hint { font-size:11.5px; color:var(--muted); }
+.baf-field-hint { font-size:12px; color:var(--muted); }
 
 .baf-error { padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
 
@@ -387,7 +387,7 @@ img { display:block; }
 .baf-success-icon { width:60px; height:60px; margin:0 auto 16px; border-radius:50%; background:rgba(107,240,160,.12); border:1px solid rgba(107,240,160,.35); color:var(--live); display:grid; place-items:center; }
 .baf-success-icon svg { width:28px; height:28px; }
 .baf-success .baf-card-title { text-align:center; }
-.baf-success-label { margin-top:14px; font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+.baf-success-label { margin-top:14px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
 .baf-code { font-family:var(--font-h); font-weight:800; font-size:clamp(28px,8vw,44px); letter-spacing:.06em; color:var(--gold); margin-top:8px; overflow-wrap:anywhere; line-height:1.15; }
 .baf-success-msg { color:var(--muted); font-size:13.5px; line-height:1.7; margin:16px 0 22px; }
 
