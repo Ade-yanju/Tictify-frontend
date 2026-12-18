@@ -668,7 +668,7 @@ img { display:block; }
 .tictify-host-avatar { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; overflow:hidden; border:1px solid rgba(232,201,106,.38); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:12px; font-weight:800; }
 .tictify-host-avatar img { width:100%; height:100%; object-fit:cover; }
 .tictify-host-copy { display:flex; min-width:0; flex-direction:column; gap:2px; }
-.tictify-host-copy small { color:var(--muted); font-size:11px; }
+.tictify-host-copy small { color:var(--muted); font-size:12px; }
 .tictify-host-copy strong { overflow:hidden; color:var(--text); font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
 
 /* ── Info column ── */
@@ -698,7 +698,7 @@ img { display:block; }
 .ed-panel { background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:var(--r); padding:clamp(20px,4vw,32px); animation:edFadeUp .4s ease .1s both; min-width:0; }
 .ed-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
 .ed-panel-title { font-family:var(--font-h); font-size:18px; font-weight:700; color:var(--text); }
-.ed-panel-sold { font-family:var(--font-h); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:right; }
+.ed-panel-sold { font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:right; }
 
 /* ticket options */
 .ed-tickets { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
@@ -718,24 +718,24 @@ img { display:block; }
 .ed-eb-strike { font-size:12px; color:var(--muted); text-decoration:line-through; white-space:nowrap; }
 /* per-tier stock line */
 .ed-stock { display:inline-flex; align-self:flex-start; align-items:center; font-size:12px; font-weight:500; color:var(--muted); }
-.ed-stock.is-low { font-family:var(--font-h); font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--live); background:rgba(107,240,160,.10); border:1px solid rgba(107,240,160,.32); border-radius:999px; padding:2px 8px; margin-top:2px; }
-.ed-stock.is-out { font-family:var(--font-h); font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--danger); background:rgba(224,92,92,.10); border:1px solid rgba(224,92,92,.32); border-radius:999px; padding:2px 8px; margin-top:2px; }
+.ed-stock.is-low { font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--live); background:rgba(107,240,160,.10); border:1px solid rgba(107,240,160,.32); border-radius:999px; padding:2px 8px; margin-top:2px; }
+.ed-stock.is-out { font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--danger); background:rgba(224,92,92,.10); border:1px solid rgba(224,92,92,.32); border-radius:999px; padding:2px 8px; margin-top:2px; }
 
 /* a sold-out tier is not selectable — dim it and kill the hover affordance */
 .ed-ticket.is-soldout { opacity:.5; cursor:not-allowed; }
 .ed-ticket.is-soldout:hover { border-color:var(--border); }
 .ed-ticket.is-soldout .ed-ticket-price { color:var(--muted); }
 
-.ed-eb-caption { display:inline-flex; align-self:flex-start; margin-top:3px; font-family:var(--font-h); font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
+.ed-eb-caption { display:inline-flex; align-self:flex-start; margin-top:3px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
 
 /* email field */
 .ed-field { margin-bottom:20px; }
-.ed-label { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.ed-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .ed-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .ed-input::placeholder { color:var(--muted); }
 .ed-input.is-invalid { border-color:rgba(224,92,92,.5); }
 .ed-input.is-focus { border-color:rgba(232,201,106,.4); box-shadow:0 0 0 3px var(--gold-dim); }
-.ed-field-err { font-size:11px; color:var(--danger); margin-top:6px; }
+.ed-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 
 /* CTA */
 .ed-cta { width:100%; padding:16px 24px; border-radius:999px; border:none; background:var(--gold); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
@@ -745,13 +745,13 @@ img { display:block; }
 /* ── Buy on WhatsApp ──
    Secondary to the gold CTA: WhatsApp green reads as a real brand
    affordance, but the outline weight keeps card checkout primary. */
-.ed-or { display:flex; align-items:center; gap:12px; margin:14px 0; color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; }
+.ed-or { display:flex; align-items:center; gap:12px; margin:14px 0; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
 .ed-or::before, .ed-or::after { content:''; flex:1; height:1px; background:var(--border); }
 .ed-wabuy { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:15px 24px; border-radius:999px; border:1px solid rgba(37,211,102,.45); background:rgba(37,211,102,.10); color:#4BE383; font-family:var(--font-h); font-weight:700; font-size:15px; text-decoration:none; transition:transform .2s, box-shadow .2s, background .2s, border-color .2s; }
 .ed-wabuy:hover { transform:translateY(-2px); background:rgba(37,211,102,.16); border-color:rgba(37,211,102,.7); box-shadow:0 10px 30px rgba(37,211,102,.18); }
 .ed-wabuy-ic { display:inline-grid; place-items:center; }
 .ed-wabuy-ic svg { width:19px; height:19px; }
-.ed-wabuy-note { margin-top:9px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.55; }
+.ed-wabuy-note { margin-top:9px; text-align:center; font-size:12px; color:var(--muted); line-height:1.55; }
 
 /* sales closed */
 .ed-closed { padding:16px 18px; border-radius:14px; background:rgba(255,255,255,0.04); border:1px solid var(--border-h); }
