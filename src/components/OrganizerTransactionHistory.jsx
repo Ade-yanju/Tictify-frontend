@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import Icon from "./Icon";
+import { Paged } from "./Pagination";
 
 function fmtMoney(value) {
   const amount = Number(value || 0);
@@ -88,8 +89,7 @@ export default function OrganizerTransactionHistory({ transactions = [] }) {
       if (filter === "WITHDRAWALS") return item.type === "WITHDRAWAL";
       if (filter === "FEES") return item.type === "FEE" || (item.type === "WITHDRAWAL" && Number(item.transferFee || 0) > 0);
       return true;
-    })
-    .slice(0, 50);
+    });
 
   return (
     <section className="odb-section odb-transactions" aria-labelledby="organizer-transactions-title">
@@ -123,8 +123,9 @@ export default function OrganizerTransactionHistory({ transactions = [] }) {
       </div>
 
       {visible.length ? (
+        <Paged items={visible} perPage={15} label="transactions" light>{(rows) => (
         <div className="odb-tx-list">
-          {visible.map((transaction, index) => (
+          {rows.map((transaction, index) => (
             <article
               className="odb-tx-row"
               key={transaction.id || transaction.reference || `${transaction.createdAt}-${transaction.type}-${index}`}
@@ -151,6 +152,7 @@ export default function OrganizerTransactionHistory({ transactions = [] }) {
             </article>
           ))}
         </div>
+        )}</Paged>
       ) : (
         <div className="odb-tx-empty">
           <Icon name="ticket" />
