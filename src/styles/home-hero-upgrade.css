@@ -80,7 +80,7 @@
   width: fit-content;
   margin-bottom: 27px;
   color: rgba(248, 244, 238, .74);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .16em;
   line-height: 1;
@@ -164,7 +164,7 @@
   gap: 0;
   margin-top: 46px;
   color: rgba(248, 244, 238, .56);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .tf-hero-trust span {
@@ -328,7 +328,7 @@
 
 .tf-event-feature-date small {
   margin-top: 5px;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .1em;
 }
@@ -339,7 +339,7 @@
   gap: 7px;
   padding: 8px 11px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -358,7 +358,7 @@
 
 .tf-event-feature-kicker {
   color: var(--hero-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .15em;
   text-transform: uppercase;
@@ -398,8 +398,8 @@
 }
 
 .tf-event-feature-bottom small {
-  color: rgba(255, 255, 255, .48);
-  font-size: 10px;
+  color: rgba(242,239,233,.82);
+  font-size: 12px;
 }
 
 .tf-event-feature-bottom strong {
@@ -431,7 +431,7 @@
   align-items: center;
   gap: 8px;
   color: rgba(255, 255, 255, .8);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -457,7 +457,7 @@
   right: -1%;
   bottom: 70px;
   align-items: flex-start;
-  color: rgba(255, 255, 255, .55);
+  color: rgba(242,239,233,.82);
   line-height: 1.45;
 }
 
@@ -468,7 +468,7 @@
 
 .tf-art-label-bottom b {
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -527,8 +527,8 @@
 
 .tf-search-intro small,
 .tf-search-field small {
-  color: rgba(255, 255, 255, .47);
-  font-size: 9px;
+  color: rgba(242,239,233,.82);
+  font-size: 12px;
   letter-spacing: .11em;
   text-transform: uppercase;
 }
@@ -571,7 +571,7 @@
 }
 
 .tf-search-field input::placeholder {
-  color: rgba(255, 255, 255, .48);
+  color: rgba(242,239,233,.82);
 }
 
 .tf-search-field select {
@@ -645,7 +645,7 @@
 
   .tf-hero-overline {
     margin-bottom: 20px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .tf-h1 {
@@ -667,7 +667,7 @@
 
   .tf-hero-trust span {
     padding: 0 10px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .tf-hero-trust strong {
@@ -709,7 +709,7 @@
   }
 
   .tf-art-label {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .tf-art-label-bottom {
