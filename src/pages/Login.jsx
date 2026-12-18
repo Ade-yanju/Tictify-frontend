@@ -113,7 +113,7 @@ function StrengthBar({ password }) {
           }}
         />
       </div>
-      <p style={{ fontSize: 11, color: s.color, fontWeight: 600 }}>{s.label}</p>
+      <p style={{ fontSize: 12, color: s.color, fontWeight: 600 }}>{s.label}</p>
     </div>
   );
 }
@@ -524,7 +524,7 @@ export default function Login() {
                 <label
                   style={{
                     display: "block",
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: 600,
                     letterSpacing: ".08em",
                     textTransform: "uppercase",
@@ -652,7 +652,7 @@ export default function Login() {
             <label
               style={{
                 display: "block",
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 letterSpacing: ".08em",
                 textTransform: "uppercase",
@@ -686,7 +686,7 @@ export default function Login() {
             {email && (
               <p
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
                   marginTop: 6,
                   color: emailValid ? "var(--live)" : "var(--danger)",
                 }}
@@ -707,7 +707,7 @@ export default function Login() {
             <label
               style={{
                 display: "block",
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 letterSpacing: ".08em",
                 textTransform: "uppercase",
