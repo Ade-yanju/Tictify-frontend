@@ -51,6 +51,7 @@ const NAV = [
     ),
   },
   { label: "Feedback", path: "/admin/feedback", icon: "mail" },
+  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
 ];
 
 const TOOLTIP_STYLE = {
@@ -610,14 +611,14 @@ button, input, select { font-family:var(--font-b); }
 .asa-fin-retry-btn { background:none; border:1px solid var(--border); color:var(--gold); font-size:12px; font-weight:600; padding:4px 12px; border-radius:999px; cursor:pointer; transition:border-color .2s, background .2s; }
 .asa-fin-retry-btn:hover { border-color:var(--gold); background:var(--gold-dim); }
 .asa-fin-hero { background:linear-gradient(135deg, rgba(232,201,106,.16) 0%, rgba(232,201,106,.05) 55%, rgba(255,255,255,.03) 100%); border:1px solid rgba(232,201,106,.28); border-radius:var(--r); padding:clamp(20px,3vw,32px); min-width:0; }
-.asa-fin-hero-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.asa-fin-hero-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .asa-fin-hero-value { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,5vw,46px); line-height:1.15; letter-spacing:-.02em; color:var(--gold); font-variant-numeric:tabular-nums; margin-top:8px; word-break:break-word; }
 .asa-fin-hero-sub { color:var(--muted); font-size:13px; line-height:1.6; margin-top:10px; max-width:640px; }
 .asa-fin-group-title { font-family:var(--font-h); font-weight:700; font-size:14px; margin-bottom:12px; }
 .asa-fin-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(10px,1.6vw,16px); }
 .asa-fin-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(14px,2vw,20px); min-width:0; transition:transform .25s, border-color .25s; }
 .asa-fin-kpi:hover { transform:translateY(-2px); border-color:var(--border-h); }
-.asa-fin-kpi-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.asa-fin-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .asa-fin-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(17px,2vw,22px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
 .asa-fin-kpi-sub { color:var(--muted); font-size:12px; line-height:1.5; margin-top:5px; overflow-wrap:anywhere; }
 .asa-fin-kpi.is-danger { border-color:rgba(224,92,92,.3); background:rgba(224,92,92,.06); }
