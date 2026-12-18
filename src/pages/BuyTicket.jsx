@@ -284,7 +284,7 @@ img { display:block; }
 /* ── Progress ── */
 .bt-progress { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 10px; margin-bottom:clamp(24px,4vw,36px); }
 .bt-progress-seg { display:inline-flex; align-items:center; gap:10px; }
-.bt-progress-step { display:inline-flex; align-items:center; gap:7px; font-family:var(--font-h); font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.bt-progress-step { display:inline-flex; align-items:center; gap:7px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .bt-progress-dot { width:7px; height:7px; border-radius:50%; background:var(--border-h); }
 .bt-progress-step.is-active { color:var(--gold); }
 .bt-progress-step.is-active .bt-progress-dot { background:var(--gold); box-shadow:0 0 10px var(--gold-glo); }
@@ -301,20 +301,20 @@ img { display:block; }
 /* ── Form card ── */
 .bt-card { background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,.6); animation:btFadeUp .4s ease; }
 .bt-card-head { padding:clamp(22px,4.5vw,34px); border-bottom:1px solid var(--border); background:linear-gradient(135deg, rgba(232,201,106,.06), transparent); }
-.bt-eyebrow { font-family:var(--font-h); font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+.bt-eyebrow { font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
 .bt-title { font-family:var(--font-h); font-size:clamp(20px,4vw,28px); font-weight:800; line-height:1.15; letter-spacing:-.01em; color:var(--text); margin-bottom:8px; text-wrap:balance; }
 .bt-loc { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
 .bt-form { padding:clamp(22px,4.5vw,34px); display:flex; flex-direction:column; gap:18px; }
 
 /* ── Fields ── */
 .bt-field { display:flex; flex-direction:column; }
-.bt-label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.bt-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .bt-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .bt-input::placeholder { color:var(--muted); opacity:.7; }
 .bt-input:hover { border-color:var(--border-h); }
 .bt-input:focus, .bt-input.is-focused { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
 .bt-input.is-invalid { border-color:rgba(224,92,92,.45); }
-.bt-field-err { font-size:11px; color:var(--danger); margin-top:6px; }
+.bt-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 
 .bt-selectwrap { position:relative; }
 .bt-select { width:100%; padding:14px 40px 14px 16px; appearance:none; -webkit-appearance:none; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; cursor:pointer; transition:border-color .2s, box-shadow .2s; }
@@ -340,7 +340,7 @@ img { display:block; }
 .bt-sum-val { color:var(--text); font-weight:500; text-align:right; }
 .bt-num { font-variant-numeric:tabular-nums; }
 .bt-sum-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; background:var(--gold-dim); border:1px solid rgba(232,201,106,.22); border-radius:var(--r-sm); }
-.bt-sum-total-label { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.bt-sum-total-label { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .bt-sum-total-num { font-family:var(--font-h); font-weight:800; font-size:clamp(20px,3vw,24px); color:var(--gold); font-variant-numeric:tabular-nums; }
 .bt-sum-empty { font-size:13px; color:var(--muted); line-height:1.6; }
 
