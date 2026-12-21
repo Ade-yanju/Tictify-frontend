@@ -16,7 +16,7 @@ export default function OrganizerEventAnalytics({ events = [] }) {
       </article>
       <article className="orgx-panel orgx-insight-donut">
         <div className="orgx-panel-head"><div><span className="orgx-panel-kicker">Attendance overview</span><h2>Checked in</h2></div><span className="orgx-more">•••</span></div>
-        <div className="orgx-attendance-ring" style={{ background: `conic-gradient(#7418ed 0 ${rate}%, #eee6f7 ${rate}% 100%)` }}><div><strong>{rate}%</strong><span>attended</span></div></div>
+        <div className="orgx-attendance-ring" style={{ background: `conic-gradient(#6320AE 0 ${rate}%, #eee6f7 ${rate}% 100%)` }}><div><strong>{rate}%</strong><span>attended</span></div></div>
         <p className="orgx-insight-caption">{totalScanned.toLocaleString()} of {totalSold.toLocaleString()} tickets scanned</p>
       </article>
       <article className="orgx-panel orgx-insight-summary">

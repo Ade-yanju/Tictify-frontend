@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    TicketSuccess.jsx — Tictify 2026
-   Boarding-pass ticket · Syne + DM Sans · ink #080910 · gold #E8C96A
+   Boarding-pass ticket · Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from "react";
@@ -503,7 +503,7 @@ export default function TicketSuccess() {
           </button>
         </footer>
         {showFeedback && (
-          <section style={{ position: "relative", marginTop: 24, padding: 18, paddingRight: 52, borderRadius: 14, background: "rgba(232,201,106,.08)", textAlign: "center" }} aria-label="Feedback invitation">
+          <section style={{ position: "relative", marginTop: 24, padding: 18, paddingRight: 52, borderRadius: 14, background: "rgba(201,178,247,.08)", textAlign: "center" }} aria-label="Feedback invitation">
             <button
               type="button"
               onClick={() => setShowFeedback(false)}
@@ -595,11 +595,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 html { font-size:16px; }
@@ -617,8 +617,8 @@ button { font-family:var(--font-b); cursor:pointer; }
 /* ── Celebratory glows ── */
 .ts-glow { position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; z-index:0; }
 .ts-glow-a { top:-140px; left:50%; transform:translateX(-50%); width:min(640px,85vw); height:380px; background:radial-gradient(ellipse at center, var(--gold-dim), transparent 65%); animation:ts-breathe 7s ease-in-out infinite; }
-.ts-glow-b { bottom:-100px; left:-120px; width:360px; height:360px; background:radial-gradient(circle at center, rgba(232,201,106,0.08), transparent 65%); animation:ts-breathe 9s ease-in-out infinite 1.2s; }
-.ts-glow-c { top:35%; right:-140px; width:340px; height:340px; background:radial-gradient(circle at center, rgba(232,201,106,0.06), transparent 65%); animation:ts-breathe 8s ease-in-out infinite 2.4s; }
+.ts-glow-b { bottom:-100px; left:-120px; width:360px; height:360px; background:radial-gradient(circle at center, rgba(201,178,247,0.08), transparent 65%); animation:ts-breathe 9s ease-in-out infinite 1.2s; }
+.ts-glow-c { top:35%; right:-140px; width:340px; height:340px; background:radial-gradient(circle at center, rgba(201,178,247,0.06), transparent 65%); animation:ts-breathe 8s ease-in-out infinite 2.4s; }
 @keyframes ts-breathe { 0%,100%{opacity:.55} 50%{opacity:1} }
 
 /* ── Boarding-pass card ── */
@@ -664,7 +664,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .ts-event-title { font-family:var(--font-h); font-weight:700; font-size:clamp(17px,4.2vw,20px); letter-spacing:-.01em; line-height:1.25; }
 .ts-badge {
   flex-shrink:0; padding:5px 13px; border-radius:999px;
-  background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); color:var(--gold);
+  background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold);
   font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap;
 }
 .ts-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,3vw,18px); }
@@ -682,7 +682,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .ts-count-now { font-family:var(--font-h); font-weight:800; font-size:clamp(18px,4.6vw,22px); color:var(--gold); }
 
 /* ── Group invite nudge ── */
-.ts-group { margin:clamp(14px,3.5vw,20px) clamp(14px,3.5vw,20px) 0; padding:clamp(18px,4.5vw,24px) clamp(16px,4vw,24px); text-align:center; background:var(--gold-dim); border:1px solid rgba(232,201,106,.32); border-radius:var(--r-sm); }
+.ts-group { margin:clamp(14px,3.5vw,20px) clamp(14px,3.5vw,20px) 0; padding:clamp(18px,4.5vw,24px) clamp(16px,4vw,24px); text-align:center; background:var(--gold-dim); border:1px solid rgba(201,178,247,.32); border-radius:var(--r-sm); }
 .ts-group-title { font-family:var(--font-h); font-weight:700; font-size:clamp(15px,3.6vw,17px); letter-spacing:-.01em; margin-bottom:6px; }
 .ts-group-sub { color:var(--muted); font-size:clamp(12px,2.8vw,13px); line-height:1.6; margin-bottom:14px; }
 .ts-group-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; width:100%; }
@@ -721,8 +721,8 @@ button { font-family:var(--font-b); cursor:pointer; }
 .ts-mailnote.is-ok .ts-mailnote-ic { color:#6BF0A0; }
 .ts-mailnote.is-warn .ts-mailnote-ic { color:var(--gold); }
 .ts-mailnote.is-ok { background:rgba(107,240,160,.08); border:1px solid rgba(107,240,160,.3); }
-.ts-mailnote.is-warn { background:rgba(232,201,106,.08); border:1px solid rgba(232,201,106,.35); }
-@keyframes tsPulse { 0%,100% { box-shadow:0 0 0 0 rgba(232,201,106,.45); } 50% { box-shadow:0 0 0 10px rgba(232,201,106,0); } }
+.ts-mailnote.is-warn { background:rgba(201,178,247,.08); border:1px solid rgba(201,178,247,.35); }
+@keyframes tsPulse { 0%,100% { box-shadow:0 0 0 0 rgba(201,178,247,.45); } 50% { box-shadow:0 0 0 10px rgba(201,178,247,0); } }
 .ts-btn-pulse { animation:tsPulse 1.6s ease-in-out infinite; }
 
 .ts-actions {
@@ -737,7 +737,7 @@ button { font-family:var(--font-b); cursor:pointer; }
   transition:transform .25s, box-shadow .25s, background .25s, border-color .25s, opacity .25s;
 }
 .ts-btn:disabled { opacity:.6; cursor:not-allowed; }
-.ts-btn-gold { background:var(--gold); color:#080910; }
+.ts-btn-gold { background:#6320AE; color:#fff; }
 .ts-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 34px var(--gold-glo); }
 .ts-btn-outline { background:transparent; color:var(--text); border-color:var(--border); }
 .ts-btn-outline:hover { border-color:var(--border-h); background:var(--card); transform:translateY(-2px); }
@@ -779,7 +779,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 /* ── Email modal ── */
 .ts-modal-overlay {
   position:fixed; inset:0; z-index:1000;
-  background:rgba(8,9,16,0.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  background:rgba(15,10,24,0.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   display:grid; place-items:center; padding:clamp(16px,4vw,24px);
 }
 .ts-modal {
@@ -791,7 +791,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 }
 .ts-modal-icon {
   width:52px; height:52px; margin:0 auto 14px; border-radius:16px;
-  background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); color:var(--gold);
+  background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold);
   display:grid; place-items:center;
 }
 .ts-modal-icon svg { width:24px; height:24px; }

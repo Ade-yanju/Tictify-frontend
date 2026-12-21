@@ -6,7 +6,7 @@
   border: 1px solid rgba(255, 255, 255, .11);
   border-radius: 22px;
   background:
-    radial-gradient(520px 170px at 92% 0%, rgba(232, 201, 106, .08), transparent 72%),
+    radial-gradient(520px 170px at 92% 0%, rgba(201,178,247, .08), transparent 72%),
     linear-gradient(145deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .018));
 }
 
@@ -56,7 +56,7 @@
   padding: 15px 16px;
   border: 1px solid rgba(255, 255, 255, .09);
   border-radius: 14px;
-  background: rgba(8, 9, 16, .35);
+  background: rgba(15,10,24, .35);
 }
 
 .odb-tx-summary-card span,
@@ -119,8 +119,8 @@
 
 .odb-tx-filters button:hover,
 .odb-tx-filters button.is-active {
-  border-color: rgba(232, 201, 106, .48);
-  background: rgba(232, 201, 106, .12);
+  border-color: rgba(201,178,247, .48);
+  background: rgba(201,178,247, .12);
   color: var(--gold);
 }
 
@@ -162,7 +162,7 @@
 }
 
 .odb-tx-icon.is-withdrawal {
-  background: rgba(232, 201, 106, .12);
+  background: rgba(201,178,247, .12);
   color: var(--gold);
 }
 
@@ -251,7 +251,7 @@
 .odb-tx-status.is-processing,
 .odb-tx-status.is-pending,
 .odb-tx-status.is-awaiting_otp {
-  background: rgba(232, 201, 106, .12);
+  background: rgba(201,178,247, .12);
   color: var(--gold);
 }
 

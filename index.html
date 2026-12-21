@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080910" />
+    <meta name="theme-color" content="#0F0A18" />
     <!--
       Fonts loaded once, here, rather than via @import inside 27
       separate page <style> blocks. A CSS @import is discovered only
@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;700&display=swap"
     />
     <meta
       name="description"
@@ -38,14 +38,14 @@
     <!-- Magenet manual-install confirmation: 834b98165136e48d2a2fbd1d9c99939b932350c1 -->
     <title>Tictify</title>
     <style>
-      html, body { background: #080910; }
+      html, body { background: #0F0A18; }
       .boot-screen {
         min-height: 100vh;
         display: grid;
         place-items: center;
         align-content: center;
         gap: 16px;
-        color: #f0ede8;
+        color: #F5F1FB;
         font-family: system-ui, sans-serif;
         text-align: center;
       }
@@ -53,16 +53,16 @@
         font: 800 30px/1.1 system-ui, sans-serif;
         letter-spacing: -0.04em;
       }
-      .boot-mark span { color: #e8c96a; }
+      .boot-mark span { color: #C9B2F7; }
       .boot-spinner {
         width: 24px;
         height: 24px;
         border: 2px solid rgba(255,255,255,.14);
-        border-top-color: #e8c96a;
+        border-top-color: #C9B2F7;
         border-radius: 50%;
         animation: boot-spin .8s linear infinite;
       }
-      .boot-copy { margin: 0; color: #8b887e; font-size: 13px; }
+      .boot-copy { margin: 0; color: #B3A8C7; font-size: 13px; }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) {
         .boot-spinner { animation: none; }

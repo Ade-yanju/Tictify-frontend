@@ -190,7 +190,7 @@ export default function GuestRegistrationSettings({ value, onChange, showAllocat
 const CSS = `
 .grs { display:flex; flex-direction:column; gap:16px; color:#1d1428; }
 .grs-block { padding:18px; border:1px solid #e6dff0; border-radius:14px; background:#fff; }
-.grs-block h3 { margin:0 0 6px; color:#1d1428; font:700 17px Syne, sans-serif; }
+.grs-block h3 { margin:0 0 6px; color:#1d1428; font:700 17px 'Inter Tight', sans-serif; }
 .grs-block p { margin:0 0 12px; color:#4a3d5a; font-size:14px; line-height:1.55; }
 .grs-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
 .grs-empty { color:#5c4e6c !important; font-style:italic; }
@@ -198,19 +198,19 @@ const CSS = `
 .grs-row { display:flex; gap:12px; flex-wrap:wrap; }
 .grs-field { display:flex; flex-direction:column; gap:6px; min-width:150px; flex:1 1 150px; color:#2b203a; font-size:14px; font-weight:700; }
 .grs-grow { flex:3 1 240px; }
-.grs-field input, .grs-field select, .grs-textarea { width:100%; min-height:44px; padding:10px 12px; border:1px solid #d9cfe6; border-radius:10px; background:#fff; color:#1d1428; font:500 15px 'DM Sans', sans-serif; }
+.grs-field input, .grs-field select, .grs-textarea { width:100%; min-height:44px; padding:10px 12px; border:1px solid #d9cfe6; border-radius:10px; background:#fff; color:#1d1428; font:500 15px 'Inter Tight', sans-serif; }
 .grs-textarea { resize:vertical; }
-.grs-field input:focus, .grs-field select:focus, .grs-textarea:focus { outline:2px solid #7418ed; outline-offset:1px; }
+.grs-field input:focus, .grs-field select:focus, .grs-textarea:focus { outline:2px solid #6320AE; outline-offset:1px; }
 .grs-count { display:block; text-align:right; color:#5c4e6c; font-size:13px; margin-top:4px; }
 .grs-question-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
 .grs-actions { display:flex; gap:8px; }
 .grs-check { display:flex; align-items:center; gap:8px; color:#2b203a; font-size:14px; font-weight:700; }
-.grs-check input, .grs-switch input { width:20px; height:20px; min-height:0; accent-color:#7418ed; flex:0 0 auto; }
+.grs-check input, .grs-switch input { width:20px; height:20px; min-height:0; accent-color:#6320AE; flex:0 0 auto; }
 .grs-switch { display:flex; align-items:flex-start; gap:12px; padding:10px 0; color:#2b203a; font-size:14px; line-height:1.5; cursor:pointer; }
 .grs-switch input { margin-top:2px; }
-.grs-btn { min-height:44px; padding:10px 16px; border:1px solid #7418ed; border-radius:10px; background:#7418ed; color:#fff; font:700 14px 'DM Sans', sans-serif; cursor:pointer; }
+.grs-btn { min-height:44px; padding:10px 16px; border:1px solid #6320AE; border-radius:10px; background:#6320AE; color:#fff; font:700 14px 'Inter Tight', sans-serif; cursor:pointer; }
 .grs-btn:disabled { opacity:.5; cursor:not-allowed; }
-.grs-btn-soft { background:#f0e7ff; color:#5b0fc7; border-color:#d8c4fb; }
+.grs-btn-soft { background:#f0e7ff; color:#561C9B; border-color:#d8c4fb; }
 .grs-btn-danger { background:#fff; color:#b3455d; border-color:#efccd5; }
 .grs-icon { width:44px; height:44px; border:1px solid #d9cfe6; border-radius:10px; background:#fff; color:#2b203a; font-size:18px; cursor:pointer; }
 .grs-icon:disabled { opacity:.4; cursor:not-allowed; }

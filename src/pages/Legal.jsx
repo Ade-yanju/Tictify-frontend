@@ -4,9 +4,9 @@
    to their section). Support contact: tictify@gmail.com
 ═══════════════════════════════════════════════════════════ */
 import { useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 const SUPPORT_EMAIL = "tictify@gmail.com";
 
 function injectStyles(id, content) {
@@ -20,7 +20,6 @@ function injectStyles(id, content) {
 
 export default function Legal() {
   injectStyles("tictify-legal-css", CSS);
-  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   /* /terms, /privacy, /refunds land on their section */
@@ -40,15 +39,7 @@ export default function Legal() {
 
   return (
     <div className="lg2-page">
-      <header className="lg2-header">
-        <div className="lg2-container lg2-nav">
-          <img src={logo} alt="Tictify" className="lg2-logo" onClick={() => navigate("/")} />
-          <nav className="lg2-links">
-            <button className="lg2-link" onClick={() => navigate("/events")}>Events</button>
-            <button className="lg2-btn" onClick={() => navigate("/login")}>Login</button>
-          </nav>
-        </div>
-      </header>
+      <Header />
 
       <main className="lg2-main lg2-container">
         <p className="lg2-eyebrow">Legal</p>
@@ -240,22 +231,18 @@ export default function Legal() {
         </section>
       </main>
 
-      <footer className="lg2-footer">
-        <div className="lg2-container">
-          <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658) · <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
 
 const CSS = `
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#080910;--surface:#0d0f16;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#E8C96A;--gold-dim:rgba(232,201,106,0.12);--text:#F0EDE8;--muted:#8B887E;--font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif}
+:root{--bg:#0F0A18;--surface:#150F22;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#C9B2F7;--gold-dim:rgba(201,178,247,0.12);--text:#F5F1FB;--muted:#B3A8C7;--font-h:'Inter Tight',sans-serif;--font-b:'Inter Tight',sans-serif}
 body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
 .lg2-page{min-height:100svh;display:flex;flex-direction:column}
 .lg2-container{max-width:820px;margin:0 auto;padding:0 clamp(18px,5vw,32px);width:100%}
-.lg2-header{position:sticky;top:0;z-index:100;background:rgba(8,9,16,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.lg2-header{position:sticky;top:0;z-index:100;background:rgba(15,10,24,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .lg2-nav{height:64px;display:flex;align-items:center;justify-content:space-between}
 .lg2-logo{height:30px;cursor:pointer}
 .lg2-links{display:flex;gap:8px;align-items:center}
@@ -269,7 +256,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-fo
 .lg2-updated a{color:var(--gold);text-decoration:none}
 .lg2-toc{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 10px}
 .lg2-toc button{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--font-b);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;transition:border-color .25s,color .25s}
-.lg2-toc button:hover{border-color:rgba(232,201,106,.5);color:var(--gold)}
+.lg2-toc button:hover{border-color:rgba(201,178,247,.5);color:var(--gold)}
 .lg2-section{margin-top:clamp(36px,6vw,56px);scroll-margin-top:84px}
 .lg2-section h2{font-family:var(--font-h);font-weight:700;font-size:clamp(21px,3.6vw,28px);padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:20px}
 .lg2-section h3{font-family:var(--font-h);font-weight:700;font-size:15.5px;color:var(--gold);margin:24px 0 8px}
@@ -277,7 +264,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-fo
 .lg2-section p strong{color:var(--text)}
 .lg2-section a{color:var(--gold);text-decoration:none}
 .lg2-section code{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:12.5px;color:var(--gold)}
-.lg2-contact{background:var(--gold-dim);border:1px solid rgba(232,201,106,.3);border-radius:20px;padding:clamp(24px,5vw,40px);text-align:center}
+.lg2-contact{background:var(--gold-dim);border:1px solid rgba(201,178,247,.3);border-radius:20px;padding:clamp(24px,5vw,40px);text-align:center}
 .lg2-contact h2{border:none;margin-bottom:8px;padding-bottom:0}
 .lg2-contact p{margin:0 auto}
 .lg2-mail{display:inline-block;font-family:var(--font-h);font-weight:700;font-size:clamp(17px,3.4vw,24px);color:var(--gold);text-decoration:none;margin:16px 0 6px;word-break:break-all}

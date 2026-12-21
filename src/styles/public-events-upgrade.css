@@ -4,8 +4,8 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(760px 380px at 88% 2%, rgba(116, 24, 237, .12), transparent 70%),
-    #080910;
+    radial-gradient(760px 380px at 88% 2%, rgba(99,32,174, .12), transparent 70%),
+    #0F0A18;
 }
 
 .pe-page::before {
@@ -14,15 +14,15 @@
   left: -180px;
   width: 360px;
   height: 360px;
-  border: 1px solid rgba(232, 201, 106, .08);
+  border: 1px solid rgba(201,178,247, .08);
   border-radius: 50%;
-  box-shadow: 0 0 0 42px rgba(232, 201, 106, .018), 0 0 0 86px rgba(232, 201, 106, .012);
+  box-shadow: 0 0 0 42px rgba(201,178,247, .018), 0 0 0 86px rgba(201,178,247, .012);
   content: "";
   pointer-events: none;
 }
 
 .pe-header {
-  background: rgba(8, 9, 16, .84) !important;
+  background: rgba(15,10,24, .84) !important;
   border-bottom-color: rgba(255, 255, 255, .13) !important;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .pe-logo:hover {
-  filter: drop-shadow(0 7px 18px rgba(232, 201, 106, .16));
+  filter: drop-shadow(0 7px 18px rgba(201,178,247, .16));
   transform: translateY(-1px);
 }
 
@@ -70,7 +70,7 @@
 
 .pe-kicker {
   margin-bottom: 25px !important;
-  box-shadow: 0 8px 30px rgba(232, 201, 106, .08);
+  box-shadow: 0 8px 30px rgba(201,178,247, .08);
 }
 
 .pe-title {
@@ -81,7 +81,7 @@
 }
 
 .pe-title em {
-  text-shadow: 0 0 34px rgba(232, 201, 106, .16);
+  text-shadow: 0 0 34px rgba(201,178,247, .16);
 }
 
 .pe-sub {
@@ -107,12 +107,12 @@
 
 .pe-search input {
   border-color: transparent !important;
-  background: rgba(8, 9, 16, .52) !important;
+  background: rgba(15,10,24, .52) !important;
 }
 
 .pe-search.is-focus input {
-  border-color: rgba(232, 201, 106, .6) !important;
-  box-shadow: 0 0 0 4px rgba(232, 201, 106, .09) !important;
+  border-color: rgba(201,178,247, .6) !important;
+  box-shadow: 0 0 0 4px rgba(201,178,247, .09) !important;
 }
 
 .pe-cats {
@@ -127,7 +127,7 @@
 }
 
 .pe-cat.is-active {
-  box-shadow: 0 8px 20px rgba(232, 201, 106, .14);
+  box-shadow: 0 8px 20px rgba(201,178,247, .14);
 }
 
 .pe-proof-row {
@@ -191,7 +191,7 @@
 }
 
 .pe-card.is-hover {
-  border-color: rgba(232, 201, 106, .46) !important;
+  border-color: rgba(201,178,247, .46) !important;
   box-shadow: 0 22px 58px rgba(0, 0, 0, .4) !important;
 }
 

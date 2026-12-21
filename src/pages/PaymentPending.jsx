@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    PaymentPending.jsx — Tictify 2026
-   Payment status card · Syne + DM Sans · ink #080910 · gold #E8C96A
+   Payment status card · Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from "react";
@@ -194,11 +194,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 html { font-size:16px; }
@@ -216,7 +216,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 /* ── Ambient glows ── */
 .pp-glow { position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; z-index:0; }
 .pp-glow-a { top:-140px; left:50%; transform:translateX(-50%); width:min(620px,85vw); height:360px; background:radial-gradient(ellipse at center, var(--gold-dim), transparent 65%); animation:pp-breathe 6s ease-in-out infinite; }
-.pp-glow-b { bottom:-120px; right:-120px; width:340px; height:340px; background:radial-gradient(circle at center, rgba(232,201,106,0.07), transparent 65%); animation:pp-breathe 8s ease-in-out infinite 1.5s; }
+.pp-glow-b { bottom:-120px; right:-120px; width:340px; height:340px; background:radial-gradient(circle at center, rgba(201,178,247,0.07), transparent 65%); animation:pp-breathe 8s ease-in-out infinite 1.5s; }
 @keyframes pp-breathe { 0%,100%{opacity:.5} 50%{opacity:1} }
 
 /* ── Status card ── */
@@ -238,7 +238,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .pp-ring { position:relative; width:clamp(72px,17vw,92px); height:clamp(72px,17vw,92px); margin-bottom:clamp(22px,5vw,30px); flex-shrink:0; }
 .pp-ring-pulse {
   position:absolute; inset:0; border-radius:50%;
-  background:var(--gold-dim); box-shadow:0 0 0 1px rgba(232,201,106,.25);
+  background:var(--gold-dim); box-shadow:0 0 0 1px rgba(201,178,247,.25);
   animation:pp-ping 2.2s cubic-bezier(0,0,.2,1) infinite;
 }
 @keyframes pp-ping { 0% { transform:scale(1); opacity:.8; } 75%,100% { transform:scale(2.1); opacity:0; } }
@@ -277,7 +277,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 @keyframes pp-pop { from { transform:scale(.5); opacity:0; } to { transform:scale(1); opacity:1; } }
 .pp-status-icon svg { width:45%; height:45%; }
 .pp-status-danger { background:rgba(224,92,92,0.1); border:1px solid rgba(224,92,92,0.3); color:var(--danger); }
-.pp-status-warn { background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); color:var(--gold); }
+.pp-status-warn { background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold); }
 
 /* ── Buttons ── */
 .pp-w100 { width:100%; }
@@ -287,7 +287,7 @@ button { font-family:var(--font-b); cursor:pointer; }
   padding:clamp(13px,3.2vw,15px) 26px;
   transition:transform .25s, box-shadow .25s, background .25s, border-color .25s, opacity .25s;
 }
-.pp-btn-gold { background:var(--gold); color:#080910; }
+.pp-btn-gold { background:#6320AE; color:#fff; }
 .pp-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 34px var(--gold-glo); }
 .pp-btn-outline { background:transparent; color:var(--text); border-color:var(--border); }
 .pp-btn-outline:hover { border-color:var(--border-h); background:var(--card); transform:translateY(-2px); }

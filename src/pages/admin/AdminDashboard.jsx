@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminDashboard.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -166,7 +166,7 @@ function RecentActivity({ rows }) {
       <h3 className="adb-section-title">Recent activity</h3>
       {rows.length === 0 ? (
         <div className="adb-empty">
-          <div className="adb-empty-icon">{"clock"}</div>
+          <div className="adb-empty-icon"><Icon name="clock" /></div>
           <p>No recent sales — new ticket purchases will show up here.</p>
         </div>
       ) : (
@@ -268,10 +268,10 @@ const CSS = `
 .adb-kpi-trend { font-size:12px; color:var(--live); font-weight:600; margin-top:4px; }
 
 /* ── Dashboard focus panel ── */
-.adb-focus-note { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 24px; border:1px solid rgba(232,201,106,.24); border-radius:var(--r); background:linear-gradient(110deg,rgba(232,201,106,.12),rgba(255,255,255,.03)); }
+.adb-focus-note { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 24px; border:1px solid rgba(201,178,247,.24); border-radius:var(--r); background:linear-gradient(110deg,rgba(201,178,247,.12),rgba(255,255,255,.03)); }
 .adb-eyebrow { margin-bottom:7px; color:var(--gold); font-size:13px !important; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
 .adb-focus-note p:last-child { max-width:720px; color:var(--text-2); margin-top:7px; }
-.adb-focus-link { flex:0 0 auto; display:inline-flex; align-items:center; gap:10px; min-height:46px; padding:11px 16px; border:1px solid var(--gold); border-radius:999px; background:var(--gold); color:var(--on-gold); font-weight:800; cursor:pointer; }
+.adb-focus-link { flex:0 0 auto; display:inline-flex; align-items:center; gap:10px; min-height:46px; padding:11px 16px; border:1px solid #6320AE; border-radius:999px; background:#6320AE; color:#fff; font-weight:800; cursor:pointer; }
 .adb-focus-link span { font-size:1.3em; line-height:1; }
 
 /* ── Platform finance ── */
@@ -283,7 +283,7 @@ const CSS = `
 .adb-finance-muted { color:var(--muted); font-size:12.5px; line-height:1.5; }
 .adb-finance-skeleton { height:238px; border-radius:var(--r); }
 .adb-finance-grid { display:grid; grid-template-columns:minmax(260px,.8fr) minmax(0,1.7fr); gap:clamp(12px,2vw,20px); }
-.adb-finance-balance { background:linear-gradient(135deg,rgba(232,201,106,.18),rgba(232,201,106,.05) 72%); border:1px solid rgba(232,201,106,.3); border-radius:var(--r); padding:clamp(20px,3vw,30px); min-height:208px; display:flex; flex-direction:column; justify-content:center; }
+.adb-finance-balance { background:linear-gradient(135deg,rgba(201,178,247,.18),rgba(201,178,247,.05) 72%); border:1px solid rgba(201,178,247,.3); border-radius:var(--r); padding:clamp(20px,3vw,30px); min-height:208px; display:flex; flex-direction:column; justify-content:center; }
 .adb-finance-balance.is-unavailable { border-color:rgba(224,92,92,.35); background:rgba(224,92,92,.06); }
 .adb-finance-balance-top { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); }
 .adb-finance-balance-top svg { color:var(--gold); width:24px; height:24px; }
@@ -338,7 +338,7 @@ const CSS = `
 .adb-section-title { font-family:var(--font-h); font-weight:700; font-size:18px; }
 .adb-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(12px,2vw,20px); }
 .adb-action { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,2.6vw,24px); cursor:pointer; color:var(--text); display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; transition:transform .25s, border-color .25s, background .25s; }
-.adb-action:hover { transform:translateY(-3px); border-color:rgba(232,201,106,.4); background:var(--gold-dim); }
+.adb-action:hover { transform:translateY(-3px); border-color:rgba(201,178,247,.4); background:var(--gold-dim); }
 .adb-action-icon { width:44px; height:44px; border-radius:14px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; }
 .adb-action-icon svg { width:20px; height:20px; }
 .adb-action-title { font-family:var(--font-h); font-weight:700; font-size:14px; }
@@ -358,7 +358,7 @@ const CSS = `
 .adb-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
 .adb-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
 .adb-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-.adb-btn-gold { background:var(--gold); color:#080910; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.adb-btn-gold { background:#6320AE; color:#fff; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .adb-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 
 /* ── Sales by event (table) ── */
@@ -379,10 +379,10 @@ const CSS = `
 .adb-chip { display:inline-block; font-family:var(--font-h); font-weight:700; font-size:12px; letter-spacing:.05em; text-transform:uppercase; padding:4px 10px; border-radius:999px; border:1px solid var(--border); color:var(--muted); white-space:nowrap; }
 .adb-chip-live { color:var(--live); border-color:rgba(107,240,160,.4); background:rgba(107,240,160,.1); }
 .adb-chip-paid { color:var(--live); border-color:rgba(107,240,160,.4); background:rgba(107,240,160,.1); }
-.adb-chip-approved { color:var(--gold); border-color:rgba(232,201,106,.4); background:var(--gold-dim); }
+.adb-chip-approved { color:var(--gold); border-color:rgba(201,178,247,.4); background:var(--gold-dim); }
 .adb-chip-failed { color:var(--danger); border-color:rgba(224,92,92,.4); background:rgba(224,92,92,.1); }
 .adb-chip-ended { color:var(--danger); border-color:rgba(224,92,92,.4); background:rgba(224,92,92,.1); }
-.adb-chip-draft { color:var(--gold); border-color:rgba(232,201,106,.4); background:var(--gold-dim); }
+.adb-chip-draft { color:var(--gold); border-color:rgba(201,178,247,.4); background:var(--gold-dim); }
 .adb-chip-cancelled { color:var(--danger); border-color:rgba(224,92,92,.3); background:rgba(224,92,92,.06); text-decoration:line-through; }
 
 /* ── Recent activity feed ── */
@@ -410,14 +410,14 @@ const CSS = `
 @media (max-width:1023px) {
   .adb-page { flex-direction:column; }
   .adb-sidebar { display:none; }
-  .adb-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .adb-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .adb-topbar .adb-mark { padding:0; font-size:19px; }
   .adb-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .adb-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .adb-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .adb-burger.is-open span:nth-child(2) { opacity:0; }
   .adb-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .adb-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .adb-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .adb-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .adb-drawer .adb-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .adb-drawer .adb-nav-item.is-active::before { left:0; }

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    OrganizerDashboard.jsx — Tictify 2026 Organizer Console
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    UI overhaul only — data / 15s polling / auth logic preserved.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState, useRef, useCallback } from "react";
@@ -789,11 +789,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -808,14 +808,14 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-wordmark em { font-style:normal; color:var(--gold); }
 
 .odb-side { display:none; }
-.odb-topbar { position:sticky; top:0; z-index:950; height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px,3vw,24px); background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.odb-topbar { position:sticky; top:0; z-index:950; height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px,3vw,24px); background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .odb-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); }
 .odb-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .3s, opacity .3s; }
 .odb-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
 .odb-burger.is-open span:nth-child(2) { opacity:0; }
 .odb-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
 
-.odb-drawer { position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(16px,4vw,28px) 28px; display:flex; flex-direction:column; opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+.odb-drawer { position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(16px,4vw,28px) 28px; display:flex; flex-direction:column; opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
 .odb-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
 
 .odb-nav { display:flex; flex-direction:column; gap:4px; }
@@ -840,7 +840,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 
 /* ── Buttons ── */
 .odb-btn { border-radius:999px; font-weight:600; font-size:14px; padding:12px 22px; border:1px solid transparent; transition:transform .2s, box-shadow .2s, border-color .2s, opacity .2s; white-space:nowrap; }
-.odb-btn-gold { background:linear-gradient(135deg,#E8C96A,#F5E196); color:#080910; font-family:var(--font-h); font-weight:700; }
+.odb-btn-gold { background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); font-weight:700; }
 .odb-btn-gold:hover { transform:translateY(-1px); box-shadow:0 8px 26px var(--gold-glo); }
 .odb-w100 { width:100%; }
 .odb-link { background:none; border:none; color:var(--gold); font-weight:600; font-size:13px; padding:6px 0; }
@@ -849,9 +849,9 @@ button { font-family:var(--font-b); cursor:pointer; }
 /* ── Header ── */
 .odb-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
 .odb-head-id { display:flex; align-items:center; gap:14px; min-width:0; }
-.odb-avatar { width:52px; height:52px; border-radius:50%; flex-shrink:0; overflow:hidden; display:grid; place-items:center; background:linear-gradient(135deg,#E8C96A,#F5E196); box-shadow:0 6px 20px var(--gold-glo); }
+.odb-avatar { width:52px; height:52px; border-radius:50%; flex-shrink:0; overflow:hidden; display:grid; place-items:center; background:linear-gradient(135deg,#C9B2F7,#DCCBFA); box-shadow:0 6px 20px var(--gold-glo); }
 .odb-avatar img { width:100%; height:100%; object-fit:cover; }
-.odb-avatar span { font-family:var(--font-h); font-weight:800; font-size:17px; color:#080910; }
+.odb-avatar span { font-family:var(--font-h); font-weight:800; font-size:17px; color:#0F0A18; }
 .odb-title { font-family:var(--font-h); font-weight:600; font-size:clamp(18px,2.6vw,24px); letter-spacing:-.01em; }
 .odb-title strong { font-weight:800; }
 .odb-sub { color:var(--muted); font-size:13px; margin-top:3px; overflow-wrap:anywhere; }
@@ -859,13 +859,13 @@ button { font-family:var(--font-b); cursor:pointer; }
 /* ── WhatsApp backfill banner ──
    Sits above the wallet so it can't be scrolled past. Amber, not red:
    nothing is broken yet — but two actions will fail until it's done. */
-.odb-wa { display:flex; gap:14px; align-items:flex-start; background:linear-gradient(135deg, rgba(232,201,106,.14), var(--card)); border:1px solid rgba(232,201,106,.34); border-radius:var(--r); padding:clamp(16px,2.6vw,22px); margin-bottom:24px; }
-.odb-wa-ic { flex-shrink:0; width:40px; height:40px; display:grid; place-items:center; font-size:20px; border-radius:12px; background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); }
+.odb-wa { display:flex; gap:14px; align-items:flex-start; background:linear-gradient(135deg, rgba(201,178,247,.14), var(--card)); border:1px solid rgba(201,178,247,.34); border-radius:var(--r); padding:clamp(16px,2.6vw,22px); margin-bottom:24px; }
+.odb-wa-ic { flex-shrink:0; width:40px; height:40px; display:grid; place-items:center; font-size:20px; border-radius:12px; background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); }
 .odb-wa-body { flex:1; min-width:0; }
 .odb-wa-title { font-family:var(--font-h); font-weight:700; font-size:15.5px; color:var(--text); margin-bottom:6px; }
 .odb-wa-copy { font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:14px; max-width:56ch; }
 .odb-wa-form { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-.odb-wa-input { flex:1; min-width:180px; padding:12px 15px; background:rgba(8,9,16,.5); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-family:var(--font-b); font-size:14px; transition:border-color .2s, box-shadow .2s; }
+.odb-wa-input { flex:1; min-width:180px; padding:12px 15px; background:rgba(15,10,24,.5); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-family:var(--font-b); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .odb-wa-input::placeholder { color:var(--muted); opacity:.7; }
 .odb-wa-input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
 .odb-wa-input.is-invalid { border-color:rgba(224,92,92,.55); }
@@ -881,7 +881,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 }
 
 /* ── Wallet hero ── */
-.odb-wallet { position:relative; overflow:hidden; background:linear-gradient(135deg, rgba(232,201,106,.16), rgba(232,201,106,.05) 50%, var(--card)); border:1px solid rgba(232,201,106,.32); border-radius:var(--r); padding:clamp(20px,3.4vw,30px); margin-bottom:24px; }
+.odb-wallet { position:relative; overflow:hidden; background:linear-gradient(135deg, rgba(201,178,247,.16), rgba(201,178,247,.05) 50%, var(--card)); border:1px solid rgba(201,178,247,.32); border-radius:var(--r); padding:clamp(20px,3.4vw,30px); margin-bottom:24px; }
 .odb-wallet::after { content:''; position:absolute; top:-80%; left:-40%; width:45%; height:260%; background:linear-gradient(105deg, transparent, rgba(255,255,255,.07), transparent); transform:translateX(-140%) rotate(10deg); animation:odbShine 6.5s ease-in-out infinite; pointer-events:none; }
 @keyframes odbShine { 0%, 55%, 100% { transform:translateX(-140%) rotate(10deg); } 28% { transform:translateX(420%) rotate(10deg); } }
 .odb-wallet-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
@@ -911,7 +911,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 /* ── Quick actions ── */
 .odb-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:12px; }
 .odb-action { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 16px; text-align:left; color:var(--text); transition:transform .25s, border-color .25s; min-width:0; }
-.odb-action:hover { transform:translateY(-3px); border-color:rgba(232,201,106,.4); }
+.odb-action:hover { transform:translateY(-3px); border-color:rgba(201,178,247,.4); }
 .odb-action-body { min-width:0; }
 .odb-action h3 { font-family:var(--font-h); font-size:14px; font-weight:700; margin-bottom:5px; }
 .odb-action p { color:var(--muted); font-size:12.5px; line-height:1.45; }
@@ -926,7 +926,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-event-title { font-family:var(--font-h); font-size:15px; font-weight:700; display:block; margin-bottom:4px; }
 .odb-event-meta { color:var(--muted); font-size:13px; }
 .odb-progress { height:4px; background:rgba(255,255,255,.08); border-radius:99px; margin-top:10px; max-width:260px; overflow:hidden; }
-.odb-progress-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#E8C96A,#F5E196); transition:width .5s ease; }
+.odb-progress-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#C9B2F7,#DCCBFA); transition:width .5s ease; }
 .odb-pct { font-size:12px; color:var(--muted); margin-top:5px; display:block; }
 .odb-event-side { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 
@@ -950,7 +950,7 @@ button { font-family:var(--font-b); cursor:pointer; }
 .odb-skel-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:12px; }
 
 /* ── Modal ── */
-.odb-overlay { position:fixed; inset:0; z-index:2000; background:rgba(8,9,16,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
+.odb-overlay { position:fixed; inset:0; z-index:2000; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
 .odb-modal { width:min(100%,380px); background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:clamp(24px,5vw,32px); text-align:center; animation:odbPop .3s ease; }
 @keyframes odbPop { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
 .odb-modal h3 { font-family:var(--font-h); font-size:18px; font-weight:700; margin-bottom:10px; }

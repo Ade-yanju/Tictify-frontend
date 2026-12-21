@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminWithdrawals.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -197,7 +197,7 @@ export default function AdminWithdrawals() {
         <section className="awd-list">
           {filteredWithdrawals.length === 0 ? (
             <div className="awd-empty">
-              <div className="awd-empty-icon">{"wallet"}</div>
+              <div className="awd-empty-icon"><Icon name="wallet" /></div>
               <p className="awd-empty-text">No withdrawal requests</p>
             </div>
           ) : (
@@ -319,17 +319,17 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
   return (
     <div className="awd-page">
       <aside className="awd-sidebar">
-        <div className="awd-mark">Tic<em>tify</em></div>
+        <div className="awd-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="awd-nav">{navButtons}</nav>
         <button className="awd-logout" onClick={onLogout}>
-          {"signOut"}
+          <Icon name="signOut" />
           <span>Logout</span>
         </button>
       </aside>
 
       <div className="awd-body">
         <header className="awd-topbar">
-          <div className="awd-mark">Tic<em>tify</em></div>
+          <div className="awd-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
           <button
             className={`awd-burger ${menuOpen ? "is-open" : ""}`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -345,7 +345,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
         <div className={`awd-drawer ${menuOpen ? "is-open" : ""}`}>
           {navButtons}
           <button className="awd-logout" onClick={onLogout}>
-            {"signOut"}
+            <Icon name="signOut" />
             <span>Logout</span>
           </button>
         </div>
@@ -530,11 +530,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -586,13 +586,13 @@ button, input, select { font-family:var(--font-b); }
 .awd-filter-btns { display:flex; gap:8px; flex-wrap:wrap; }
 .awd-filter-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:12.5px; font-weight:600; letter-spacing:.04em; transition:color .2s, background .2s, border-color .2s; }
 .awd-filter-btn:hover { color:var(--text); border-color:var(--border-h); }
-.awd-filter-btn.is-active { background:var(--gold); border-color:var(--gold); color:#080910; }
+.awd-filter-btn.is-active { background:#6320AE; border-color:#6320AE; color:#fff; }
 
 /* ── Cards ── */
 .awd-list { min-height:200px; }
 .awd-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:clamp(12px,2vw,20px); }
 .awd-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; display:flex; flex-direction:column; transition:transform .25s, border-color .25s; animation:awd-fade .4s ease both; overflow:hidden; }
-.awd-card:hover { transform:translateY(-3px); border-color:rgba(232,201,106,.4); }
+.awd-card:hover { transform:translateY(-3px); border-color:rgba(201,178,247,.4); }
 .awd-card-head { padding:18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .awd-card-who { min-width:0; }
 .awd-org-name { font-family:var(--font-h); font-size:15px; font-weight:700; overflow-wrap:anywhere; }
@@ -614,8 +614,8 @@ button, input, select { font-family:var(--font-b); }
 
 /* ── Badges ── */
 .awd-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
-.awd-badge.is-pending { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(232,201,106,.35); }
-.awd-badge.is-processing { background:var(--live); color:#080910; }
+.awd-badge.is-pending { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(201,178,247,.35); }
+.awd-badge.is-processing { background:var(--live); color:#0F0A18; }
 .awd-badge.is-success { background:var(--live-dim); color:var(--live); border:1px solid rgba(91,227,154,.35); }
 .awd-badge.is-failed { background:var(--danger-dim); color:var(--danger); border:1px solid rgba(242,104,94,.35); }
 .awd-badge.is-rejected { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
@@ -628,7 +628,7 @@ button, input, select { font-family:var(--font-b); }
 .awd-empty-text { color:var(--muted); font-size:14px; }
 
 /* ── Modal ── */
-.awd-modal { position:fixed; inset:0; background:rgba(8,9,16,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:clamp(12px,3vw,24px); }
+.awd-modal { position:fixed; inset:0; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:clamp(12px,3vw,24px); }
 .awd-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); width:min(100%,560px); max-height:90svh; overflow-y:auto; box-shadow:0 32px 80px rgba(0,0,0,.55); animation:awd-fade .3s ease; }
 .awd-modal-head { padding:clamp(18px,3vw,24px); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:0; background:var(--surface); z-index:1; }
 .awd-modal-title { font-family:var(--font-h); font-weight:700; font-size:clamp(16px,2.4vw,19px); }
@@ -646,7 +646,7 @@ button, input, select { font-family:var(--font-b); }
 .awd-modal-foot { padding:clamp(18px,3vw,24px); border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; position:sticky; bottom:0; background:var(--surface); }
 .awd-btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:600; font-size:13.5px; transition:border-color .2s; }
 .awd-btn-ghost:hover:not(:disabled) { border-color:var(--border-h); }
-.awd-btn-gold { background:var(--gold); border:none; color:#080910; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
+.awd-btn-gold { background:#6320AE; border:none; color:#fff; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
 .awd-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .awd-btn-ghost:disabled, .awd-btn-gold:disabled { opacity:.5; cursor:not-allowed; }
 .awd-btn-danger { background:rgba(224,92,92,.14); border:1px solid rgba(224,92,92,.55); color:#ffaaa8; padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s, border-color .2s; }
@@ -672,14 +672,14 @@ button, input, select { font-family:var(--font-b); }
 @media (max-width:1023px) {
   .awd-page { flex-direction:column; }
   .awd-sidebar { display:none; }
-  .awd-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .awd-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .awd-topbar .awd-mark { padding:0; font-size:19px; }
   .awd-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .awd-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .awd-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .awd-burger.is-open span:nth-child(2) { opacity:0; }
   .awd-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .awd-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .awd-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .awd-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .awd-drawer .awd-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .awd-drawer .awd-nav-item.is-active::before { left:0; }

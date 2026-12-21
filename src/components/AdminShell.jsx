@@ -85,12 +85,12 @@ export default function AdminShell({ active, children }) {
     <div className="adm-shell">
       <style>{CSS}</style>
       <aside className="adm-side" aria-label="Admin navigation">
-        <div className="adm-brand">Tic<em>tify</em></div>
+        <div className="adm-brand"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="adm-nav">{renderLinks()}</nav>
       </aside>
 
       <header className="adm-mobile">
-        <strong>Tic<em>tify</em></strong>
+        <strong><img src="/logo.png" alt="Tictify" className="brand-logo" /></strong>
         <button
           type="button"
           className="adm-menu-button"
@@ -116,27 +116,27 @@ export default function AdminShell({ active, children }) {
 }
 
 const CSS = `
-.adm-shell { min-height:100vh; background:var(--ink-900,#080910); color:var(--text,#f0ede8); font-family:var(--font-b,'DM Sans',sans-serif); }
-.adm-side { position:fixed; inset:0 auto 0 0; width:272px; overflow-y:auto; background:var(--ink-800,#0d0f16); border-right:1px solid var(--border,#ffffff12); padding:30px 18px 24px; z-index:5; }
-.adm-brand { padding:0 14px 30px; color:var(--gold,#e8c96a); font:800 27px var(--font-h,'Syne',sans-serif); letter-spacing:-.04em; }
-.adm-brand em,.adm-mobile em { font-style:normal; color:var(--text,#f0ede8); }
+.adm-shell { min-height:100vh; background:var(--ink-900,#0F0A18); color:var(--text,#F5F1FB); font-family:var(--font-b,'Inter Tight',sans-serif); }
+.adm-side { position:fixed; inset:0 auto 0 0; width:272px; overflow-y:auto; background:var(--ink-800,#150F22); border-right:1px solid var(--border,#ffffff12); padding:30px 18px 24px; z-index:5; }
+.adm-brand { padding:0 14px 30px; color:var(--gold,#C9B2F7); font:800 27px var(--font-h,'Inter Tight',sans-serif); letter-spacing:-.04em; }
+.adm-brand em,.adm-mobile em { font-style:normal; color:var(--text,#F5F1FB); }
 .adm-nav { display:flex; flex-direction:column; gap:18px; }
 .adm-nav-group { display:flex; flex-direction:column; gap:4px; }
 .adm-nav-label { margin:0 14px 4px; color:var(--text-dim,#77736b); font-size:13px !important; font-weight:800; letter-spacing:.12em; line-height:1.2; text-transform:uppercase; }
-.adm-link { width:100%; min-height:46px; display:flex; align-items:center; gap:10px; padding:11px 14px; border:0; border-radius:11px; background:transparent; color:var(--text-2,#c9c5bc); cursor:pointer; font:600 15px/1.35 var(--font-b,'DM Sans',sans-serif); text-align:left; transition:background .2s,color .2s,transform .2s; }
-.adm-link:hover { background:var(--gold-dim,#2a2722); color:var(--text,#f0ede8); transform:translateX(2px); }
-.adm-link.active { background:var(--gold-dim,#2a2722); color:var(--gold,#f4d34f); box-shadow:inset 3px 0 0 var(--gold,#f4d34f); }
-.adm-logout { margin-top:2px; border:1px solid var(--border,#ffffff18); color:var(--text-2,#c9c5bc); }
-.adm-logout span { color:var(--gold,#e8c96a); font-size:1.2em; }
+.adm-link { width:100%; min-height:46px; display:flex; align-items:center; gap:10px; padding:11px 14px; border:0; border-radius:11px; background:transparent; color:var(--text-2,#D3CAE3); cursor:pointer; font:600 15px/1.35 var(--font-b,'Inter Tight',sans-serif); text-align:left; transition:background .2s,color .2s,transform .2s; }
+.adm-link:hover { background:var(--gold-dim,#2a2722); color:var(--text,#F5F1FB); transform:translateX(2px); }
+.adm-link.active { background:var(--gold-dim,#2a2722); color:var(--gold,#C9B2F7); box-shadow:inset 3px 0 0 var(--gold,#C9B2F7); }
+.adm-logout { margin-top:2px; border:1px solid var(--border,#ffffff18); color:var(--text-2,#D3CAE3); }
+.adm-logout span { color:var(--gold,#C9B2F7); font-size:1.2em; }
 .adm-main { min-height:100vh; margin-left:272px; padding:clamp(30px,5vw,68px); }
 .adm-mobile,.adm-drawer { display:none; }
 @media(max-width:900px) {
   .adm-side { display:none; }
   .adm-main { margin-left:0; padding:82px 20px 36px; }
   .adm-mobile { position:fixed; inset:0 0 auto; z-index:20; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; background:rgba(11,13,22,.94); border-bottom:1px solid var(--border,#ffffff12); backdrop-filter:blur(14px); }
-  .adm-mobile strong { color:var(--gold,#e8c96a); font:800 22px var(--font-h,'Syne',sans-serif); }
+  .adm-mobile strong { color:var(--gold,#C9B2F7); font:800 22px var(--font-h,'Inter Tight',sans-serif); }
   .adm-menu-button { width:44px; height:44px; display:grid; place-content:center; gap:5px; border:1px solid var(--border-h,#ffffff22); border-radius:10px; background:var(--card,#ffffff08); cursor:pointer; }
-  .adm-menu-button span { width:19px; height:2px; display:block; border-radius:2px; background:var(--text,#f0ede8); }
+  .adm-menu-button span { width:19px; height:2px; display:block; border-radius:2px; background:var(--text,#F5F1FB); }
   .adm-drawer { position:fixed; inset:64px 0 0; z-index:19; display:block; overflow-y:auto; padding:20px; background:rgba(6,7,16,.98); }
   .adm-drawer .adm-nav { gap:20px; max-width:560px; margin:0 auto; }
   .adm-drawer .adm-link { min-height:50px; font-size:16px; }

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    ErrorBoundary.jsx — Tictify 2026 crash guard
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    Catches render errors anywhere below it and shows a
    branded fallback instead of a white screen.
 ═══════════════════════════════════════════════════════════ */
@@ -66,11 +66,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -83,7 +83,7 @@ body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webk
 .eb-icon svg { width:24px; height:24px; }
 .eb-title { font-family:var(--font-h); font-weight:700; font-size:clamp(19px,4vw,23px); letter-spacing:-.01em; color:var(--gold); margin-bottom:10px; }
 .eb-sub { color:var(--muted); font-size:14px; line-height:1.65; margin-bottom:24px; }
-.eb-btn { background:var(--gold); color:#080910; border:none; border-radius:999px; font-family:var(--font-b); font-weight:700; font-size:14px; padding:13px 30px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.eb-btn { background:#6320AE; color:#fff; border:none; border-radius:999px; font-family:var(--font-b); font-weight:700; font-size:14px; padding:13px 30px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .eb-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 
 @media (prefers-reduced-motion:reduce) {

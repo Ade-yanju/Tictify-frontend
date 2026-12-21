@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminAffiliates.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -169,7 +169,7 @@ export default function AdminAffiliates() {
       {/* Search */}
       <section className="aaf-search">
         <div className="aaf-search-box">
-          {"search"}
+          <Icon name="search" />
           <input
             type="text"
             value={query}
@@ -184,12 +184,12 @@ export default function AdminAffiliates() {
       <section className="aaf-list">
         {affiliates.length === 0 ? (
           <div className="aaf-empty">
-            <div className="aaf-empty-icon">{"percent"}</div>
+            <div className="aaf-empty-icon"><Icon name="percent" /></div>
             <p className="aaf-empty-text">No affiliates yet</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="aaf-empty">
-            <div className="aaf-empty-icon">{"search"}</div>
+            <div className="aaf-empty-icon"><Icon name="search" /></div>
             <p className="aaf-empty-text">No affiliates match “{query}”</p>
           </div>
         ) : (
@@ -307,17 +307,17 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
   return (
     <div className="aaf-page">
       <aside className="aaf-sidebar">
-        <div className="aaf-mark">Tic<em>tify</em></div>
+        <div className="aaf-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="aaf-nav">{navButtons}</nav>
         <button className="aaf-logout" onClick={onLogout}>
-          {"signOut"}
+          <Icon name="signOut" />
           <span>Logout</span>
         </button>
       </aside>
 
       <div className="aaf-body">
         <header className="aaf-topbar">
-          <div className="aaf-mark">Tic<em>tify</em></div>
+          <div className="aaf-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
           <button
             className={`aaf-burger ${menuOpen ? "is-open" : ""}`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -333,7 +333,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
         <div className={`aaf-drawer ${menuOpen ? "is-open" : ""}`}>
           {navButtons}
           <button className="aaf-logout" onClick={onLogout}>
-            {"signOut"}
+            <Icon name="signOut" />
             <span>Logout</span>
           </button>
         </div>
@@ -404,11 +404,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -459,7 +459,7 @@ button, input, select { font-family:var(--font-b); }
 /* ── Search ── */
 .aaf-search { display:flex; }
 .aaf-search-box { display:flex; align-items:center; gap:10px; width:min(100%,420px); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:11px 18px; transition:border-color .2s; }
-.aaf-search-box:focus-within { border-color:rgba(232,201,106,.45); }
+.aaf-search-box:focus-within { border-color:rgba(201,178,247,.45); }
 .aaf-search-box svg { width:17px; height:17px; color:var(--muted); flex:0 0 auto; }
 .aaf-search-box input { flex:1; min-width:0; background:none; border:none; outline:none; color:var(--text); font-size:14px; }
 .aaf-search-box input::placeholder { color:var(--muted); }
@@ -478,7 +478,7 @@ button, input, select { font-family:var(--font-b); }
 .aaf-who { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .aaf-name { font-family:var(--font-h); font-weight:700; font-size:14px; overflow-wrap:anywhere; }
 .aaf-email { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
-.aaf-code { font-family:ui-monospace, monospace; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold); background:var(--gold-dim); border:1px dashed rgba(232,201,106,.45); border-radius:8px; padding:5px 10px; white-space:nowrap; }
+.aaf-code { font-family:ui-monospace, monospace; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold); background:var(--gold-dim); border:1px dashed rgba(201,178,247,.45); border-radius:8px; padding:5px 10px; white-space:nowrap; }
 .aaf-num { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .aaf-dim { color:var(--muted); }
 .aaf-action-cell { text-align:right; }
@@ -492,9 +492,9 @@ button, input, select { font-family:var(--font-b); }
 /* ── Buttons ── */
 .aaf-btn-danger { background:rgba(224,92,92,.12); border:1px solid rgba(224,92,92,.45); color:var(--danger); padding:8px 16px; border-radius:999px; cursor:pointer; font-weight:700; font-size:12.5px; transition:background .2s; }
 .aaf-btn-danger:hover:not(:disabled) { background:rgba(224,92,92,.22); }
-.aaf-btn-gold-ghost { background:transparent; border:1px solid rgba(232,201,106,.45); color:var(--gold); padding:8px 16px; border-radius:999px; cursor:pointer; font-weight:700; font-size:12.5px; transition:background .2s, border-color .2s; }
+.aaf-btn-gold-ghost { background:transparent; border:1px solid rgba(201,178,247,.45); color:var(--gold); padding:8px 16px; border-radius:999px; cursor:pointer; font-weight:700; font-size:12.5px; transition:background .2s, border-color .2s; }
 .aaf-btn-gold-ghost:hover:not(:disabled) { background:var(--gold-dim); border-color:var(--gold); }
-.aaf-btn-gold { background:var(--gold); border:none; color:#080910; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
+.aaf-btn-gold { background:#6320AE; border:none; color:#fff; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
 .aaf-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .aaf-btn-danger:disabled, .aaf-btn-gold-ghost:disabled, .aaf-btn-gold:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -522,14 +522,14 @@ button, input, select { font-family:var(--font-b); }
 @media (max-width:1023px) {
   .aaf-page { flex-direction:column; }
   .aaf-sidebar { display:none; }
-  .aaf-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .aaf-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .aaf-topbar .aaf-mark { padding:0; font-size:19px; }
   .aaf-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .aaf-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .aaf-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .aaf-burger.is-open span:nth-child(2) { opacity:0; }
   .aaf-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .aaf-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .aaf-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .aaf-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .aaf-drawer .aaf-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .aaf-drawer .aaf-nav-item.is-active::before { left:0; }

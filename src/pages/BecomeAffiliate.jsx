@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════
    BecomeAffiliate.jsx — Tictify 2026 Affiliate Signup
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 
 function injectStyles(id, content) {
   if (typeof document !== "undefined" && !document.getElementById(id)) {
@@ -19,48 +19,6 @@ function injectStyles(id, content) {
 }
 
 /* ── Inline icons (dependency-free) ─────────────────────── */
-
-/* ── Slim public header ──────────────────────────────────── */
-function Header() {
-  const navigate = useNavigate();
-  return (
-    <header className="baf-header">
-      <div className="baf-container baf-nav">
-        <img
-          src={logo}
-          alt="Tictify"
-          className="baf-logo"
-          onClick={() => navigate("/")}
-        />
-        <nav className="baf-nav-links" aria-label="Primary">
-          <button
-            className="baf-link baf-hide-sm"
-            onClick={() => navigate("/events")}
-          >
-            Events
-          </button>
-          <button
-            className="baf-btn baf-btn-ghost"
-            onClick={() => navigate("/login")}
-          >
-            Login
-          </button>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-/* ── Slim footer ─────────────────────────────────────────── */
-function Footer() {
-  return (
-    <footer className="baf-footer">
-      <div className="baf-container">
-        <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)</p>
-      </div>
-    </footer>
-  );
-}
 
 const STEPS = [
   {
@@ -302,11 +260,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -326,7 +284,7 @@ img { display:block; }
 .baf-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
 
 /* ── Header ── */
-.baf-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.baf-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .baf-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .baf-logo { height:30px; cursor:pointer; }
 .baf-nav-links { display:flex; align-items:center; gap:8px; }
@@ -366,7 +324,7 @@ img { display:block; }
 .baf-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .baf-input::placeholder { color:var(--muted); opacity:.7; }
 .baf-input:hover { border-color:var(--border-h); }
-.baf-input:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
+.baf-input:focus { border-color:rgba(201,178,247,.5); box-shadow:0 0 0 3px var(--gold-dim); }
 .baf-pw-wrap { position:relative; }
 .baf-pw-input { padding-right:48px; }
 .baf-pw-toggle { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:16px; color:var(--muted); padding:4px; transition:color .2s; }
@@ -375,7 +333,7 @@ img { display:block; }
 
 .baf-error { padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
 
-.baf-cta { width:100%; margin-top:4px; padding:16px 24px; border-radius:999px; border:none; background:var(--gold); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, opacity .2s; }
+.baf-cta { width:100%; margin-top:4px; padding:16px 24px; border-radius:999px; border:none; background:#6320AE; color:#fff; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, opacity .2s; }
 .baf-cta:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .baf-cta:disabled { opacity:.6; cursor:not-allowed; }
 

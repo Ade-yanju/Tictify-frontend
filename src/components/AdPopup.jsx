@@ -109,19 +109,19 @@ export default function AdPopup() {
 
 const CSS = `
 .tf-ad-backdrop { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:16px; background:rgba(4,5,10,.78); backdrop-filter:blur(6px); animation:tf-ad-fade .25s ease; }
-.tf-ad { position:relative; width:min(480px,100%); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid rgba(232,201,106,.4); border-radius:20px; background:#0d0f16; color:#f2efe9; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
+.tf-ad { position:relative; width:min(480px,100%); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid rgba(201,178,247,.4); border-radius:20px; background:#150F22; color:#F5F1FB; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
 .tf-ad-close { position:absolute; top:10px; right:10px; z-index:2; width:44px; height:44px; border:0; border-radius:50%; background:rgba(0,0,0,.7); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
 .tf-ad-close:hover { background:#000; }
-.tf-ad-image { display:block; background:#080910; }
+.tf-ad-image { display:block; background:#0F0A18; }
 .tf-ad-image img { display:block; width:100%; height:auto; max-height:60dvh; object-fit:contain; }
 .tf-ad-body { padding:20px 22px 22px; }
-.tf-ad-badge { display:inline-block; padding:3px 10px; border-radius:999px; background:rgba(232,201,106,.16); color:#f0da96; font:800 12px/1.5 'DM Sans',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
-.tf-ad h2 { margin:10px 0 8px; color:#f2efe9; font:800 clamp(20px,5vw,26px)/1.2 Syne,sans-serif; }
-.tf-ad p { margin:0; color:#e0dcd2; font-size:16px; line-height:1.6; white-space:pre-line; }
+.tf-ad-badge { display:inline-block; padding:3px 10px; border-radius:999px; background:rgba(201,178,247,.16); color:#DCCBFA; font:800 12px/1.5 'Inter Tight',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+.tf-ad h2 { margin:10px 0 8px; color:#F5F1FB; font:800 clamp(20px,5vw,26px)/1.2 'Inter Tight',sans-serif; }
+.tf-ad p { margin:0; color:#E6DFF0; font-size:16px; line-height:1.6; white-space:pre-line; }
 .tf-ad-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
-.tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 20px; border-radius:12px; background:#e8c96a; color:#0a0b12; font:800 16px 'DM Sans',sans-serif; text-decoration:none; }
-.tf-ad-cta:hover { background:#f0da96; }
-.tf-ad-later { min-height:48px; padding:12px 18px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:transparent; color:#f2efe9; font:700 15px 'DM Sans',sans-serif; cursor:pointer; }
+.tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 20px; border-radius:12px; background:#6320AE; color:#fff; font:800 16px 'Inter Tight',sans-serif; text-decoration:none; }
+.tf-ad-cta:hover { background:#7735CC; }
+.tf-ad-later { min-height:48px; padding:12px 18px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:transparent; color:#F5F1FB; font:700 15px 'Inter Tight',sans-serif; cursor:pointer; }
 @keyframes tf-ad-fade { from { opacity:0; } }
 @keyframes tf-ad-pop { from { opacity:0; transform:translateY(16px) scale(.97); } }
 @media (prefers-reduced-motion:reduce) { .tf-ad-backdrop, .tf-ad { animation:none; } }

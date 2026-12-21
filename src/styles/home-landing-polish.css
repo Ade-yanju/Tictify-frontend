@@ -10,7 +10,7 @@
   position: relative;
   padding: 29px 0 31px !important;
   border-color: var(--landing-line) !important;
-  background: linear-gradient(90deg, rgba(116, 24, 237, .05), transparent 38%, rgba(232, 201, 106, .04));
+  background: linear-gradient(90deg, rgba(99,32,174, .05), transparent 38%, rgba(201,178,247, .04));
 }
 
 .tf-trust .tf-container {
@@ -54,7 +54,7 @@
 }
 
 .tf-section#events {
-  background: radial-gradient(700px 260px at 4% 0%, rgba(116, 24, 237, .1), transparent 70%);
+  background: radial-gradient(700px 260px at 4% 0%, rgba(99,32,174, .1), transparent 70%);
 }
 
 .tf-sec-head {
@@ -62,13 +62,13 @@
 }
 
 .tf-seeall {
-  border-bottom: 1px solid rgba(232, 201, 106, .34);
+  border-bottom: 1px solid rgba(201,178,247, .34);
 }
 
 .tf-ev {
   background:
     linear-gradient(145deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .025) 55%),
-    #12141f !important;
+    #19122A !important;
 }
 
 .tf-ev-body {
@@ -103,7 +103,7 @@
   width: 480px;
   height: 480px;
   border-radius: 50%;
-  background: rgba(116, 24, 237, .1);
+  background: rgba(99,32,174, .1);
   content: "";
   filter: blur(80px);
   pointer-events: none;
@@ -215,7 +215,7 @@
 
 .tf-section-alt {
   background:
-    radial-gradient(700px 360px at 90% 30%, rgba(232, 201, 106, .07), transparent 70%),
+    radial-gradient(700px 360px at 90% 30%, rgba(201,178,247, .07), transparent 70%),
     var(--surface);
 }
 
@@ -234,9 +234,9 @@
 }
 
 .tf-price-card.is-featured {
-  border-color: rgba(232, 201, 106, .5) !important;
+  border-color: rgba(201,178,247, .5) !important;
   background:
-    linear-gradient(145deg, rgba(232, 201, 106, .16), rgba(255, 255, 255, .025) 62%),
+    linear-gradient(145deg, rgba(201,178,247, .16), rgba(255, 255, 255, .025) 62%),
     #11131d !important;
 }
 
@@ -255,7 +255,7 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(420px 220px at 50% 0%, rgba(232, 201, 106, .17), transparent 72%),
+    radial-gradient(420px 220px at 50% 0%, rgba(201,178,247, .17), transparent 72%),
     linear-gradient(145deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
   box-shadow: 0 26px 70px rgba(0, 0, 0, .2);
 }
@@ -265,7 +265,7 @@
   position: absolute;
   width: 120px;
   height: 120px;
-  border: 1px solid rgba(232, 201, 106, .18);
+  border: 1px solid rgba(201,178,247, .18);
   border-radius: 50%;
   content: "";
   pointer-events: none;

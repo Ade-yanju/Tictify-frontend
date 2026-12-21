@@ -11,10 +11,10 @@ body {
 /* Several older pages still redeclare these variables in runtime-injected
    styles. Keep the readable contrast level consistent across those pages. */
 :root {
-  --text: #F2EFE9 !important;
-  --text-2: #C9C5BC !important;
-  --muted: #B8B4AA !important;
-  --text-dim: #A29E95 !important;
+  --text: #F5F1FB !important;
+  --text-2: #D3CAE3 !important;
+  --muted: #C2B8D4 !important;
+  --text-dim: #B3A8C7 !important;
 }
 
 /* ───── Responsive safety net (all screens and devices) ───── */
@@ -31,11 +31,11 @@ img, video, canvas, svg, iframe { max-width: 100%; height: auto; }
 }
 
 /* Placeholder text must stay legible against dark and light inputs. */
-::placeholder { color: #9d998f; opacity: 1; }
+::placeholder { color: #A99EBD; opacity: 1; }
 
 /* Visible keyboard focus everywhere. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #E8C96A;
+  outline: 2px solid #C9B2F7;
   outline-offset: 2px;
 }
 

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    EventDetails.jsx — Tictify 2026 Event Page
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useMemo, useState } from "react";
@@ -9,8 +9,8 @@ import ShareSheet from "../components/ShareSheet";
 import Icon from "../components/Icon";
 import PublicOrganizerAttribution from "../components/PublicOrganizerAttribution";
 import { buyOnWhatsAppUrl } from "../utils/whatsapp";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 
 function injectStyles(id, content) {
   if (typeof document !== "undefined" && !document.getElementById(id)) {
@@ -19,48 +19,6 @@ function injectStyles(id, content) {
     el.innerHTML = content;
     document.head.appendChild(el);
   }
-}
-
-/* ── Slim public header ──────────────────────────────────── */
-function Header() {
-  const navigate = useNavigate();
-  return (
-    <header className="ed-header">
-      <div className="ed-container ed-nav">
-        <img
-          src={logo}
-          alt="Tictify"
-          className="ed-logo"
-          onClick={() => navigate("/")}
-        />
-        <nav className="ed-nav-links" aria-label="Primary">
-          <button className="ed-link ed-hide-sm" onClick={() => navigate("/events")}>
-            Events
-          </button>
-          <button className="ed-link ed-hide-sm" onClick={() => navigate("/my-tickets")}>
-            Find my tickets
-          </button>
-          <button className="ed-btn ed-btn-ghost" onClick={() => navigate("/login")}>
-            Organizer login
-          </button>
-          <button className="ed-btn ed-btn-gold" onClick={() => navigate("/register")}>
-            Sell tickets
-          </button>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-/* ── Slim footer ─────────────────────────────────────────── */
-function Footer() {
-  return (
-    <footer className="ed-footer">
-      <div className="ed-container">
-        <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)</p>
-      </div>
-    </footer>
-  );
 }
 
 /* ── Early-bird helpers: earlyBirdUntil in future + earlyBirdPrice set ── */
@@ -593,11 +551,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -613,14 +571,14 @@ img { display:block; }
 
 /* ── Buttons ── */
 .ed-btn { border-radius:999px; font-weight:600; font-size:13.5px; padding:9px 18px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
-.ed-btn-gold { background:var(--gold); color:#080910; }
+.ed-btn-gold { background:#6320AE; color:#fff; }
 .ed-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .ed-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
 .ed-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
 .ed-back-lg { margin-top:20px; padding:12px 28px; font-size:14px; }
 
 /* ── Header ── */
-.ed-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.ed-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .ed-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ed-logo { height:48px; width:auto; cursor:pointer; }
 .ed-nav-links { display:flex; align-items:center; gap:8px; }
@@ -647,7 +605,7 @@ img { display:block; }
 /* ── Hero banner ── */
 .ed-hero { position:relative; border-radius:var(--r); overflow:hidden; border:1px solid var(--border); aspect-ratio:21/9; margin-bottom:clamp(24px,4vw,40px); }
 .ed-hero img { width:100%; height:100%; object-fit:cover; object-position:center; }
-.ed-hero-shade { position:absolute; inset:0; background:linear-gradient(to top, rgba(8,9,16,.75) 0%, transparent 45%); }
+.ed-hero-shade { position:absolute; inset:0; background:linear-gradient(to top, rgba(15,10,24,.75) 0%, transparent 45%); }
 
 /* banner display mode (cover / contain) */
 .ed-hero img.ed-bimg-back { position:absolute; inset:0; object-fit:cover; filter:blur(18px) saturate(1.1); transform:scale(1.15); opacity:.55; }
@@ -665,7 +623,7 @@ img { display:block; }
 .ed-body { grid-area:body; animation:edFadeUp .4s ease .05s both; min-width:0; }
 
 .tictify-host { display:flex; align-items:center; gap:10px; margin:0 0 22px; }
-.tictify-host-avatar { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; overflow:hidden; border:1px solid rgba(232,201,106,.38); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:12px; font-weight:800; }
+.tictify-host-avatar { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; overflow:hidden; border:1px solid rgba(201,178,247,.38); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:12px; font-weight:800; }
 .tictify-host-avatar img { width:100%; height:100%; object-fit:cover; }
 .tictify-host-copy { display:flex; min-width:0; flex-direction:column; gap:2px; }
 .tictify-host-copy small { color:var(--muted); font-size:12px; }
@@ -681,7 +639,7 @@ img { display:block; }
    leading the wrapped line. The icons already delimit the items. */
 .ed-trustrow { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:7px 16px; list-style:none; padding:0; font-size:12px; color:var(--muted); margin:-6px 0 18px; }
 .ed-trustrow li { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-.ed-trustrow svg { color:var(--gold-600,#C9A63F); }
+.ed-trustrow svg { color:var(--gold-600,#A98BE6); }
 /* Upper bound lowered from 46px: at full size the title alone filled a
    phone screen, pushing the meta and the buy panel out of view. The
    floor is raised so it still reads as a headline on small screens. */
@@ -704,7 +662,7 @@ img { display:block; }
 .ed-tickets { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
 .ed-ticket { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-radius:var(--r-sm); border:1px solid var(--border); background:transparent; cursor:pointer; transition:border-color .2s, background .2s, transform .2s; }
 .ed-ticket:hover { border-color:var(--border-h); }
-.ed-ticket.is-selected { border-color:rgba(232,201,106,.5); background:var(--gold-dim); }
+.ed-ticket.is-selected { border-color:rgba(201,178,247,.5); background:var(--gold-dim); }
 .ed-ticket-main { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
 .ed-radio { width:18px; height:18px; border-radius:50%; border:2px solid var(--muted); display:grid; place-items:center; flex-shrink:0; transition:border-color .2s; }
 .ed-ticket.is-selected .ed-radio { border-color:var(--gold); }
@@ -726,7 +684,7 @@ img { display:block; }
 .ed-ticket.is-soldout:hover { border-color:var(--border); }
 .ed-ticket.is-soldout .ed-ticket-price { color:var(--muted); }
 
-.ed-eb-caption { display:inline-flex; align-self:flex-start; margin-top:3px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
+.ed-eb-caption { display:inline-flex; align-self:flex-start; margin-top:3px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(201,178,247,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
 
 /* email field */
 .ed-field { margin-bottom:20px; }
@@ -734,11 +692,11 @@ img { display:block; }
 .ed-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
 .ed-input::placeholder { color:var(--muted); }
 .ed-input.is-invalid { border-color:rgba(224,92,92,.5); }
-.ed-input.is-focus { border-color:rgba(232,201,106,.4); box-shadow:0 0 0 3px var(--gold-dim); }
+.ed-input.is-focus { border-color:rgba(201,178,247,.4); box-shadow:0 0 0 3px var(--gold-dim); }
 .ed-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 
 /* CTA */
-.ed-cta { width:100%; padding:16px 24px; border-radius:999px; border:none; background:var(--gold); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
+.ed-cta { width:100%; padding:16px 24px; border-radius:999px; border:none; background:#6320AE; color:#fff; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
 .ed-cta:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .ed-cta:disabled { background:rgba(255,255,255,0.08); color:var(--muted); cursor:not-allowed; }
 

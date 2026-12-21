@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    BuyTicket.jsx — Tictify 2026 Ticket Selection
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -256,11 +256,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 html { font-size:16px; }
@@ -278,7 +278,7 @@ img { display:block; }
 .bt-wrap { position:relative; z-index:1; max-width:1060px; margin:0 auto; padding:clamp(76px,12vw,110px) clamp(16px,4.5vw,32px) clamp(48px,7vw,80px); }
 
 /* ── Back ── */
-.bt-back { position:fixed; top:20px; left:20px; z-index:10; display:inline-flex; align-items:center; gap:6px; background:rgba(13,15,22,.9); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--border); color:var(--text); padding:10px 18px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:500; transition:border-color .2s, transform .2s; }
+.bt-back { position:fixed; top:20px; left:20px; z-index:10; display:inline-flex; align-items:center; gap:6px; background:rgba(21,15,34,.9); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--border); color:var(--text); padding:10px 18px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:500; transition:border-color .2s, transform .2s; }
 .bt-back:hover { border-color:var(--border-h); transform:translateY(-1px); }
 
 /* ── Progress ── */
@@ -300,7 +300,7 @@ img { display:block; }
 
 /* ── Form card ── */
 .bt-card { background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,.6); animation:btFadeUp .4s ease; }
-.bt-card-head { padding:clamp(22px,4.5vw,34px); border-bottom:1px solid var(--border); background:linear-gradient(135deg, rgba(232,201,106,.06), transparent); }
+.bt-card-head { padding:clamp(22px,4.5vw,34px); border-bottom:1px solid var(--border); background:linear-gradient(135deg, rgba(201,178,247,.06), transparent); }
 .bt-eyebrow { font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
 .bt-title { font-family:var(--font-h); font-size:clamp(20px,4vw,28px); font-weight:800; line-height:1.15; letter-spacing:-.01em; color:var(--text); margin-bottom:8px; text-wrap:balance; }
 .bt-loc { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
@@ -324,7 +324,7 @@ img { display:block; }
 .bt-caret { position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; font-size:12px; }
 
 /* ── CTA ── */
-.bt-cta { width:100%; padding:17px 24px; margin-top:4px; border-radius:999px; border:none; background:linear-gradient(135deg,#E8C96A,#F5E196); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; cursor:pointer; transition:transform .15s, box-shadow .2s, background .2s, color .2s; box-shadow:0 8px 24px var(--gold-glo); }
+.bt-cta { width:100%; padding:17px 24px; margin-top:4px; border-radius:999px; border:none; background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); font-weight:700; font-size:15px; cursor:pointer; transition:transform .15s, box-shadow .2s, background .2s, color .2s; box-shadow:0 8px 24px var(--gold-glo); }
 .bt-cta:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 12px 34px var(--gold-glo); }
 .bt-cta:disabled { background:rgba(255,255,255,0.07); color:var(--muted); cursor:not-allowed; box-shadow:none; transform:none; }
 .bt-trust { text-align:center; font-size:12px; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:6px; }
@@ -339,13 +339,13 @@ img { display:block; }
 .bt-sum-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:13.5px; color:var(--muted); }
 .bt-sum-val { color:var(--text); font-weight:500; text-align:right; }
 .bt-num { font-variant-numeric:tabular-nums; }
-.bt-sum-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; background:var(--gold-dim); border:1px solid rgba(232,201,106,.22); border-radius:var(--r-sm); }
+.bt-sum-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; background:var(--gold-dim); border:1px solid rgba(201,178,247,.22); border-radius:var(--r-sm); }
 .bt-sum-total-label { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .bt-sum-total-num { font-family:var(--font-h); font-weight:800; font-size:clamp(20px,3vw,24px); color:var(--gold); font-variant-numeric:tabular-nums; }
 .bt-sum-empty { font-size:13px; color:var(--muted); line-height:1.6; }
 
 /* ── Processing overlay ── */
-.bt-overlay { position:fixed; inset:0; background:rgba(8,9,16,.85); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); display:grid; place-items:center; z-index:1000; padding:24px; }
+.bt-overlay { position:fixed; inset:0; background:rgba(15,10,24,.85); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); display:grid; place-items:center; z-index:1000; padding:24px; }
 .bt-overlay-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:clamp(28px,6vw,40px); width:min(100%,340px); text-align:center; animation:btFadeUp .3s ease; box-shadow:0 32px 80px rgba(0,0,0,.6); }
 .bt-spinner { width:48px; height:48px; border:3px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:btSpin 1s linear infinite; margin:0 auto 20px; }
 .bt-overlay-title { font-family:var(--font-h); font-weight:600; font-size:16px; }

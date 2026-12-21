@@ -1,0 +1,115 @@
+/* ═══════════════════════════════════════════════════════════
+   Tictify brand layer — "The Ticket", everywhere
+   Home, Login and Register were rebuilt on the ticket look
+   (styles/tictify-ticket.css). This file carries that look to
+   every other page without rewriting each page's own CSS:
+
+   · Big Shoulders Display for page titles and big numbers
+   · JetBrains Mono for eyebrows, labels and kickers
+   · Inter Tight for everything else (set via --font-b/--font-h)
+   · Purple #6320AE fills, lilac #C9B2F7 accents, violet ink
+   · 12px-radius buttons, like the homepage's tk-btn
+
+   Page styles are injected at runtime (after this file), so the
+   few rules that must win use !important. Keep it that way: this
+   layer is the brand; page CSS is layout.
+═══════════════════════════════════════════════════════════ */
+
+:root {
+  --brand: #6320AE;
+  --brand-hi: #7735CC;
+  --brand-deep: #4A1784;
+  --lilac: #C9B2F7;
+  --paper: #F6F2FB;
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-mono-brand: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: "Inter Tight", system-ui, sans-serif;
+  background: #0F0A18;
+}
+
+::selection { background: var(--brand); color: #fff; }
+
+/* ── Page titles ─────────────────────────────────────────── */
+h1:not(.tk-display),
+:is(.ca-h2, .ed-h2, .pp-h2, .ts-h1, .bt-title, .mtw-title, .eb-title) {
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  letter-spacing: 0 !important;
+  line-height: 0.92 !important;
+}
+
+/* Public / marketing pages: big, like the homepage */
+:is(.pe-title, .mtw-title, .ab2-h1, .ct2-h1, .lg2-h1, .ca-h1, .baf-h1) {
+  font-size: clamp(46px, 8vw, 104px) !important;
+}
+/* Event page title sits in a column next to the ticket box */
+.ed-title { font-size: clamp(40px, 5.4vw, 76px) !important; }
+/* Flows (checkout, success, payment) */
+:is(.ck-title, .ck-tr-title, .ts-h1, .pp-h2, .bt-title, .eb-title) {
+  font-size: clamp(34px, 6vw, 56px) !important;
+}
+/* Workspaces (organizer + admin) */
+:is(.orgx-page-title, .odb-title, .mev-title, .tks-title, .cev-title,
+    .adb-title, .aev-title, .aor-title, .awd-title, .asa-title, .aam-title,
+    .aaf-title, .afd-title, .amb-title) {
+  font-size: clamp(36px, 5vw, 60px) !important;
+}
+
+/* ── Eyebrows, kickers, labels: the ticket's mono print ──── */
+:is([class$="-kicker"], [class*="-kicker "], [class*="-eyebrow"], [class$="-overline"],
+    [class*="-overline "], [class*="-kpi-label"], [class*="-stat-label"]):not([class*="tk-"]) {
+  font-family: var(--font-mono-brand) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+
+/* ── Big numbers: departure-board digits ─────────────────── */
+:is([class*="-kpi-value"], [class*="-stat-value"], .awd-amount, .wdr-amount, .psa-balance,
+    .asa-fin-hero-value) {
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Buttons: the homepage's 12px ticket buttons ─────────── */
+:is(button, a):is([class$="-btn"], [class*="-btn "], [class*="-btn-"], [class$="-cta"],
+    [class*="-cta "], [class$="-submit"], [class*="-submit "]):not([class*="tk-"]):not([class*="-btn-icon"]):not([class*="-btn-close"]) {
+  border-radius: 12px !important;
+  font-family: "Inter Tight", system-ui, sans-serif !important;
+  font-weight: 700;
+}
+:is(button, a):is([class*="-btn-gold"], [class$="-cta"], [class*="-cta "], [class$="-submit"], [class*="-submit "]):not([class*="tk-"]):not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+/* Focus ring: lilac, like the homepage */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--lilac);
+  outline-offset: 3px;
+}
+
+/* ── Responsive safety net, all pages ────────────────────── */
+html { scroll-padding-top: 84px; }
+:where(main, section, article, aside, header, footer, nav, form, div) { min-width: 0; }
+:where(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; }
+:where(input, select, textarea) { max-width: 100%; }
+
+@media (max-width: 760px) {
+  /* Tables that aren't already inside a scroller scroll on their own. */
+  table:not([class*="tk-"]) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  /* Long unbroken strings (emails, references, links) never push the page wide. */
+  :where(td, th, dd, p, span, strong, a) { overflow-wrap: break-word; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+/* Logo image replaces the old "Tic·tify" text wordmarks */
+.brand-logo { display: block; height: 30px; width: auto; max-width: 100%; }

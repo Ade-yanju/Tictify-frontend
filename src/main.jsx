@@ -28,6 +28,8 @@ import "./styles/organizer-ledger-preview.css";
 import "./styles/public-events-upgrade.css";
 import "./styles/organizer-cohosts.css";
 import "./styles/organizer-cohost-accept.css";
+/* Brand layer last: carries the homepage look to every page. */
+import "./styles/brand.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

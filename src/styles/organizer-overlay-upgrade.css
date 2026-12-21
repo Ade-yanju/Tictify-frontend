@@ -70,12 +70,12 @@
   font-size: 12px;
 }
 :is(.mev-form-input, .mev-form-select, .mev-form-textarea, .mev-promo-input, .mev-disc-code-input, .mev-disc-num-input, .mev-aff-percent-input, .mev-sw-input):focus {
-  border-color: #9b5bea !important;
-  box-shadow: 0 0 0 3px rgba(116, 24, 237, .1);
+  border-color: #7735CC !important;
+  box-shadow: 0 0 0 3px rgba(99,32,174, .1);
 }
 .mev-form-textarea { min-height: 92px; resize: vertical; }
 .mev-form-err, .mev-error-modal p { color: #b4455d !important; }
-.mev-promo-preview { margin-top: 14px; padding: 11px; border: 1px dashed #cbb2e7; border-radius: 9px; background: #faf7ff; color: #7418ed !important; overflow-wrap: anywhere; }
+.mev-promo-preview { margin-top: 14px; padding: 11px; border: 1px dashed #cbb2e7; border-radius: 9px; background: #faf7ff; color: #6320AE !important; overflow-wrap: anywhere; }
 .mev-disc-list { display: grid; gap: 8px; margin-top: 16px; }
 .mev-disc-row { display: flex; justify-content: space-between; gap: 10px; padding: 11px; border: 1px solid #eee8f4; border-radius: 9px; background: #fbfaff; }
 .mev-disc-code { color: #33263f; font-weight: 800; }
@@ -99,15 +99,15 @@
 .oes-stat-label { display: block; color: #5c4e6c !important; font-size: 12px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .oes-stat-value { display: block; overflow: hidden; margin-top: 5px; color: #33263f !important; font: 800 15px var(--font-h); text-overflow: ellipsis; white-space: nowrap; }
 .oes-stat.is-accent { border-color: #d8c0f1; background: #f8f1ff; }
-.oes-stat.is-accent .oes-stat-value { color: #7418ed !important; }
+.oes-stat.is-accent .oes-stat-value { color: #6320AE !important; }
 .oes-promo { margin: 3px 17px 17px; padding-top: 15px; border-top: 1px solid #eee8f4; }
 .oes-promo-title { margin-bottom: 9px; color: #766682 !important; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .oes-promo-list { display: grid; gap: 6px; padding: 0; list-style: none; }
 .oes-promo-row { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid #eee8f4; border-radius: 8px; background: #fbfaff; }
-.oes-promo-rank { display: grid; width: 22px; height: 22px; flex: 0 0 22px; place-items: center; border-radius: 50%; background: #eee5fa; color: #7418ed; font-size: 12px; font-weight: 900; }
+.oes-promo-rank { display: grid; width: 22px; height: 22px; flex: 0 0 22px; place-items: center; border-radius: 50%; background: #eee5fa; color: #6320AE; font-size: 12px; font-weight: 900; }
 .oes-promo-code { min-width: 0; flex: 1; overflow: hidden; color: #33263f; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .oes-promo-sold, .oes-promo-direct { color: #5c4e6c !important; font-size: 12px !important; }
-.oes-promo-rev { color: #7418ed !important; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.oes-promo-rev { color: #6320AE !important; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .oes-promo-empty, .oes-error, .oes-empty { color: #5c4e6c !important; }
 
 /* Loading states remain calm and legible on a light shell. */

@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════
    MyTickets.jsx — Tictify 2026 Ticket Wallet
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 
 function injectStyles(id, content) {
   if (typeof document !== "undefined" && !document.getElementById(id)) {
@@ -19,54 +19,6 @@ function injectStyles(id, content) {
 }
 
 /* ── Inline icons (dependency-free) ─────────────────────── */
-
-/* ── Slim public header ──────────────────────────────────── */
-function Header() {
-  const navigate = useNavigate();
-  return (
-    <header className="mtw-header">
-      <div className="mtw-container mtw-nav">
-        <img
-          src={logo}
-          alt="Tictify"
-          className="mtw-logo"
-          onClick={() => navigate("/")}
-        />
-        <nav className="mtw-nav-links" aria-label="Primary">
-          <button
-            className="mtw-link mtw-hide-sm"
-            onClick={() => navigate("/events")}
-          >
-            Events
-          </button>
-          <button
-            className="mtw-btn mtw-btn-ghost"
-            onClick={() => navigate("/login")}
-          >
-            Organizer login
-          </button>
-          <button
-            className="mtw-btn mtw-btn-gold"
-            onClick={() => navigate("/register")}
-          >
-            Sell tickets
-          </button>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-/* ── Slim footer ─────────────────────────────────────────── */
-function Footer() {
-  return (
-    <footer className="mtw-footer">
-      <div className="mtw-container">
-        <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)</p>
-      </div>
-    </footer>
-  );
-}
 
 /* ══════════════════════════════════════════════════════════
    PAGE — Ticket Wallet
@@ -213,11 +165,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -232,13 +184,13 @@ img { display:block; }
 
 /* ── Buttons ── */
 .mtw-btn { border-radius:999px; font-weight:600; font-size:13.5px; padding:9px 18px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
-.mtw-btn-gold { background:var(--gold); color:#080910; }
+.mtw-btn-gold { background:#6320AE; color:#fff; }
 .mtw-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .mtw-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
 .mtw-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
 
 /* ── Header ── */
-.mtw-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.mtw-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .mtw-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .mtw-logo { height:30px; cursor:pointer; }
 .mtw-nav-links { display:flex; align-items:center; gap:8px; }
@@ -248,7 +200,7 @@ img { display:block; }
 /* ── Main / card ── */
 .mtw-main { flex:1; display:flex; align-items:center; justify-content:center; padding:clamp(40px,8vw,88px) clamp(16px,4.5vw,32px); }
 .mtw-card { width:min(100%,460px); background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,6vw,44px) clamp(20px,5vw,40px); text-align:center; animation:mtwFadeUp .45s ease both; }
-.mtw-card-icon { width:56px; height:56px; margin:0 auto 18px; border-radius:16px; background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); color:var(--gold); display:grid; place-items:center; }
+.mtw-card-icon { width:56px; height:56px; margin:0 auto 18px; border-radius:16px; background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold); display:grid; place-items:center; }
 .mtw-card-icon svg { width:26px; height:26px; }
 .mtw-title { font-family:var(--font-h); font-weight:800; font-size:clamp(22px,5.4vw,28px); letter-spacing:-.02em; line-height:1.15; margin-bottom:10px; text-wrap:balance; }
 .mtw-sub { color:var(--muted); font-size:clamp(13px,3vw,14.5px); line-height:1.65; margin-bottom:clamp(20px,5vw,28px); }
@@ -265,7 +217,7 @@ img { display:block; }
 
 .mtw-error { margin-top:14px; padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
 
-.mtw-cta { width:100%; margin-top:18px; padding:16px 24px; border-radius:999px; border:none; background:var(--gold); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
+.mtw-cta { width:100%; margin-top:18px; padding:16px 24px; border-radius:999px; border:none; background:#6320AE; color:#fff; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
 .mtw-cta:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .mtw-cta:disabled { background:rgba(255,255,255,0.08); color:var(--muted); cursor:not-allowed; }
 

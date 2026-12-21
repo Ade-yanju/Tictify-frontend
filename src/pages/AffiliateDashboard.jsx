@@ -1,11 +1,14 @@
 /* ═══════════════════════════════════════════════════════════
    AffiliateDashboard.jsx — Tictify 2026 Affiliate Hub
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import { Paged } from "../components/Pagination";
+import PagedHistory from "../components/PagedHistory";
+import { EARNINGS_COLUMNS, EARNINGS_COLS } from "../components/historyColumns";
 import { getToken, logout } from "../services/authService";
 
 const logo = "/logo.png";
@@ -29,7 +32,7 @@ function fmtNaira(n) {
 function KpiCard({ icon, label, value, tone, gold }) {
   return (
     <div className="afd-kpi">
-      <div className={`afd-kpi-icon is-${tone}`}><Icon name={icon} /></div>
+      <div className={`afd-kpi-icon is-${tone}`}>{typeof icon === "string" ? <Icon name={icon} /> : icon}</div>
       <div className="afd-kpi-content">
         <p className="afd-kpi-label">{label}</p>
         <h3 className={`afd-kpi-value ${gold ? "afd-kpi-value-gold" : ""}`}>
@@ -334,8 +337,10 @@ export default function AffiliateDashboard() {
                     </p>
                   </div>
                 ) : (
+                  <Paged items={events} perPage={6} perPageOptions={[6, 12, 24]} label="events">
+                    {(pageEvents) => (
                   <div className="afd-grid">
-                    {events.map((ev) => (
+                    {pageEvents.map((ev) => (
                       <article className="afd-event" key={ev._id}>
                         <div className="afd-event-banner">
                           {ev.banner ? (
@@ -412,8 +417,19 @@ export default function AffiliateDashboard() {
                       </article>
                     ))}
                   </div>
+                    )}
+                  </Paged>
                 )}
               </section>
+
+              <PagedHistory
+                title="Earnings history"
+                path="/api/affiliates/earnings"
+                columns={EARNINGS_COLUMNS}
+                cols={EARNINGS_COLS}
+                label="entries"
+                emptyText="No commissions yet. Share an event link above — every ticket sold through it shows up here."
+              />
             </>
           )}
         </div>
@@ -435,11 +451,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -453,7 +469,7 @@ img { display:block; }
 .afd-container { width:100%; max-width:960px; margin:0 auto; padding:0 clamp(16px,4.5vw,32px); }
 
 /* ── Header ── */
-.afd-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.afd-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .afd-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .afd-logo { height:30px; cursor:pointer; }
 .afd-nav-links { display:flex; align-items:center; gap:8px; }
@@ -472,7 +488,7 @@ img { display:block; }
 .afd-subtitle { color:var(--muted); font-size:clamp(13.5px,2vw,15px); margin-top:8px; }
 
 /* ── Promo code hero card ── */
-.afd-hero { background:linear-gradient(180deg, var(--gold-dim), var(--card) 70%); border:1px solid rgba(232,201,106,.35); border-radius:var(--r); padding:clamp(24px,5vw,40px); text-align:center; animation:afdFadeUp .45s ease both; }
+.afd-hero { background:linear-gradient(180deg, var(--gold-dim), var(--card) 70%); border:1px solid rgba(201,178,247,.35); border-radius:var(--r); padding:clamp(24px,5vw,40px); text-align:center; animation:afdFadeUp .45s ease both; }
 .afd-hero-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
 .afd-code { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,8vw,52px); letter-spacing:.06em; color:var(--text); overflow-wrap:anywhere; line-height:1.1; }
 .afd-hero-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px; }
@@ -481,24 +497,24 @@ img { display:block; }
 /* ── Buttons ── */
 .afd-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-weight:700; font-size:13.5px; padding:12px 22px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
 .afd-btn svg { width:15px; height:15px; }
-.afd-btn-gold { background:var(--gold); color:#080910; }
+.afd-btn-gold { background:#6320AE; color:#fff; }
 .afd-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .afd-btn-ghost { background:transparent; color:var(--text); border-color:var(--border-h); }
-.afd-btn-ghost:hover:not(:disabled) { border-color:rgba(232,201,106,.5); transform:translateY(-2px); }
+.afd-btn-ghost:hover:not(:disabled) { border-color:rgba(201,178,247,.5); transform:translateY(-2px); }
 .afd-btn:disabled { opacity:.5; cursor:not-allowed; }
 .afd-btn-sm { padding:10px 16px; font-size:12.5px; }
 
 /* ── KPI cards ── */
 .afd-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.afd-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,3vw,24px); display:flex; gap:14px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:afdFadeUp .5s ease both; }
+.afd-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:12px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:afdFadeUp .5s ease both; }
 .afd-kpi:hover { transform:translateY(-3px); border-color:var(--border-h); }
 .afd-kpi-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:0 0 auto; }
 .afd-kpi-icon svg { width:19px; height:19px; }
 .afd-kpi-icon.is-gold { background:var(--gold-dim); color:var(--gold); }
 .afd-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
-.afd-kpi-content { min-width:0; }
+.afd-kpi-content { min-width:0; width:100%; }
 .afd-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.5; }
-.afd-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(20px,3vw,26px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
+.afd-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(20px,3vw,26px); font-variant-numeric:tabular-nums; margin-top:6px; white-space:nowrap; }
 .afd-kpi-value-gold { color:var(--gold); }
 
 /* ── Withdrawal ── */
@@ -513,8 +529,8 @@ img { display:block; }
 .afd-event:hover { transform:translateY(-3px); border-color:var(--border-h); }
 .afd-event-banner { position:relative; aspect-ratio:16/10; background:linear-gradient(135deg, var(--gold-dim), rgba(255,255,255,.03)); display:grid; place-items:center; overflow:hidden; }
 .afd-event-banner img { width:100%; height:100%; object-fit:cover; }
-.afd-event-fallback { font-family:var(--font-h); font-weight:800; font-size:40px; color:rgba(232,201,106,.92); }
-.afd-pill { position:absolute; top:12px; left:12px; background:var(--gold); color:#080910; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:5px 12px; border-radius:999px; white-space:nowrap; }
+.afd-event-fallback { font-family:var(--font-h); font-weight:800; font-size:40px; color:rgba(201,178,247,.92); }
+.afd-pill { position:absolute; top:12px; left:12px; background:#6320AE; color:#fff; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:5px 12px; border-radius:999px; white-space:nowrap; }
 
 /* banner display mode (cover / contain) */
 .afd-event-banner img.afd-bimg-back { position:absolute; inset:0; object-fit:cover; filter:blur(18px) saturate(1.1); transform:scale(1.15); opacity:.55; }

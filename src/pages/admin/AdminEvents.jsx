@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminEvents.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -445,7 +445,7 @@ export default function AdminEvents() {
       {/* Filters Section */}
       <section className="aev-filters">
         <div className="aev-search">
-          <span className="aev-search-icon">{"search"}</span>
+          <span className="aev-search-icon"><Icon name="search" /></span>
           <input
             type="text"
             placeholder="Search events or organizers..."
@@ -476,7 +476,7 @@ export default function AdminEvents() {
       <section className="aev-table-card">
         {paginatedEvents.length === 0 ? (
           <div className="aev-empty">
-            <div className="aev-empty-icon">{"calendar"}</div>
+            <div className="aev-empty-icon"><Icon name="calendar" /></div>
             <p className="aev-empty-text">No events found matching your criteria</p>
           </div>
         ) : (
@@ -708,17 +708,17 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
   return (
     <div className="aev-page">
       <aside className="aev-sidebar">
-        <div className="aev-mark">Tic<em>tify</em></div>
+        <div className="aev-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="aev-nav">{navButtons}</nav>
         <button className="aev-logout" onClick={onLogout}>
-          {"signOut"}
+          <Icon name="signOut" />
           <span>Logout</span>
         </button>
       </aside>
 
       <div className="aev-body">
         <header className="aev-topbar">
-          <div className="aev-mark">Tic<em>tify</em></div>
+          <div className="aev-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
           <button
             className={`aev-burger ${menuOpen ? "is-open" : ""}`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -734,7 +734,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
         <div className={`aev-drawer ${menuOpen ? "is-open" : ""}`}>
           {navButtons}
           <button className="aev-logout" onClick={onLogout}>
-            {"signOut"}
+            <Icon name="signOut" />
             <span>Logout</span>
           </button>
         </div>
@@ -819,11 +819,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -861,7 +861,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-search-icon svg { width:16px; height:16px; }
 .aev-input { width:100%; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:13px 16px 13px 42px; color:var(--text); font-size:14px; outline:none; transition:border-color .2s, box-shadow .2s; }
 .aev-input::placeholder { color:var(--muted); }
-.aev-input:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
+.aev-input:focus { border-color:rgba(201,178,247,.5); box-shadow:0 0 0 3px var(--gold-dim); }
 .aev-select { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 14px; color:var(--text); font-size:13px; cursor:pointer; outline:none; transition:border-color .2s; }
 .aev-select:hover, .aev-select:focus { border-color:var(--border-h); }
 .aev-filter-controls { display:flex; gap:10px; flex-wrap:wrap; }
@@ -886,9 +886,9 @@ button, input, select { font-family:var(--font-b); }
 .aev-tickets-left { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .aev-tickets-left.is-out { color:var(--danger); font-weight:600; }
 .aev-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; display:inline-block; }
-.aev-badge.is-live { background:var(--live); color:#080910; }
+.aev-badge.is-live { background:var(--live); color:#0F0A18; }
 .aev-badge.is-ended { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
-.aev-badge.is-upcoming { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(232,201,106,.35); }
+.aev-badge.is-upcoming { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(201,178,247,.35); }
 .aev-badge.is-cancelled { background:rgba(224,92,92,.12); color:var(--danger); border:1px dashed rgba(224,92,92,.5); }
 
 /* ── Cancel action & modal ── */
@@ -901,7 +901,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-recount-btn:disabled { opacity:.5; cursor:not-allowed; }
 .aev-recount-note { font-size:12px; color:var(--live); line-height:1.45; max-width:180px; }
 .aev-recount-note.is-err { color:var(--danger); }
-.aev-overlay { position:fixed; inset:0; z-index:3000; background:rgba(8,9,16,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
+.aev-overlay { position:fixed; inset:0; z-index:3000; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
 .aev-modal { width:min(100%,420px); background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:clamp(24px,5vw,32px); animation:aev-fade .3s ease; }
 .aev-modal-title { font-family:var(--font-h); font-size:19px; font-weight:700; margin-bottom:8px; }
 .aev-modal-title.is-danger { color:var(--danger); }
@@ -910,12 +910,12 @@ button, input, select { font-family:var(--font-b); }
 .aev-modal-text { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:18px; }
 .aev-modal-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
 .aev-modal-input { width:100%; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 14px; color:var(--text); font-size:14px; font-family:var(--font-b); outline:none; resize:vertical; transition:border-color .2s, box-shadow .2s; }
-.aev-modal-input:focus { border-color:rgba(232,201,106,.5); box-shadow:0 0 0 3px var(--gold-dim); }
+.aev-modal-input:focus { border-color:rgba(201,178,247,.5); box-shadow:0 0 0 3px var(--gold-dim); }
 .aev-modal-error { color:var(--danger); font-size:13px; margin-top:10px; }
 .aev-modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; flex-wrap:wrap; }
 .aev-modal-ghost { background:transparent; border:1px solid var(--border); color:var(--text); font-size:13.5px; font-weight:600; padding:11px 20px; border-radius:999px; cursor:pointer; transition:border-color .2s; }
 .aev-modal-ghost:hover:not(:disabled) { border-color:var(--border-h); }
-.aev-modal-danger { background:var(--danger); border:none; color:#080910; font-size:13.5px; font-weight:700; padding:11px 20px; border-radius:999px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.aev-modal-danger { background:var(--danger); border:none; color:#0F0A18; font-size:13.5px; font-weight:700; padding:11px 20px; border-radius:999px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .aev-modal-danger:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 26px rgba(224,92,92,.3); }
 .aev-modal-ghost:disabled, .aev-modal-danger:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -927,8 +927,8 @@ button, input, select { font-family:var(--font-b); }
 
 /* ── Pagination ── */
 .aev-pagination { display:flex; justify-content:center; align-items:center; gap:16px; padding:18px; border-top:1px solid var(--border); flex-wrap:wrap; }
-.aev-page-btn { background:var(--gold-dim); border:1px solid rgba(232,201,106,.3); color:var(--gold); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:600; transition:background .2s, opacity .2s; }
-.aev-page-btn:hover:not(:disabled) { background:rgba(232,201,106,.2); }
+.aev-page-btn { background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:600; transition:background .2s, opacity .2s; }
+.aev-page-btn:hover:not(:disabled) { background:rgba(201,178,247,.2); }
 .aev-page-btn:disabled { opacity:.35; cursor:not-allowed; }
 .aev-page-info { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
 
@@ -955,7 +955,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
 .aev-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
 .aev-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-.aev-btn-gold { background:var(--gold); color:#080910; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.aev-btn-gold { background:#6320AE; color:#fff; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .aev-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 
 /* ── Needs attention: unattributed sales ── */
@@ -975,7 +975,7 @@ button, input, select { font-family:var(--font-b); }
 .aev-att-select { max-width:100%; min-width:0; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-sm); padding:10px 12px; color:var(--text); font-size:13px; cursor:pointer; outline:none; transition:border-color .2s; }
 .aev-att-select:hover:not(:disabled), .aev-att-select:focus { border-color:var(--border-h); }
 .aev-att-select:disabled { opacity:.5; cursor:not-allowed; }
-.aev-att-link { background:var(--gold); border:none; color:#080910; font-size:13px; font-weight:700; padding:10px 20px; border-radius:999px; cursor:pointer; white-space:nowrap; transition:transform .2s, box-shadow .2s, opacity .2s; }
+.aev-att-link { background:#6320AE; border:none; color:#fff; font-size:13px; font-weight:700; padding:10px 20px; border-radius:999px; cursor:pointer; white-space:nowrap; transition:transform .2s, box-shadow .2s, opacity .2s; }
 .aev-att-link:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 24px var(--gold-glo); }
 .aev-att-link:disabled { opacity:.45; cursor:not-allowed; }
 .aev-att-none { font-size:12.5px; color:var(--muted); font-style:italic; }
@@ -988,14 +988,14 @@ button, input, select { font-family:var(--font-b); }
 @media (max-width:1023px) {
   .aev-page { flex-direction:column; }
   .aev-sidebar { display:none; }
-  .aev-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .aev-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .aev-topbar .aev-mark { padding:0; font-size:19px; }
   .aev-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .aev-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .aev-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .aev-burger.is-open span:nth-child(2) { opacity:0; }
   .aev-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .aev-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .aev-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .aev-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .aev-drawer .aev-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .aev-drawer .aev-nav-item.is-active::before { left:0; }

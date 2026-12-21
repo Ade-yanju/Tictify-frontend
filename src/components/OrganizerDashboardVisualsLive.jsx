@@ -1,4 +1,4 @@
-const COLORS = ["#7418ed", "#c485f7", "#e6cfff", "#a98bd8", "#f0e8fa"];
+const COLORS = ["#6320AE", "#c485f7", "#e6cfff", "#a98bd8", "#f0e8fa"];
 
 function formatNumber(value) {
   return Number(value || 0).toLocaleString();
@@ -74,13 +74,13 @@ export default function OrganizerDashboardVisualsLive({
           <svg viewBox="0 0 300 112" role="img" aria-label={`${formatNumber(sold)} tickets sold in total`} preserveAspectRatio="none">
             <defs>
               <linearGradient id="orgxArea" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#7418ed" stopOpacity=".18" />
-                <stop offset="1" stopColor="#7418ed" stopOpacity="0" />
+                <stop offset="0" stopColor="#6320AE" stopOpacity=".18" />
+                <stop offset="1" stopColor="#6320AE" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path d={`M 12,94 L ${pointString.replace(/ /g, " L ")} L 288,112 L 12,112 Z`} fill="url(#orgxArea)" />
-            <polyline points={pointString} fill="none" stroke="#7418ed" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            {points.map((point) => <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill="#fff" stroke="#7418ed" strokeWidth="2" />)}
+            <polyline points={pointString} fill="none" stroke="#6320AE" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            {points.map((point) => <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill="#fff" stroke="#6320AE" strokeWidth="2" />)}
           </svg>
           <div className="orgx-chart-x">{trend.map((point) => <span key={point.date}>{point.label}</span>)}</div>
         </div>

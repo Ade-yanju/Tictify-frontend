@@ -73,7 +73,7 @@ export default function InviteRegistration() {
     <main className="ivr">
       <style>{CSS}</style>
       <div className="ivr-card">
-        <Link to="/" className="ivr-brand">Tic<em>tify</em></Link>
+        <Link to="/" className="ivr-brand"><img src="/logo.png" alt="Tictify" className="brand-logo" /></Link>
 
         {loading ? (
           <p className="ivr-muted">Loading your invitation…</p>
@@ -170,33 +170,33 @@ export default function InviteRegistration() {
 }
 
 const CSS = `
-.ivr { min-height:100vh; display:grid; place-items:start center; padding:32px 16px 60px; background:radial-gradient(circle at 50% -20%, rgba(232,201,106,.16), transparent 55%), #080910; color:#f2efe9; font-family:'DM Sans', sans-serif; }
-.ivr-card { width:min(560px,100%); padding:26px; border:1px solid rgba(255,255,255,.14); border-radius:22px; background:#0d0f16; box-shadow:0 30px 80px rgba(0,0,0,.45); }
-.ivr-brand { display:inline-block; margin-bottom:18px; color:#e8c96a; font:800 24px Syne, sans-serif; text-decoration:none; }
-.ivr-brand em { font-style:normal; color:#f2efe9; }
-.ivr-banner { margin:0 -26px 18px; aspect-ratio:16/9; background:#080910; overflow:hidden; }
+.ivr { min-height:100vh; display:grid; place-items:start center; padding:32px 16px 60px; background:radial-gradient(circle at 50% -20%, rgba(201,178,247,.16), transparent 55%), #0F0A18; color:#F5F1FB; font-family:'Inter Tight', sans-serif; }
+.ivr-card { width:min(560px,100%); padding:26px; border:1px solid rgba(255,255,255,.14); border-radius:22px; background:#150F22; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+.ivr-brand { display:inline-block; margin-bottom:18px; color:#C9B2F7; font:800 24px 'Inter Tight', sans-serif; text-decoration:none; }
+.ivr-brand em { font-style:normal; color:#F5F1FB; }
+.ivr-banner { margin:0 -26px 18px; aspect-ratio:16/9; background:#0F0A18; overflow:hidden; }
 .ivr-banner img { width:100%; height:100%; display:block; }
-.ivr-badge { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(232,201,106,.16); color:#f0da96; font-size:13px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
-.ivr h1 { margin:10px 0 8px; font:800 clamp(24px,6vw,32px)/1.15 Syne, sans-serif; color:#f2efe9; }
-.ivr-meta { margin:0 0 18px; color:#d6d2c9; font-size:15px; line-height:1.6; }
-.ivr-note { margin:0; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); color:#e0dcd2; font-size:14px; line-height:1.55; }
+.ivr-badge { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(201,178,247,.16); color:#DCCBFA; font-size:13px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+.ivr h1 { margin:10px 0 8px; font:800 clamp(24px,6vw,32px)/1.15 'Inter Tight', sans-serif; color:#F5F1FB; }
+.ivr-meta { margin:0 0 18px; color:#DDD5EA; font-size:15px; line-height:1.6; }
+.ivr-note { margin:0; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); color:#E6DFF0; font-size:14px; line-height:1.55; }
 .ivr-form { display:flex; flex-direction:column; gap:16px; }
-.ivr-field { display:flex; flex-direction:column; gap:7px; color:#e6e1d6; font-size:15px; font-weight:700; }
-.ivr-field small { color:#c9c5bc; font-weight:500; font-size:13px; }
-.ivr-field input, .ivr-field textarea { width:100%; min-height:48px; padding:12px 14px; border:1px solid rgba(255,255,255,.22); border-radius:12px; background:#080910; color:#f2efe9; font:500 16px 'DM Sans', sans-serif; }
+.ivr-field { display:flex; flex-direction:column; gap:7px; color:#ECE6F5; font-size:15px; font-weight:700; }
+.ivr-field small { color:#D3CAE3; font-weight:500; font-size:13px; }
+.ivr-field input, .ivr-field textarea { width:100%; min-height:48px; padding:12px 14px; border:1px solid rgba(255,255,255,.22); border-radius:12px; background:#0F0A18; color:#F5F1FB; font:500 16px 'Inter Tight', sans-serif; }
 .ivr-field textarea { resize:vertical; }
-.ivr-field input[readonly] { opacity:.85; background:#12141f; }
-.ivr-field input:focus, .ivr-field textarea:focus { outline:2px solid #e8c96a; outline-offset:1px; }
+.ivr-field input[readonly] { opacity:.85; background:#19122A; }
+.ivr-field input:focus, .ivr-field textarea:focus { outline:2px solid #C9B2F7; outline-offset:1px; }
 .ivr-choices { display:flex; flex-wrap:wrap; gap:8px; }
-.ivr-choices button { min-height:46px; padding:10px 18px; border:1px solid rgba(255,255,255,.25); border-radius:999px; background:transparent; color:#f2efe9; font:600 15px 'DM Sans', sans-serif; cursor:pointer; }
-.ivr-choices button:hover { border-color:#e8c96a; }
-.ivr-choices button.is-selected { background:#e8c96a; border-color:#e8c96a; color:#0a0b12; }
-.ivr-primary { min-height:52px; padding:14px 22px; border:0; border-radius:14px; background:#e8c96a; color:#0a0b12; font:800 16px 'DM Sans', sans-serif; cursor:pointer; }
+.ivr-choices button { min-height:46px; padding:10px 18px; border:1px solid rgba(255,255,255,.25); border-radius:999px; background:transparent; color:#F5F1FB; font:600 15px 'Inter Tight', sans-serif; cursor:pointer; }
+.ivr-choices button:hover { border-color:#C9B2F7; }
+.ivr-choices button.is-selected { background:#6320AE; border-color:#6320AE; color:#fff; }
+.ivr-primary { min-height:52px; padding:14px 22px; border:0; border-radius:14px; background:#6320AE; color:#fff; font:800 16px 'Inter Tight', sans-serif; cursor:pointer; }
 .ivr-primary:disabled { opacity:.6; cursor:wait; }
 .ivr-alert { padding:12px 14px; border:1px solid rgba(255,120,110,.5); border-radius:12px; background:rgba(224,92,92,.12); color:#ffc2bf; font-size:15px; }
 .ivr-state { display:flex; flex-direction:column; gap:12px; text-align:center; align-items:center; padding:10px 0; }
-.ivr-state p { margin:0; color:#e0dcd2; font-size:16px; line-height:1.6; }
-.ivr-muted { color:#c9c5bc !important; font-size:14px !important; }
+.ivr-state p { margin:0; color:#E6DFF0; font-size:16px; line-height:1.6; }
+.ivr-muted { color:#D3CAE3 !important; font-size:14px !important; }
 .ivr-tick { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:rgba(107,240,160,.16); color:#7df5b0; font-size:32px; font-weight:800; }
 @media (max-width:480px) { .ivr-card { padding:20px; } .ivr-banner { margin:0 -20px 16px; } }
 `;

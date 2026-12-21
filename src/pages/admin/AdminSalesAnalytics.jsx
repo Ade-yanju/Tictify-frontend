@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminSalesAnalytics.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -55,10 +55,10 @@ const NAV = [
 ];
 
 const TOOLTIP_STYLE = {
-  background: "#0d0f16",
+  background: "#150F22",
   border: "1px solid rgba(255,255,255,0.08)",
   borderRadius: 12,
-  color: "#F0EDE8",
+  color: "#F5F1FB",
   fontSize: 13,
 };
 
@@ -268,17 +268,17 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
   return (
     <div className="asa-page">
       <aside className="asa-sidebar">
-        <div className="asa-mark">Tic<em>tify</em></div>
+        <div className="asa-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="asa-nav">{navButtons}</nav>
         <button className="asa-logout" onClick={onLogout}>
-          {"signOut"}
+          <Icon name="signOut" />
           <span>Logout</span>
         </button>
       </aside>
 
       <div className="asa-body">
         <header className="asa-topbar">
-          <div className="asa-mark">Tic<em>tify</em></div>
+          <div className="asa-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
           <button
             className={`asa-burger ${menuOpen ? "is-open" : ""}`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -294,7 +294,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
         <div className={`asa-drawer ${menuOpen ? "is-open" : ""}`}>
           {navButtons}
           <button className="asa-logout" onClick={onLogout}>
-            {"signOut"}
+            <Icon name="signOut" />
             <span>Logout</span>
           </button>
         </div>
@@ -313,7 +313,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
 
 /* ================= COMPONENTS ================= */
 
-function Chart({ title, data, dataKey, accent = "#E8C96A" }) {
+function Chart({ title, data, dataKey, accent = "#C9B2F7" }) {
   return (
     <div className="asa-card">
       <h3 className="asa-card-title">{title}</h3>
@@ -323,8 +323,8 @@ function Chart({ title, data, dataKey, accent = "#E8C96A" }) {
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={data}>
-            <XAxis dataKey="_id" stroke="#8B887E" tick={{ fill: "#8B887E", fontSize: 12 }} />
-            <YAxis stroke="#8B887E" tick={{ fill: "#8B887E", fontSize: 12 }} />
+            <XAxis dataKey="_id" stroke="#B3A8C7" tick={{ fill: "#B3A8C7", fontSize: 12 }} />
+            <YAxis stroke="#B3A8C7" tick={{ fill: "#B3A8C7", fontSize: 12 }} />
             <Tooltip contentStyle={TOOLTIP_STYLE} />
             <Line
               type="monotone"
@@ -553,11 +553,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -610,7 +610,7 @@ button, input, select { font-family:var(--font-b); }
 .asa-fin-retry-note { display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; min-width:0; }
 .asa-fin-retry-btn { background:none; border:1px solid var(--border); color:var(--gold); font-size:12px; font-weight:600; padding:4px 12px; border-radius:999px; cursor:pointer; transition:border-color .2s, background .2s; }
 .asa-fin-retry-btn:hover { border-color:var(--gold); background:var(--gold-dim); }
-.asa-fin-hero { background:linear-gradient(135deg, rgba(232,201,106,.16) 0%, rgba(232,201,106,.05) 55%, rgba(255,255,255,.03) 100%); border:1px solid rgba(232,201,106,.28); border-radius:var(--r); padding:clamp(20px,3vw,32px); min-width:0; }
+.asa-fin-hero { background:linear-gradient(135deg, rgba(201,178,247,.16) 0%, rgba(201,178,247,.05) 55%, rgba(255,255,255,.03) 100%); border:1px solid rgba(201,178,247,.28); border-radius:var(--r); padding:clamp(20px,3vw,32px); min-width:0; }
 .asa-fin-hero-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .asa-fin-hero-value { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,5vw,46px); line-height:1.15; letter-spacing:-.02em; color:var(--gold); font-variant-numeric:tabular-nums; margin-top:8px; word-break:break-word; }
 .asa-fin-hero-sub { color:var(--muted); font-size:13px; line-height:1.6; margin-top:10px; max-width:640px; }
@@ -639,21 +639,21 @@ button, input, select { font-family:var(--font-b); }
 .asa-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
 .asa-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
 .asa-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-.asa-btn-gold { background:var(--gold); color:#080910; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.asa-btn-gold { background:#6320AE; color:#fff; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .asa-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 
 /* ══════════ RESPONSIVE ══════════ */
 @media (max-width:1023px) {
   .asa-page { flex-direction:column; }
   .asa-sidebar { display:none; }
-  .asa-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .asa-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .asa-topbar .asa-mark { padding:0; font-size:19px; }
   .asa-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .asa-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .asa-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .asa-burger.is-open span:nth-child(2) { opacity:0; }
   .asa-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .asa-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .asa-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .asa-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .asa-drawer .asa-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .asa-drawer .asa-nav-item.is-active::before { left:0; }

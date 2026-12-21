@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    PublicEvents.jsx — Tictify 2026 Event Discovery
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useMemo, useState } from "react";
@@ -8,8 +8,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
 import { Paged } from "../components/Pagination";
 import PublicOrganizerAttribution from "../components/PublicOrganizerAttribution";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 
 const CATEGORIES = [
   "All",
@@ -33,48 +33,6 @@ function injectStyles(id, content) {
 }
 
 /* ── Inline icons (dependency-free) ─────────────────────── */
-
-/* ── Slim public header ──────────────────────────────────── */
-function Header() {
-  const navigate = useNavigate();
-  return (
-    <header className="pe-header">
-      <div className="pe-container pe-nav">
-        <img
-          src={logo}
-          alt="Tictify"
-          className="pe-logo"
-          onClick={() => navigate("/")}
-        />
-        <nav className="pe-nav-links" aria-label="Primary">
-          <button className="pe-link pe-hide-sm" onClick={() => navigate("/events")}>
-            Events
-          </button>
-          <button className="pe-link pe-hide-sm" onClick={() => navigate("/my-tickets")}>
-            Find my tickets
-          </button>
-          <button className="pe-btn pe-btn-ghost" onClick={() => navigate("/login")}>
-            Organizer login
-          </button>
-          <button className="pe-btn pe-btn-gold" onClick={() => navigate("/register")}>
-            Sell tickets
-          </button>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-/* ── Slim footer ─────────────────────────────────────────── */
-function Footer() {
-  return (
-    <footer className="pe-footer">
-      <div className="pe-container">
-        <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)</p>
-      </div>
-    </footer>
-  );
-}
 
 /* ── Loading skeleton card ───────────────────────────────── */
 function SkeletonCard() {
@@ -434,11 +392,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -455,13 +413,13 @@ img { display:block; }
 
 /* ── Buttons ── */
 .pe-btn { border-radius:999px; font-weight:600; font-size:13.5px; padding:9px 18px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
-.pe-btn-gold { background:var(--gold); color:#080910; }
+.pe-btn-gold { background:#6320AE; color:#fff; }
 .pe-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .pe-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
 .pe-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
 
 /* ── Header ── */
-.pe-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.pe-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .pe-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .pe-logo { height:48px; width:auto; cursor:pointer; }
 .pe-nav-links { display:flex; align-items:center; gap:8px; }
@@ -470,7 +428,7 @@ img { display:block; }
 
 /* ── Hero ── */
 .pe-hero { padding:clamp(40px,7vw,84px) 0 clamp(24px,4vw,44px); }
-.pe-kicker { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.22); padding:7px 14px; border-radius:999px; margin-bottom:22px; }
+.pe-kicker { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(201,178,247,.22); padding:7px 14px; border-radius:999px; margin-bottom:22px; }
 .pe-kicker-dot { width:6px; height:6px; border-radius:50%; background:var(--live); animation:pePulse 2s ease-in-out infinite; }
 .pe-title { font-family:var(--font-h); font-weight:800; font-size:clamp(34px,6.6vw,72px); line-height:1.05; letter-spacing:-.02em; color:var(--text); margin-bottom:16px; text-wrap:balance; }
 .pe-title em { font-style:normal; color:var(--gold); }
@@ -482,7 +440,7 @@ img { display:block; }
 .pe-search.is-focus { transform:scale(1.01); }
 .pe-search input { width:100%; padding:15px 44px 15px 48px; background:var(--card); border:1px solid var(--border); border-radius:999px; color:var(--text); font-size:15px; transition:border-color .2s, box-shadow .2s; }
 .pe-search input::placeholder { color:var(--muted); }
-.pe-search.is-focus input { border-color:rgba(232,201,106,.4); box-shadow:0 0 0 4px var(--gold-dim); }
+.pe-search.is-focus input { border-color:rgba(201,178,247,.4); box-shadow:0 0 0 4px var(--gold-dim); }
 .pe-search-ic { position:absolute; left:18px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; display:grid; place-items:center; }
 .pe-search-ic svg { width:17px; height:17px; }
 .pe-clear { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); font-size:20px; line-height:1; padding:4px; transition:color .2s; }
@@ -494,10 +452,10 @@ img { display:block; }
 .pe-cats::-webkit-scrollbar { display:none; }
 .pe-cat { flex:0 0 auto; background:var(--card); border:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:600; padding:8px 16px; border-radius:999px; white-space:nowrap; transition:color .25s, background .25s, border-color .25s; }
 .pe-cat:hover { color:var(--text); border-color:var(--border-h); }
-.pe-cat.is-active { background:var(--gold); border-color:var(--gold); color:#080910; font-weight:700; }
+.pe-cat.is-active { background:#6320AE; border-color:#6320AE; color:#fff; font-weight:700; }
 
 /* ── Card city label ── */
-.pe-card-city { align-self:flex-start; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(232,201,106,.25); padding:3px 10px; border-radius:999px; }
+.pe-card-city { align-self:flex-start; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); border:1px solid rgba(201,178,247,.25); padding:3px 10px; border-radius:999px; }
 
 /* ── Main / results ── */
 .pe-main { flex:1; padding-bottom:clamp(48px,8vw,96px); }
@@ -515,11 +473,11 @@ img { display:block; }
 .pe-card-media { position:relative; aspect-ratio:16/10; overflow:hidden; }
 .pe-card-media img { width:100%; height:100%; object-fit:cover; transition:transform .45s ease; }
 .pe-card.is-hover .pe-card-media img { transform:scale(1.05); }
-.pe-card-shade { position:absolute; inset:0; background:linear-gradient(to top, rgba(8,9,16,.82) 0%, transparent 52%); }
+.pe-card-shade { position:absolute; inset:0; background:linear-gradient(to top, rgba(15,10,24,.82) 0%, transparent 52%); }
 .pe-card-status { position:absolute; top:14px; left:14px; }
 .pe-card-price { position:absolute; bottom:12px; right:12px; font-family:var(--font-h); font-weight:800; font-size:13px; padding:6px 13px; border-radius:999px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid transparent; }
-.pe-card-price.is-paid { color:var(--gold); background:rgba(8,9,16,.6); border-color:rgba(232,201,106,.35); }
-.pe-card-price.is-free { color:var(--live); background:rgba(8,9,16,.6); border-color:rgba(107,240,160,.35); }
+.pe-card-price.is-paid { color:var(--gold); background:rgba(15,10,24,.6); border-color:rgba(201,178,247,.35); }
+.pe-card-price.is-free { color:var(--live); background:rgba(15,10,24,.6); border-color:rgba(107,240,160,.35); }
 
 /* banner display mode (cover / contain) */
 .pe-card .pe-card-media img.pe-bimg-back { position:absolute; inset:0; object-fit:cover; filter:blur(18px) saturate(1.1); transform:scale(1.15); opacity:.55; }
@@ -529,13 +487,13 @@ img { display:block; }
 /* badges */
 .pe-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
 .pe-badge-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
-.pe-badge-upcoming { background:rgba(232,201,106,.16); color:var(--gold); }
+.pe-badge-upcoming { background:rgba(201,178,247,.16); color:var(--gold); }
 .pe-badge-live { background:rgba(107,240,160,.16); color:var(--live); }
 .pe-badge-live .pe-badge-dot { animation:pePulse 1.5s ease-in-out infinite; }
 .pe-badge-sold { background:rgba(224,92,92,.16); color:var(--danger); }
 
 .tictify-host { display:flex; align-items:center; gap:8px; min-width:0; }
-.tictify-host-avatar { display:grid; width:27px; height:27px; flex:0 0 27px; place-items:center; overflow:hidden; border:1px solid rgba(232,201,106,.32); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:12px; font-weight:800; }
+.tictify-host-avatar { display:grid; width:27px; height:27px; flex:0 0 27px; place-items:center; overflow:hidden; border:1px solid rgba(201,178,247,.32); border-radius:50%; background:var(--gold-dim); color:var(--gold); font-size:12px; font-weight:800; }
 .tictify-host-avatar img { width:100%; height:100%; object-fit:cover; }
 .tictify-host-copy { display:flex; min-width:0; flex-direction:column; gap:1px; }
 .tictify-host-copy small { color:var(--muted); font-size:12px; line-height:1.1; }
@@ -556,9 +514,9 @@ img { display:block; }
 
 /* ── Skeleton ── */
 .pe-skel { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; animation:peFadeUp .4s ease both; }
-.pe-skel-img { width:100%; aspect-ratio:16/10; background:linear-gradient(90deg,#1a1c24 25%,#22242e 50%,#1a1c24 75%); background-size:200% 100%; animation:peShimmer 1.4s infinite; }
+.pe-skel-img { width:100%; aspect-ratio:16/10; background:linear-gradient(90deg,#211833 25%,#2A2040 50%,#211833 75%); background-size:200% 100%; animation:peShimmer 1.4s infinite; }
 .pe-skel-body { padding:18px 20px 20px; }
-.pe-skel-line { height:12px; border-radius:6px; margin-bottom:10px; background:linear-gradient(90deg,#1a1c24 25%,#22242e 50%,#1a1c24 75%); background-size:200% 100%; animation:peShimmer 1.4s infinite; }
+.pe-skel-line { height:12px; border-radius:6px; margin-bottom:10px; background:linear-gradient(90deg,#211833 25%,#2A2040 50%,#211833 75%); background-size:200% 100%; animation:peShimmer 1.4s infinite; }
 .pe-skel-line-last { margin-bottom:0; margin-top:18px; }
 
 /* ── Empty state ── */

@@ -1,11 +1,27 @@
 /* ═══════════════════════════════════════════════════════════
    AmbassadorDashboard.jsx — Tictify 2026 Campus Partner Hub
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import PagedHistory from "../components/PagedHistory";
+import { EARNINGS_COLUMNS, EARNINGS_COLS } from "../components/historyColumns";
+
+const ORGANIZER_COLUMNS = [
+  { key: "name", label: "Organizer", render: (r) => <strong>{r.name}</strong> },
+  {
+    key: "joinedAt",
+    label: "Joined",
+    render: (r) => (
+      <span className="hx-muted">
+        {r.joinedAt ? new Date(r.joinedAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+      </span>
+    ),
+  },
+  { key: "events", label: "Events created", align: "right", render: (r) => <span className="hx-amt">{Number(r.events || 0).toLocaleString("en-NG")}</span> },
+];
 import { getToken, logout } from "../services/authService";
 
 const logo = "/logo.png";
@@ -24,7 +40,7 @@ function injectStyles(id, content) {
 function KpiCard({ icon, label, value, tone }) {
   return (
     <div className="amb-kpi">
-      <div className={`amb-kpi-icon is-${tone}`}><Icon name={icon} /></div>
+      <div className={`amb-kpi-icon is-${tone}`}>{typeof icon === "string" ? <Icon name={icon} /> : icon}</div>
       <div className="amb-kpi-content">
         <p className="amb-kpi-label">{label}</p>
         <h3 className="amb-kpi-value">{value}</h3>
@@ -235,6 +251,24 @@ export default function AmbassadorDashboard() {
                   </p>
                 )}
               </section>
+
+              <PagedHistory
+                title="Organizers you onboarded"
+                path="/api/ambassadors/me/organizers"
+                columns={ORGANIZER_COLUMNS}
+                cols="minmax(0,2fr) minmax(110px,1fr) minmax(110px,.8fr)"
+                label="organizers"
+                emptyText="No organizers yet. Share your invite link — everyone who signs up with it appears here."
+              />
+
+              <PagedHistory
+                title="Commission history"
+                path="/api/ambassadors/me/earnings"
+                columns={EARNINGS_COLUMNS}
+                cols={EARNINGS_COLS}
+                label="entries"
+                emptyText="No commissions yet. They appear here as tickets sell through your code and organizers."
+              />
             </>
           )}
         </div>
@@ -256,11 +290,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -274,7 +308,7 @@ img { display:block; }
 .amb-container { width:100%; max-width:860px; margin:0 auto; padding:0 clamp(16px,4.5vw,32px); }
 
 /* ── Header ── */
-.amb-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.amb-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .amb-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .amb-logo { height:30px; cursor:pointer; }
 .amb-nav-links { display:flex; align-items:center; gap:8px; }
@@ -293,31 +327,31 @@ img { display:block; }
 .amb-subtitle { color:var(--muted); font-size:clamp(13.5px,2vw,15px); margin-top:8px; }
 
 /* ── Invite hero card ── */
-.amb-invite { background:linear-gradient(180deg, var(--gold-dim), var(--card) 70%); border:1px solid rgba(232,201,106,.35); border-radius:var(--r); padding:clamp(24px,5vw,40px); text-align:center; animation:ambFadeUp .45s ease both; }
+.amb-invite { background:linear-gradient(180deg, var(--gold-dim), var(--card) 70%); border:1px solid rgba(201,178,247,.35); border-radius:var(--r); padding:clamp(24px,5vw,40px); text-align:center; animation:ambFadeUp .45s ease both; }
 .amb-invite-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
 .amb-code { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,8vw,52px); letter-spacing:.06em; color:var(--text); overflow-wrap:anywhere; line-height:1.1; }
 .amb-invite-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px; }
 .amb-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-weight:700; font-size:13.5px; padding:12px 22px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
 .amb-btn svg { width:15px; height:15px; }
-.amb-btn-gold { background:var(--gold); color:#080910; }
+.amb-btn-gold { background:#6320AE; color:#fff; }
 .amb-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .amb-btn-ghost { background:transparent; color:var(--text); border-color:var(--border-h); }
-.amb-btn-ghost:hover:not(:disabled) { border-color:rgba(232,201,106,.5); transform:translateY(-2px); }
+.amb-btn-ghost:hover:not(:disabled) { border-color:rgba(201,178,247,.5); transform:translateY(-2px); }
 .amb-btn:disabled { opacity:.5; cursor:not-allowed; }
 .amb-invite-note { margin-top:18px; font-size:12.5px; color:var(--muted); line-height:1.6; }
-.amb-invite-note code { font-family:ui-monospace, monospace; color:var(--gold); background:rgba(232,201,106,.08); border:1px solid rgba(232,201,106,.25); border-radius:6px; padding:2px 7px; font-size:12px; overflow-wrap:anywhere; }
+.amb-invite-note code { font-family:ui-monospace, monospace; color:var(--gold); background:rgba(201,178,247,.08); border:1px solid rgba(201,178,247,.25); border-radius:6px; padding:2px 7px; font-size:12px; overflow-wrap:anywhere; }
 
 /* ── KPI cards ── */
 .amb-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.amb-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,3vw,24px); display:flex; gap:14px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:ambFadeUp .5s ease both; }
+.amb-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:12px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:ambFadeUp .5s ease both; }
 .amb-kpi:hover { transform:translateY(-3px); border-color:var(--border-h); }
 .amb-kpi-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:0 0 auto; }
 .amb-kpi-icon svg { width:19px; height:19px; }
 .amb-kpi-icon.is-gold { background:var(--gold-dim); color:var(--gold); }
 .amb-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
-.amb-kpi-content { min-width:0; }
+.amb-kpi-content { min-width:0; width:100%; }
 .amb-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.5; }
-.amb-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(20px,3vw,27px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
+.amb-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(20px,3vw,27px); font-variant-numeric:tabular-nums; margin-top:6px; white-space:nowrap; }
 .amb-kpi-value-gold { color:var(--gold); }
 .amb-kpi-earned { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:6px; }
 .amb-kpi-sub { font-size:12px; color:var(--muted); opacity:.8; line-height:1.5; margin-top:4px; }

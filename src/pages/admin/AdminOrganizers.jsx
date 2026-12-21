@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminOrganizers.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -138,7 +138,7 @@ export default function AdminOrganizers() {
       {/* ================= LEADERBOARD ================= */}
       <section className="aor-card">
         <div className="aor-card-head">
-          <span className="aor-card-head-icon">{"trophy"}</span>
+          <span className="aor-card-head-icon"><Icon name="trophy" /></span>
           <h3 className="aor-card-title">Top Performing Organizers</h3>
         </div>
 
@@ -560,17 +560,17 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
   return (
     <div className="aor-page">
       <aside className="aor-sidebar">
-        <div className="aor-mark">Tic<em>tify</em></div>
+        <div className="aor-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="aor-nav">{navButtons}</nav>
         <button className="aor-logout" onClick={onLogout}>
-          {"signOut"}
+          <Icon name="signOut" />
           <span>Logout</span>
         </button>
       </aside>
 
       <div className="aor-body">
         <header className="aor-topbar">
-          <div className="aor-mark">Tic<em>tify</em></div>
+          <div className="aor-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
           <button
             className={`aor-burger ${menuOpen ? "is-open" : ""}`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -586,7 +586,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
         <div className={`aor-drawer ${menuOpen ? "is-open" : ""}`}>
           {navButtons}
           <button className="aor-logout" onClick={onLogout}>
-            {"signOut"}
+            <Icon name="signOut" />
             <span>Logout</span>
           </button>
         </div>
@@ -639,11 +639,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -686,14 +686,14 @@ button, input, select { font-family:var(--font-b); }
 .aor-leader-row:last-child { border-bottom:none; }
 .aor-leader-row:hover { background:rgba(255,255,255,0.03); }
 .aor-rank { font-family:var(--font-h); font-weight:800; font-size:14px; color:var(--muted); display:grid; place-items:center; width:36px; height:36px; border-radius:50%; border:1px dashed var(--border-h); font-variant-numeric:tabular-nums; }
-.aor-rank.is-first { color:var(--gold); border-color:rgba(232,201,106,.5); background:var(--gold-dim); }
+.aor-rank.is-first { color:var(--gold); border-color:rgba(201,178,247,.5); background:var(--gold-dim); }
 .aor-leader-info { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .aor-leader-revenue { font-family:var(--font-h); font-weight:700; font-size:15px; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; }
 
 /* ── Full list ── */
 .aor-list { display:grid; gap:clamp(10px,1.6vw,14px); }
 .aor-org-card { display:grid; grid-template-columns:1fr; gap:14px; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.4vw,22px); cursor:pointer; transition:transform .25s, border-color .25s; animation:aor-fade .4s ease both; }
-.aor-org-card:hover { transform:translateY(-2px); border-color:rgba(232,201,106,.4); }
+.aor-org-card:hover { transform:translateY(-2px); border-color:rgba(201,178,247,.4); }
 .aor-org-info { min-width:0; display:flex; flex-direction:column; gap:2px; }
 .aor-stat { display:flex; flex-direction:column; gap:2px; }
 .aor-stat-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
@@ -711,7 +711,7 @@ button, input, select { font-family:var(--font-b); }
 .aor-error-card { width:min(100%,420px); background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,5vw,40px); text-align:center; animation:aor-fade .35s ease; }
 
 /* ── Organizer detail modal ── */
-.aor-modal-overlay { position:fixed; inset:0; background:rgba(8,9,16,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:200; animation:aor-fade .2s ease; }
+.aor-modal-overlay { position:fixed; inset:0; background:rgba(15,10,24,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:200; animation:aor-fade .2s ease; }
 .aor-modal { position:relative; width:min(100%,440px); background:var(--surface); border:1px solid var(--border-h); border-radius:var(--r); padding:clamp(26px,5vw,38px); text-align:center; animation:aor-fade .3s ease; }
 .aor-modal-close { position:absolute; top:14px; right:16px; background:none; border:none; color:var(--muted); font-size:26px; line-height:1; cursor:pointer; }
 .aor-modal-close:hover { color:var(--text); }
@@ -727,12 +727,12 @@ button, input, select { font-family:var(--font-b); }
 .aor-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
 .aor-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
 .aor-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-.aor-btn-gold { background:var(--gold); color:#080910; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.aor-btn-gold { background:#6320AE; color:#fff; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .aor-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 
 /* ── Header actions / broadcast button ── */
 .aor-actions { display:flex; justify-content:flex-end; }
-.aor-btn-broadcast { display:inline-flex; align-items:center; gap:8px; background:var(--gold); color:#080910; border:none; border-radius:999px; font-family:var(--font-b); font-weight:700; font-size:14px; padding:12px 20px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.aor-btn-broadcast { display:inline-flex; align-items:center; gap:8px; background:#6320AE; color:#fff; border:none; border-radius:999px; font-family:var(--font-b); font-weight:700; font-size:14px; padding:12px 20px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
 .aor-btn-broadcast:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 
 /* ── Broadcast compose modal ── */
@@ -761,7 +761,7 @@ button, input, select { font-family:var(--font-b); }
 .aor-bc-btn-ghost { background:transparent; border:1px solid var(--border-h); color:var(--text); border-radius:999px; font-family:var(--font-b); font-weight:600; font-size:14px; padding:12px 22px; cursor:pointer; transition:background .2s, border-color .2s; }
 .aor-bc-btn-ghost:hover:not(:disabled) { background:var(--card); border-color:var(--gold); }
 .aor-bc-btn-ghost:disabled, .aor-bc-btn:disabled { opacity:.55; cursor:not-allowed; }
-.aor-bc-confirm { margin-top:20px; padding:16px; border-radius:var(--r-sm); background:var(--gold-dim); border:1px solid rgba(232,201,106,.35); }
+.aor-bc-confirm { margin-top:20px; padding:16px; border-radius:var(--r-sm); background:var(--gold-dim); border:1px solid rgba(201,178,247,.35); }
 .aor-bc-confirm-text { font-size:14px; font-weight:600; margin-bottom:12px; }
 .aor-bc-confirm .aor-bc-btn-row { margin-top:0; }
 .aor-bc-spin { width:16px; height:16px; border-width:2px; }
@@ -774,14 +774,14 @@ button, input, select { font-family:var(--font-b); }
 @media (max-width:1023px) {
   .aor-page { flex-direction:column; }
   .aor-sidebar { display:none; }
-  .aor-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .aor-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .aor-topbar .aor-mark { padding:0; font-size:19px; }
   .aor-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .aor-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .aor-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .aor-burger.is-open span:nth-child(2) { opacity:0; }
   .aor-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .aor-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .aor-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .aor-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .aor-drawer .aor-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .aor-drawer .aor-nav-item.is-active::before { left:0; }

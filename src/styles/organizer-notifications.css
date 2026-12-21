@@ -41,7 +41,7 @@
 
 .orgx-notification-head strong { color: #2b203a; font-size: 13px; }
 .orgx-notification-head span { display: block; margin-top: 3px; color: #978ca1; font-size: 12px; }
-.orgx-notification-head button { padding: 0; border: 0; background: transparent; color: #6f13dc; font: 700 12px var(--font-b); cursor: pointer; }
+.orgx-notification-head button { padding: 0; border: 0; background: transparent; color: #6320AE; font: 700 12px var(--font-b); cursor: pointer; }
 .orgx-notification-head button:disabled { color: #bcb3c5; cursor: default; }
 
 .orgx-notification-list { max-height: 390px; overflow-y: auto; }
@@ -64,7 +64,7 @@
 .orgx-notification-item.is-unread strong::before { display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: #7a13eb; content: ""; }
 .orgx-notification-empty { padding: 30px 20px; color: #8e8398; font-size: 12px; line-height: 1.5; text-align: center; }
 .orgx-notification-error { padding: 18px 16px; color: #9d4058; font-size: 12px; line-height: 1.5; }
-.orgx-notification-retry { margin-top: 8px; padding: 7px 10px; border: 1px solid #e6d7f3; border-radius: 7px; background: #fff; color: #6f13dc; font: 700 12px var(--font-b); cursor: pointer; }
+.orgx-notification-retry { margin-top: 8px; padding: 7px 10px; border: 1px solid #e6d7f3; border-radius: 7px; background: #fff; color: #6320AE; font: 700 12px var(--font-b); cursor: pointer; }
 
 @media (max-width: 820px) {
   .orgx-notification-panel { position: fixed; top: 58px; right: 16px; }

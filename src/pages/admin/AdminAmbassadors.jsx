@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    AdminAmbassadors.jsx — Tictify 2026 Admin
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
@@ -290,7 +290,7 @@ export default function AdminAmbassadors() {
         <section className="aam-list">
           {filtered.length === 0 ? (
             <div className="aam-empty">
-              <div className="aam-empty-icon">{"graduation"}</div>
+              <div className="aam-empty-icon"><Icon name="graduation" /></div>
               <p className="aam-empty-text">No ambassador applications</p>
             </div>
           ) : (
@@ -430,17 +430,17 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
   return (
     <div className="aam-page">
       <aside className="aam-sidebar">
-        <div className="aam-mark">Tic<em>tify</em></div>
+        <div className="aam-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
         <nav className="aam-nav">{navButtons}</nav>
         <button className="aam-logout" onClick={onLogout}>
-          {"signOut"}
+          <Icon name="signOut" />
           <span>Logout</span>
         </button>
       </aside>
 
       <div className="aam-body">
         <header className="aam-topbar">
-          <div className="aam-mark">Tic<em>tify</em></div>
+          <div className="aam-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
           <button
             className={`aam-burger ${menuOpen ? "is-open" : ""}`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -456,7 +456,7 @@ function Shell({ active, title, subtitle, navigate, onLogout, children }) {
         <div className={`aam-drawer ${menuOpen ? "is-open" : ""}`}>
           {navButtons}
           <button className="aam-logout" onClick={onLogout}>
-            {"signOut"}
+            <Icon name="signOut" />
             <span>Logout</span>
           </button>
         </div>
@@ -654,11 +654,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
@@ -712,13 +712,13 @@ button, input, select { font-family:var(--font-b); }
 .aam-filter-btns { display:flex; gap:8px; flex-wrap:wrap; }
 .aam-filter-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:12.5px; font-weight:600; letter-spacing:.04em; transition:color .2s, background .2s, border-color .2s; }
 .aam-filter-btn:hover { color:var(--text); border-color:var(--border-h); }
-.aam-filter-btn.is-active { background:var(--gold); border-color:var(--gold); color:#080910; }
+.aam-filter-btn.is-active { background:#6320AE; border-color:#6320AE; color:#fff; }
 
 /* ── Cards ── */
 .aam-list { min-height:200px; }
 .aam-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:clamp(12px,2vw,20px); }
 .aam-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; display:flex; flex-direction:column; transition:transform .25s, border-color .25s; animation:aam-fade .4s ease both; overflow:hidden; }
-.aam-card:hover { transform:translateY(-3px); border-color:rgba(232,201,106,.4); }
+.aam-card:hover { transform:translateY(-3px); border-color:rgba(201,178,247,.4); }
 .aam-card-head { padding:18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .aam-card-who { min-width:0; }
 .aam-amb-name { font-family:var(--font-h); font-size:15px; font-weight:700; overflow-wrap:anywhere; }
@@ -728,21 +728,21 @@ button, input, select { font-family:var(--font-b); }
 .aam-info-label { color:var(--muted); }
 .aam-num { font-variant-numeric:tabular-nums; }
 .aam-motivation { color:var(--muted); font-size:13px; line-height:1.6; font-style:italic; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.aam-code-badge { align-self:flex-start; margin-top:4px; font-family:ui-monospace, monospace; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold); background:var(--gold-dim); border:1px dashed rgba(232,201,106,.45); border-radius:8px; padding:5px 10px; }
+.aam-code-badge { align-self:flex-start; margin-top:4px; font-family:ui-monospace, monospace; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold); background:var(--gold-dim); border:1px dashed rgba(201,178,247,.45); border-radius:8px; padding:5px 10px; }
 .aam-card-foot { padding:12px; border-top:1px solid var(--border); text-align:center; background:var(--gold-dim); }
 .aam-hint { font-size:12px; color:var(--gold); font-weight:600; }
 
 /* ── Badges ── */
 .aam-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
-.aam-badge.is-applied { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(232,201,106,.35); }
-.aam-badge.is-approved { background:var(--live); color:#080910; }
+.aam-badge.is-applied { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(201,178,247,.35); }
+.aam-badge.is-approved { background:var(--live); color:#0F0A18; }
 .aam-badge.is-rejected { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
 .aam-badge.is-revoked { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
 
 /* ── Card actions (revoke / reinstate) ── */
 .aam-card-actions { padding:12px 18px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; }
 .aam-btn-sm { padding:8px 16px !important; font-size:12.5px !important; }
-.aam-btn-gold-ghost { background:transparent; border:1px solid rgba(232,201,106,.45); color:var(--gold); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s, border-color .2s; }
+.aam-btn-gold-ghost { background:transparent; border:1px solid rgba(201,178,247,.45); color:var(--gold); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s, border-color .2s; }
 .aam-btn-gold-ghost:hover:not(:disabled) { background:var(--gold-dim); border-color:var(--gold); }
 .aam-btn-gold-ghost:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -755,9 +755,9 @@ button, input, select { font-family:var(--font-b); }
 .aam-lb-row:hover { border-color:var(--border-h); }
 .aam-lb-row.is-revoked { opacity:.55; }
 .aam-lb-rank { flex:0 0 auto; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-family:var(--font-h); font-weight:800; font-size:13px; background:rgba(255,255,255,.05); border:1px solid var(--border); color:var(--muted); font-variant-numeric:tabular-nums; }
-.aam-lb-rank.is-1 { background:var(--gold); border-color:var(--gold); color:#080910; box-shadow:0 0 14px var(--gold-glo); }
-.aam-lb-rank.is-2 { background:rgba(220,224,232,.85); border-color:rgba(220,224,232,.85); color:#080910; }
-.aam-lb-rank.is-3 { background:rgba(205,140,90,.85); border-color:rgba(205,140,90,.85); color:#080910; }
+.aam-lb-rank.is-1 { background:#6320AE; border-color:#6320AE; color:#fff; box-shadow:0 0 14px var(--gold-glo); }
+.aam-lb-rank.is-2 { background:rgba(220,224,232,.85); border-color:rgba(220,224,232,.85); color:#0F0A18; }
+.aam-lb-rank.is-3 { background:rgba(205,140,90,.85); border-color:rgba(205,140,90,.85); color:#0F0A18; }
 .aam-lb-who { display:flex; flex-direction:column; gap:3px; min-width:140px; flex:1 1 160px; }
 .aam-lb-name { font-family:var(--font-h); font-weight:700; font-size:14px; overflow-wrap:anywhere; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .aam-lb-revoked-badge { font-family:var(--font-b); font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--danger); background:rgba(224,92,92,.15); border:1px solid rgba(224,92,92,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
@@ -776,7 +776,7 @@ button, input, select { font-family:var(--font-b); }
 .aam-empty-text { color:var(--muted); font-size:14px; }
 
 /* ── Modal ── */
-.aam-modal { position:fixed; inset:0; background:rgba(8,9,16,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:clamp(12px,3vw,24px); }
+.aam-modal { position:fixed; inset:0; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:clamp(12px,3vw,24px); }
 .aam-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); width:min(100%,560px); max-height:90svh; overflow-y:auto; box-shadow:0 32px 80px rgba(0,0,0,.55); animation:aam-fade .3s ease; }
 .aam-modal-head { padding:clamp(18px,3vw,24px); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:0; background:var(--surface); z-index:1; }
 .aam-modal-title { font-family:var(--font-h); font-weight:700; font-size:clamp(16px,2.4vw,19px); }
@@ -796,7 +796,7 @@ button, input, select { font-family:var(--font-b); }
 .aam-btn-ghost:hover:not(:disabled) { border-color:var(--border-h); }
 .aam-btn-danger { background:rgba(224,92,92,.12); border:1px solid rgba(224,92,92,.45); color:var(--danger); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s; }
 .aam-btn-danger:hover:not(:disabled) { background:rgba(224,92,92,.22); }
-.aam-btn-gold { background:var(--gold); border:none; color:#080910; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
+.aam-btn-gold { background:#6320AE; border:none; color:#fff; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
 .aam-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .aam-btn-ghost:disabled, .aam-btn-danger:disabled, .aam-btn-gold:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -819,14 +819,14 @@ button, input, select { font-family:var(--font-b); }
 @media (max-width:1023px) {
   .aam-page { flex-direction:column; }
   .aam-sidebar { display:none; }
-  .aam-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(8,9,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .aam-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
   .aam-topbar .aam-mark { padding:0; font-size:19px; }
   .aam-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
   .aam-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
   .aam-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
   .aam-burger.is-open span:nth-child(2) { opacity:0; }
   .aam-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .aam-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(8,9,16,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
+  .aam-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
   .aam-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
   .aam-drawer .aam-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
   .aam-drawer .aam-nav-item.is-active::before { left:0; }

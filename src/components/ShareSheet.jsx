@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    ShareSheet.jsx — Tictify 2026 universal share modal
    Self-contained: own injectStyles + `shr-` prefix so any page
-   can drop it in. Syne + DM Sans · ink #080910 · gold #E8C96A
+   can drop it in. Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -307,9 +307,9 @@ const CSS = `
 }
 .shr-sheet {
   width:100%; max-width:440px; max-height:calc(100svh - 32px); overflow-y:auto;
-  background:#0d0f16; border:1px solid rgba(255,255,255,0.08);
+  background:#150F22; border:1px solid rgba(255,255,255,0.08);
   border-radius:20px; padding:20px;
-  font-family:'DM Sans',sans-serif; color:#F0EDE8;
+  font-family:'Inter Tight',sans-serif; color:#F5F1FB;
   box-shadow:0 24px 70px rgba(0,0,0,.6);
   animation:shrRise .22s ease;
 }
@@ -317,26 +317,26 @@ const CSS = `
 /* ── Head ── */
 .shr-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
 .shr-head-text { min-width:0; }
-.shr-title { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; line-height:1.25; color:#F0EDE8; }
-.shr-sub { font-size:12.5px; color:#b4b0a6; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shr-title { font-family:'Inter Tight',sans-serif; font-size:17px; font-weight:700; line-height:1.25; color:#F5F1FB; }
+.shr-sub { font-size:12.5px; color:#C2B8D4; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .shr-close {
   flex-shrink:0; width:36px; height:36px; display:grid; place-items:center;
   border-radius:50%; background:rgba(255,255,255,0.04);
-  border:1px solid rgba(255,255,255,0.08); color:#b4b0a6;
+  border:1px solid rgba(255,255,255,0.08); color:#C2B8D4;
   transition:color .2s, border-color .2s;
 }
-.shr-close:hover { color:#F0EDE8; border-color:rgba(255,255,255,0.18); }
+.shr-close:hover { color:#F5F1FB; border-color:rgba(255,255,255,0.18); }
 .shr-close svg { width:16px; height:16px; }
 
 /* ── Primary native action ── */
 .shr-native {
   width:100%; min-height:52px; margin-bottom:14px;
   display:flex; align-items:center; justify-content:center; gap:10px;
-  border:none; border-radius:999px; background:#E8C96A; color:#080910;
-  font-family:'Syne',sans-serif; font-weight:700; font-size:15px;
+  border:none; border-radius:999px; background:#6320AE; color:#fff;
+  font-family:'Inter Tight',sans-serif; font-weight:700; font-size:15px;
   transition:transform .2s, box-shadow .2s;
 }
-.shr-native:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(232,201,106,0.22); }
+.shr-native:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(201,178,247,0.22); }
 .shr-native-ic { display:inline-grid; place-items:center; }
 .shr-native-ic svg { width:18px; height:18px; }
 
@@ -346,7 +346,7 @@ const CSS = `
   min-height:52px; min-width:0;
   display:flex; align-items:center; gap:10px; padding:10px 12px;
   border-radius:12px; background:rgba(255,255,255,0.04);
-  border:1px solid rgba(255,255,255,0.08); color:#F0EDE8;
+  border:1px solid rgba(255,255,255,0.08); color:#F5F1FB;
   font-size:13.5px; font-weight:600; text-align:left;
   transition:border-color .2s, background .2s, transform .2s;
 }
@@ -359,14 +359,14 @@ const CSS = `
 
 /* brand tints on the mark only — chrome stays Tictify */
 .shr-tone-wa .shr-tile-ic { color:#25D366; }
-.shr-tone-x .shr-tile-ic { color:#F0EDE8; }
+.shr-tone-x .shr-tile-ic { color:#F5F1FB; }
 .shr-tone-fb .shr-tile-ic { color:#1877F2; }
 .shr-tone-tg .shr-tile-ic { color:#2AABEE; }
 .shr-tone-li .shr-tile-ic { color:#0A66C2; }
-.shr-tone-gold .shr-tile-ic { color:#E8C96A; }
+.shr-tone-gold .shr-tile-ic { color:#C9B2F7; }
 
 /* ── Honest caption ── */
-.shr-note { margin-top:14px; font-size:12px; line-height:1.6; color:#b4b0a6; text-align:center; }
+.shr-note { margin-top:14px; font-size:12px; line-height:1.6; color:#C2B8D4; text-align:center; }
 
 /* ══════════ RESPONSIVE ══════════ */
 @media (min-width: 400px) {

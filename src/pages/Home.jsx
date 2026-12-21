@@ -6,12 +6,11 @@
    Guests never need an account; only organizers sign up.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import { SiteHeader, SiteFooter } from "../components/SiteChrome";
 import { botNumber, whatsappBuyEnabled } from "../utils/whatsapp";
 import "../styles/tictify-ticket.css";
-
-const logo = "/logo.png";
 
 const PHOTOS = [
   "/hero/hero1.jpg",
@@ -72,6 +71,16 @@ function eventPlace(ev) {
 ══════════════════════════════════════════════════════════ */
 export default function Home() {
   const navigate = useNavigate();
+  const { hash } = useLocation();
+
+  /* Links like /#pricing from other pages land on the section. */
+  useEffect(() => {
+    if (!hash) return undefined;
+    const t = window.setTimeout(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [hash]);
 
   /* Real events. Failure is silent: the board hides itself and the
      hero stub falls back to photos, so the page always renders. */
@@ -100,7 +109,7 @@ export default function Home() {
 
   return (
     <div className="tk-page" id="home">
-      <Header />
+      <SiteHeader />
       <main>
         <Hero events={events} />
         <Board events={events} loading={evLoading} onOpen={(to) => navigate(to)} />
@@ -110,97 +119,8 @@ export default function Home() {
         <Pricing />
         <ClosingCTA />
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
-  );
-}
-
-/* ── Header ──────────────────────────────────────────────── */
-function Header() {
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  const scrollTo = (id) => {
-    setOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  };
-  const go = (path) => {
-    setOpen(false);
-    navigate(path);
-  };
-
-  const links = [
-    { label: "Events", onClick: () => go("/events") },
-    { label: "How it works", onClick: () => scrollTo("how") },
-    { label: "Pricing", onClick: () => scrollTo("pricing") },
-    { label: "Find my tickets", onClick: () => go("/my-tickets") },
-  ];
-
-  return (
-    <header className={`tk-header ${scrolled || open ? "is-scrolled" : ""}`}>
-      <div className="tk-wrap tk-nav">
-        <button className="tk-logo-btn" onClick={() => scrollTo("home")} aria-label="Tictify home">
-          <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
-        </button>
-
-        <nav className="tk-links" aria-label="Primary">
-          {links.map((l) => (
-            <button key={l.label} className="tk-link" onClick={l.onClick}>
-              {l.label}
-            </button>
-          ))}
-          <button className="tk-btn tk-btn--ghost" onClick={() => go("/login")}>
-            Organizer login
-          </button>
-          <button className="tk-btn tk-btn--purple" onClick={() => go("/register")}>
-            Sell tickets
-          </button>
-        </nav>
-
-        <button
-          className={`tk-burger ${open ? "is-open" : ""}`}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="tk-drawer"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-      </div>
-
-      <div id="tk-drawer" className={`tk-drawer ${open ? "is-open" : ""}`}>
-        {links.map((l) => (
-          <button key={l.label} className="tk-link" onClick={l.onClick}>
-            {l.label}
-          </button>
-        ))}
-        <div className="tk-drawer-cta">
-          <button className="tk-btn tk-btn--ghost tk-btn--block" onClick={() => go("/login")}>
-            Organizer login
-          </button>
-          <button className="tk-btn tk-btn--purple tk-btn--block" onClick={() => go("/register")}>
-            Sell tickets
-          </button>
-        </div>
-      </div>
-    </header>
   );
 }
 
@@ -719,58 +639,5 @@ function ClosingCTA() {
         )}
       </div>
     </section>
-  );
-}
-
-/* ── Footer ──────────────────────────────────────────────── */
-function Footer() {
-  const navigate = useNavigate();
-  const scrollTo = (id) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-
-  return (
-    <footer className="tk-footer">
-      <div className="tk-wrap">
-        <div className="tk-footer__grid">
-          <div className="tk-footer__brand">
-            <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
-            <p>Event ticketing for organizers and guests who want the door to just work.</p>
-          </div>
-          <div className="tk-footer__col">
-            <h4>Guests</h4>
-            <button onClick={() => navigate("/events")}>Find an event</button>
-            <button onClick={() => navigate("/my-tickets")}>Find my tickets</button>
-            <button onClick={() => scrollTo("guests")}>How buying works</button>
-            <button onClick={() => navigate("/affiliate")}>Become an affiliate</button>
-          </div>
-          <div className="tk-footer__col">
-            <h4>Organizers</h4>
-            <button onClick={() => navigate("/register")}>Create an event</button>
-            <button onClick={() => navigate("/login")}>Organizer login</button>
-            <button onClick={() => scrollTo("organizers")}>How selling works</button>
-            <button onClick={() => navigate("/campusambassadors")}>Become a Campus Partner</button>
-          </div>
-          <div className="tk-footer__col">
-            <h4>Product</h4>
-            <button onClick={() => scrollTo("pricing")}>Pricing</button>
-            <button onClick={() => navigate("/gate/login")}>Gate staff login</button>
-            <a href="/blog" style={{ padding: "8px 0", color: "var(--tk-text)", textDecoration: "none" }}>Blog</a>
-          </div>
-        </div>
-
-        <div className="tk-footer__legal">
-          <button onClick={() => navigate("/terms")}>Terms of Service</button>
-          <button onClick={() => navigate("/privacy")}>Privacy Policy</button>
-          <button onClick={() => navigate("/refunds")}>Refunds</button>
-          <a href="mailto:tictify@gmail.com">tictify@gmail.com</a>
-        </div>
-        <div className="tk-footer__bottom">
-          <p>
-            © {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)
-          </p>
-          <p className="tk-mono" style={{ fontSize: 12 }}>Built for events across Nigeria</p>
-        </div>
-      </div>
-    </footer>
   );
 }

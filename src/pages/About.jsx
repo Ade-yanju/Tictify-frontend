@@ -4,8 +4,8 @@
    Class prefix: ab2-  (mirrors Legal.jsx lg2- conventions)
 ═══════════════════════════════════════════════════════════ */
 import { useNavigate } from "react-router-dom";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 const SUPPORT_EMAIL = "tictify@gmail.com";
 
 function injectStyles(id, content) {
@@ -23,15 +23,7 @@ export default function About() {
 
   return (
     <div className="ab2-page">
-      <header className="ab2-header">
-        <div className="ab2-container ab2-nav">
-          <img src={logo} alt="Tictify" className="ab2-logo" onClick={() => navigate("/")} />
-          <nav className="ab2-links">
-            <button className="ab2-link" onClick={() => navigate("/events")}>Events</button>
-            <button className="ab2-btn" onClick={() => navigate("/login")}>Login</button>
-          </nav>
-        </div>
-      </header>
+      <Header />
 
       <main className="ab2-main ab2-container">
         <p className="ab2-eyebrow">About</p>
@@ -135,22 +127,18 @@ export default function About() {
         </section>
       </main>
 
-      <footer className="ab2-footer">
-        <div className="ab2-container">
-          <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658) · <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
 
 const CSS = `
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#080910;--surface:#0d0f16;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#E8C96A;--gold-dim:rgba(232,201,106,0.12);--text:#F0EDE8;--muted:#8B887E;--font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif}
+:root{--bg:#0F0A18;--surface:#150F22;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#C9B2F7;--gold-dim:rgba(201,178,247,0.12);--text:#F5F1FB;--muted:#B3A8C7;--font-h:'Inter Tight',sans-serif;--font-b:'Inter Tight',sans-serif}
 body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
 .ab2-page{min-height:100svh;display:flex;flex-direction:column}
 .ab2-container{max-width:820px;margin:0 auto;padding:0 clamp(18px,5vw,32px);width:100%}
-.ab2-header{position:sticky;top:0;z-index:100;background:rgba(8,9,16,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.ab2-header{position:sticky;top:0;z-index:100;background:rgba(15,10,24,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ab2-nav{height:64px;display:flex;align-items:center;justify-content:space-between}
 .ab2-logo{height:30px;cursor:pointer}
 .ab2-links{display:flex;gap:8px;align-items:center}
@@ -174,7 +162,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-fo
 .ab2-list li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:2px;background:var(--gold)}
 .ab2-list li strong{color:var(--text)}
 .ab2-list a{color:var(--gold);text-decoration:none;cursor:pointer}
-.ab2-cta{background:var(--gold-dim);border:1px solid rgba(232,201,106,.3);border-radius:20px;padding:clamp(24px,5vw,40px)}
+.ab2-cta{background:var(--gold-dim);border:1px solid rgba(201,178,247,.3);border-radius:20px;padding:clamp(24px,5vw,40px)}
 .ab2-cta h2{border:none;padding-bottom:0;margin-bottom:12px}
 .ab2-footer{border-top:1px solid var(--border);background:var(--surface);padding:22px 0}
 .ab2-footer p{color:var(--muted);font-size:13px;text-align:center}

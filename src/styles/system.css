@@ -17,14 +17,14 @@
 
 :root {
   /* ── Ink: the dark ground ──────────────────────────────────────
-     Four steps, not one. Depth used to be flat #080910 everywhere
+     Four steps, not one. Depth used to be flat #0F0A18 everywhere
      with cards separated only by a 1px border, which is why every
      surface read as the same plane. */
-  --ink-900: #060710; /* page ground, deepest */
-  --ink-800: #0b0d16; /* raised: sections, sticky bars */
-  --ink-700: #12141f; /* cards */
-  --ink-600: #1a1d2b; /* inputs, wells, hover on cards */
-  --ink-500: #262a3b; /* borders on raised surfaces */
+  --ink-900: #0F0A18; /* page ground, deepest */
+  --ink-800: #150F22; /* raised: sections, sticky bars */
+  --ink-700: #19122A; /* cards */
+  --ink-600: #231A38; /* inputs, wells, hover on cards */
+  --ink-500: #34294B; /* borders on raised surfaces */
 
   /* Legacy alias — pages still reference --bg/--surface/--card. */
   --bg: var(--ink-900);
@@ -34,22 +34,22 @@
   /* ── Gold: the brand accent ────────────────────────────────────
      A ramp, so gold can mean "primary action", "live/urgent" and
      "decorative wash" without all three looking identical. */
-  --gold-100: #F7ECC4;
-  --gold-300: #F0DA96;
-  --gold: #E8C96A; /* the brand value — unchanged */
-  --gold-600: #C9A63F;
-  --gold-800: #7A6320;
-  --gold-dim: rgba(232, 201, 106, 0.12);
-  --gold-glo: rgba(232, 201, 106, 0.22);
+  --gold-100: #EEE6FD;
+  --gold-300: #DCCBFA;
+  --gold: #C9B2F7; /* the brand value — unchanged */
+  --gold-600: #A98BE6;
+  --gold-800: #4A1784;
+  --gold-dim: rgba(201,178,247, 0.12);
+  --gold-glo: rgba(201,178,247, 0.22);
 
   /* ── Text ──────────────────────────────────────────────────────
      Four levels. Two (--text/--muted) could not express
      "secondary heading" vs "caption" vs "disabled". */
-  --text: #F2EFE9;
-  --text-2: #C9C5BC; /* secondary: subheads, meta */
-  --muted: #AAA69D; /* tertiary: captions, placeholders */
-  --text-dim: #A29E95; /* disabled — kept legible (WCAG AA on ink) */
-  --on-gold: #0A0B12; /* text on a gold fill */
+  --text: #F5F1FB;
+  --text-2: #D3CAE3; /* secondary: subheads, meta */
+  --muted: #C2B8D4; /* tertiary: captions, placeholders */
+  --text-dim: #B3A8C7; /* disabled — kept legible (WCAG AA on ink) */
+  --on-gold: #0F0A18; /* text on a gold fill */
 
   /* ── Status ────────────────────────────────────────────────────
      Distinct hues, each with a dim companion for backgrounds. */
@@ -73,11 +73,12 @@
   --border-strong: rgba(255, 255, 255, 0.22);
 
   /* ── Type ──────────────────────────────────────────────────────
-     Syne for display, DM Sans for text. A real modular scale:
+     Inter Tight for text and headings, Big Shoulders Display for page
+     titles (styles/brand.css), JetBrains Mono for labels. A real modular scale:
      the old UI ran one huge headline and one body size, so every
      intermediate level had to be faked with weight alone. */
-  --font-h: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-b: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-h: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --font-b: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --t-display: clamp(2.6rem, 6.5vw, 4.75rem); /* hero only */
@@ -138,7 +139,7 @@
          inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --e-4: 0 24px 64px rgba(0, 0, 0, 0.6),
          inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --e-gold: 0 8px 28px rgba(232, 201, 106, 0.24);
+  --e-gold: 0 8px 28px rgba(201,178,247, 0.24);
 
   /* ── Motion ────────────────────────────────────────────────────
      Durations short enough to feel instant. --ease-out for things
@@ -186,8 +187,8 @@ h1, h2, h3, h4, h5 {
 }
 
 ::selection {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: #6320AE;
+  color:#fff;
 }
 
 /* Dark, slim scrollbars — the default light track is jarring here. */
@@ -288,8 +289,8 @@ h1, h2, h3, h4, h5 {
 }
 
 .ds-btn--primary {
-  background: linear-gradient(135deg, var(--gold-300), var(--gold));
-  color: var(--on-gold);
+  background: linear-gradient(135deg,#6320AE,#7735CC);
+  color:#fff;
   box-shadow: var(--e-gold);
 }
 .ds-btn--primary:hover:not(:disabled) {
@@ -377,7 +378,7 @@ h1, h2, h3, h4, h5 {
   color: var(--text-2);
 }
 .ds-chip--live { background: var(--live-dim); border-color: rgba(91,227,154,.34); color: var(--live); }
-.ds-chip--gold { background: var(--gold-dim); border-color: rgba(232,201,106,.34); color: var(--gold); }
+.ds-chip--gold { background: var(--gold-dim); border-color: rgba(201,178,247,.34); color: var(--gold); }
 .ds-chip--danger { background: var(--danger-dim); border-color: rgba(242,104,94,.34); color: var(--danger); }
 .ds-chip--warn { background: var(--warn-dim); border-color: rgba(240,169,76,.34); color: var(--warn); }
 

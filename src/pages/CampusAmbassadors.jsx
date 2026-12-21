@@ -1,13 +1,12 @@
 /* ═══════════════════════════════════════════════════════════
    CampusAmbassadors.jsx — Tictify 2026 Campus Partners
-   Syne + DM Sans · ink #080910 · gold #E8C96A
+   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
    All responsive behavior lives in real CSS (@media) below.
 ═══════════════════════════════════════════════════════════ */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 
 function injectStyles(id, content) {
   if (typeof document !== "undefined" && !document.getElementById(id)) {
@@ -61,54 +60,6 @@ const CHIPS = [
 ];
 
 const LEVELS = ["100L", "200L", "300L", "400L", "500L", "600L", "Postgrad"];
-
-/* ── Slim public header ──────────────────────────────────── */
-function Header() {
-  const navigate = useNavigate();
-  return (
-    <header className="ca-header">
-      <div className="ca-container ca-nav">
-        <img
-          src={logo}
-          alt="Tictify"
-          className="ca-logo"
-          onClick={() => navigate("/")}
-        />
-        <nav className="ca-nav-links" aria-label="Primary">
-          <button
-            className="ca-link ca-hide-sm"
-            onClick={() => navigate("/events")}
-          >
-            Events
-          </button>
-          <button
-            className="ca-btn ca-btn-ghost"
-            onClick={() => navigate("/login")}
-          >
-            Login
-          </button>
-          <button
-            className="ca-btn ca-btn-gold"
-            onClick={() => navigate("/register")}
-          >
-            Sign Up
-          </button>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-/* ── Slim footer ─────────────────────────────────────────── */
-function Footer() {
-  return (
-    <footer className="ca-footer">
-      <div className="ca-container">
-        <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)</p>
-      </div>
-    </footer>
-  );
-}
 
 /* ── Application form ────────────────────────────────────── */
 const EMPTY_FORM = {
@@ -480,11 +431,11 @@ const CSS = `
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 :root {
-  --bg:#080910; --surface:#0d0f16; --card:rgba(255,255,255,0.04);
+  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
   --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#E8C96A; --gold-dim:rgba(232,201,106,0.12); --gold-glo:rgba(232,201,106,0.22);
-  --text:#F0EDE8; --muted:#8B887E; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
+  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
+  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
   --r:20px; --r-sm:12px;
 }
 html { scroll-behavior:smooth; }
@@ -502,13 +453,13 @@ img { display:block; }
 /* ── Buttons ── */
 .ca-btn { display:inline-block; text-decoration:none; text-align:center; border-radius:999px; font-weight:600; font-size:13.5px; padding:9px 18px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
 .ca-btn-lg { padding:15px 30px; font-size:15.5px; }
-.ca-btn-gold { background:var(--gold); color:#080910; }
+.ca-btn-gold { background:#6320AE; color:#fff; }
 .ca-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .ca-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
 .ca-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
 
 /* ── Header ── */
-.ca-header { position:sticky; top:0; z-index:100; background:rgba(8,9,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.ca-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
 .ca-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ca-logo { height:30px; cursor:pointer; }
 .ca-nav-links { display:flex; align-items:center; gap:8px; }
@@ -542,7 +493,7 @@ img { display:block; }
 /* ── Chips ── */
 .ca-chips { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
 .ca-chip { background:var(--card); border:1px solid var(--border); color:var(--text); font-size:14px; font-weight:600; padding:11px 22px; border-radius:999px; transition:border-color .25s, color .25s; }
-.ca-chip:hover { border-color:rgba(232,201,106,.45); color:var(--gold); }
+.ca-chip:hover { border-color:rgba(201,178,247,.45); color:var(--gold); }
 
 /* ── Form card ── */
 .ca-form-wrap { display:flex; justify-content:center; }
@@ -564,7 +515,7 @@ img { display:block; }
 .ca-textarea { resize:vertical; min-height:78px; line-height:1.55; }
 .ca-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
 .ca-error { padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
-.ca-cta { width:100%; margin-top:4px; padding:16px 24px; border-radius:999px; border:none; background:var(--gold); color:#080910; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
+.ca-cta { width:100%; margin-top:4px; padding:16px 24px; border-radius:999px; border:none; background:#6320AE; color:#fff; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
 .ca-cta:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
 .ca-cta:disabled { background:rgba(255,255,255,0.08); color:var(--muted); cursor:not-allowed; }
 
@@ -577,7 +528,7 @@ img { display:block; }
 .ca-next-title { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
 .ca-next-list { list-style:none; display:flex; flex-direction:column; gap:12px; }
 .ca-next-list li { display:flex; align-items:flex-start; gap:12px; color:var(--muted); font-size:14px; line-height:1.55; }
-.ca-next-num { flex:0 0 auto; width:24px; height:24px; border-radius:50%; border:1px dashed rgba(232,201,106,.5); color:var(--gold); font-family:var(--font-h); font-weight:700; font-size:12px; display:grid; place-items:center; }
+.ca-next-num { flex:0 0 auto; width:24px; height:24px; border-radius:50%; border:1px dashed rgba(201,178,247,.5); color:var(--gold); font-family:var(--font-h); font-weight:700; font-size:12px; display:grid; place-items:center; }
 
 /* ── Footer ── */
 .ca-footer { margin-top:auto; border-top:1px solid var(--border); padding:22px 0; }

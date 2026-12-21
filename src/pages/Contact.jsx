@@ -7,8 +7,8 @@
 ═══════════════════════════════════════════════════════════ */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
 
-const logo = "/logo.png";
 const SUPPORT_EMAIL = "tictify@gmail.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -48,15 +48,7 @@ export default function Contact() {
 
   return (
     <div className="ct2-page">
-      <header className="ct2-header">
-        <div className="ct2-container ct2-nav">
-          <img src={logo} alt="Tictify" className="ct2-logo" onClick={() => navigate("/")} />
-          <nav className="ct2-links">
-            <button className="ct2-link" onClick={() => navigate("/events")}>Events</button>
-            <button className="ct2-btn" onClick={() => navigate("/login")}>Login</button>
-          </nav>
-        </div>
-      </header>
+      <Header />
 
       <main className="ct2-main ct2-container">
         <p className="ct2-eyebrow">Contact</p>
@@ -145,22 +137,18 @@ export default function Contact() {
         </section>
       </main>
 
-      <footer className="ct2-footer">
-        <div className="ct2-container">
-          <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658) · <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
 
 const CSS = `
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#080910;--surface:#0d0f16;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#E8C96A;--gold-dim:rgba(232,201,106,0.12);--text:#F0EDE8;--muted:#8B887E;--font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif}
+:root{--bg:#0F0A18;--surface:#150F22;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#C9B2F7;--gold-dim:rgba(201,178,247,0.12);--text:#F5F1FB;--muted:#B3A8C7;--font-h:'Inter Tight',sans-serif;--font-b:'Inter Tight',sans-serif}
 body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
 .ct2-page{min-height:100svh;display:flex;flex-direction:column}
 .ct2-container{max-width:820px;margin:0 auto;padding:0 clamp(18px,5vw,32px);width:100%}
-.ct2-header{position:sticky;top:0;z-index:100;background:rgba(8,9,16,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.ct2-header{position:sticky;top:0;z-index:100;background:rgba(15,10,24,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ct2-nav{height:64px;display:flex;align-items:center;justify-content:space-between}
 .ct2-logo{height:30px;cursor:pointer}
 .ct2-links{display:flex;gap:8px;align-items:center}
@@ -171,7 +159,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-fo
 .ct2-eyebrow{color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
 .ct2-h1{font-family:var(--font-h);font-weight:800;font-size:clamp(26px,5.4vw,42px);letter-spacing:-.01em;line-height:1.1;max-width:100%}
 .ct2-intro{color:var(--muted);font-size:14.5px;line-height:1.8;max-width:68ch;margin-top:16px}
-.ct2-mailcard{display:flex;flex-direction:column;gap:4px;margin-top:26px;background:var(--gold-dim);border:1px solid rgba(232,201,106,.3);border-radius:16px;padding:clamp(18px,4vw,26px);text-decoration:none;text-align:center}
+.ct2-mailcard{display:flex;flex-direction:column;gap:4px;margin-top:26px;background:var(--gold-dim);border:1px solid rgba(201,178,247,.3);border-radius:16px;padding:clamp(18px,4vw,26px);text-decoration:none;text-align:center}
 .ct2-mailcard-label{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .ct2-mailcard-addr{font-family:var(--font-h);font-weight:700;font-size:clamp(18px,4vw,26px);color:var(--gold);word-break:break-all}
 .ct2-section{margin-top:clamp(36px,6vw,56px)}
@@ -181,10 +169,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-fo
 .ct2-label{color:var(--text);font-size:13.5px;font-weight:600}
 .ct2-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font-b);font-size:14.5px;padding:12px 14px;outline:none;transition:border-color .25s}
 .ct2-input::placeholder{color:var(--muted)}
-.ct2-input:focus{border-color:rgba(232,201,106,.55)}
+.ct2-input:focus{border-color:rgba(201,178,247,.55)}
 .ct2-textarea{resize:vertical;min-height:120px;line-height:1.6}
 .ct2-hint{color:#e88a8a;font-size:12.5px}
-.ct2-submit{align-self:flex-start;background:var(--gold);border:none;color:#080910;font-family:var(--font-b);font-size:14.5px;font-weight:700;padding:12px 26px;border-radius:999px;cursor:pointer;transition:opacity .25s}
+.ct2-submit{align-self:flex-start;background:#6320AE;border:none;color:#fff;font-family:var(--font-b);font-size:14.5px;font-weight:700;padding:12px 26px;border-radius:999px;cursor:pointer;transition:opacity .25s}
 .ct2-submit:disabled{opacity:.4;cursor:not-allowed}
 .ct2-formnote{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:52ch}
 .ct2-list{list-style:none;margin:0;max-width:68ch}
