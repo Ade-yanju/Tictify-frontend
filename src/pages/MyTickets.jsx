@@ -1,30 +1,25 @@
 /* ═══════════════════════════════════════════════════════════
-   MyTickets.jsx — Tictify 2026 Ticket Wallet
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   MyTickets.jsx — "Find my tickets".
+   Left: what happens, in three stubs. Right: a paper form ticket
+   that turns into a "sent" stub once the inbox lookup is queued.
+   Submit logic is unchanged. Styles: styles/my-tickets.css
 ═══════════════════════════════════════════════════════════ */
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
-import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
+import { PubHead, PubPage } from "../components/PublicDS";
+import "../styles/my-tickets.css";
 
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Inline icons (dependency-free) ─────────────────────── */
+const STEPS = [
+  { icon: "mail", title: "Enter your email", text: "Use the address you bought with." },
+  { icon: "search", title: "We find every ticket", text: "Across every event you've booked on Tictify." },
+  { icon: "qr", title: "QR codes land in your inbox", text: "Show them at the door — no account needed." },
+];
 
 /* ══════════════════════════════════════════════════════════
    PAGE — Ticket Wallet
 ══════════════════════════════════════════════════════════ */
 export default function MyTickets() {
-  injectStyles("tictify-mytickets-css", CSS);
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -81,174 +76,103 @@ export default function MyTickets() {
     setEmail("");
   }
 
+  const bad = Boolean(email && !emailValid);
+
   return (
-    <div className="mtw-page">
-      <Header />
-
-      <main className="mtw-main">
-        <div className="mtw-card">
-          {!sent ? (
-            <>
-              <div className="mtw-card-icon" aria-hidden="true">
-                <Icon name="ticket" />
-              </div>
-              <h1 className="mtw-title">Your ticket wallet</h1>
-              <p className="mtw-sub">
-                Every ticket you&rsquo;ve bought, delivered to your inbox in one
-                tap.
-              </p>
-
-              <form className="mtw-form" onSubmit={handleSubmit}>
-                <label className="mtw-label" htmlFor="mtw-email">
-                  Email Address
-                </label>
-                <input
-                  id="mtw-email"
-                  className={`mtw-input ${focused ? "is-focus" : ""} ${email && !emailValid ? "is-invalid" : ""}`}
-                  type="email"
-                  placeholder="gabriel@tictify.ng"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onFocus={() => setFocused(true)}
-                  onBlur={() => setFocused(false)}
-                  autoComplete="email"
-                />
-                {email && !emailValid && (
-                  <p className="mtw-field-err">
-                    Please enter a valid email address
-                  </p>
-                )}
-
-                {error && <div className="mtw-error">{error}</div>}
-
-                <button
-                  type="submit"
-                  className="mtw-cta"
-                  disabled={!emailValid || sending}
-                >
-                  {sending ? "Sending…" : "Email me my tickets"}
-                </button>
-              </form>
-
-              <p className="mtw-trust">
-                <span className="mtw-trust-ic"><Icon name="lock" /></span> Private &amp;
-                secure — we only email the address you enter
-              </p>
-            </>
-          ) : (
-            <div className="mtw-success" role="status">
-              <div className="mtw-success-icon" aria-hidden="true">
-                <Icon name="check" />
-              </div>
-              <h2 className="mtw-title">Check your inbox</h2>
-              <p className="mtw-success-msg">{message}</p>
-              <button className="mtw-cta" onClick={() => navigate("/events")}>
-                Browse events
-              </button>
-              <button className="mtw-ghost" onClick={resetForm}>
-                Use a different email
-              </button>
-            </div>
-          )}
+    <PubPage className="mtx-page">
+      <div className="mtx-grid">
+        <div className="mtx-intro">
+          <PubHead
+            kicker="Ticket wallet"
+            title="Find my"
+            accent="tickets"
+            lead="Lost the email? Every ticket you've bought, sent back to your inbox in one tap."
+          />
+          <ol className="mtx-steps">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <span className="mtx-step-n tk-mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span className="mtx-step-ic" aria-hidden="true"><Icon name={s.icon} size={20} /></span>
+                <span className="mtx-step-text">
+                  <b>{s.title}</b>
+                  <small>{s.text}</small>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
-      </main>
 
-      <Footer />
-    </div>
+        <div className={`tk-form-ticket mtx-form ${sent ? "is-sent" : ""}`}>
+          <div className="tk-form-ticket__head">
+            <span className="tk-mono">{sent ? "On its way" : "Resend my tickets"}</span>
+            <Icon name={sent ? "checkCircle" : "ticket"} size={20} />
+          </div>
+          <div className="tk-form-ticket__body">
+            {!sent ? (
+              <>
+                <h2>Where should we send them?</h2>
+                <p className="tk-form-ticket__sub">We&apos;ll email every ticket linked to this address.</p>
+                <form className="tk-form" onSubmit={handleSubmit} noValidate>
+                  <div className="tk-field">
+                    <label className="tk-field__label" htmlFor="mtw-email">Email address</label>
+                    <input
+                      id="mtw-email"
+                      className={`tk-input ${bad ? "is-bad" : ""} ${focused ? "is-focus" : ""}`}
+                      type="email"
+                      placeholder="gabriel@tictify.ng"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      onFocus={() => setFocused(true)}
+                      onBlur={() => setFocused(false)}
+                      autoComplete="email"
+                      aria-invalid={bad || undefined}
+                      aria-describedby={bad ? "mtw-email-err" : undefined}
+                    />
+                    {bad && (
+                      <p className="tk-hint is-err" id="mtw-email-err">
+                        <Icon name="alert" size={14} /> Please enter a valid email address
+                      </p>
+                    )}
+                  </div>
+
+                  {error && <p className="tk-alert tk-alert--err" role="alert">{error}</p>}
+
+                  <button
+                    type="submit"
+                    className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block"
+                    disabled={!emailValid || sending}
+                  >
+                    {sending ? (
+                      <><span className="tk-spinner mtx-spin" aria-hidden="true" /> Sending…</>
+                    ) : (
+                      <>Email me my tickets <Icon name="arrowRight" /></>
+                    )}
+                  </button>
+                </form>
+                <p className="mtx-trust">
+                  <Icon name="lock" size={14} /> Private &amp; secure — we only email the address you enter
+                </p>
+              </>
+            ) : (
+              <div className="mtx-sent" role="status">
+                <span className="mtx-sent-ic" aria-hidden="true"><Icon name="mail" size={28} /></span>
+                <h2>Check your inbox</h2>
+                <p className="tk-form-ticket__sub">{message}</p>
+                <p className="mtx-sent-to tk-mono">Sent to · {email}</p>
+                <div className="mtx-sent-actions">
+                  <button type="button" className="tk-btn tk-btn--purple tk-btn--block" onClick={() => navigate("/events")}>
+                    Browse events <Icon name="arrowRight" />
+                  </button>
+                  <button type="button" className="tk-btn tk-btn--ghost tk-btn--block mtx-ghost-paper" onClick={resetForm}>
+                    Use a different email
+                  </button>
+                </div>
+                <p className="mtx-trust">Nothing after a few minutes? Check spam, or try the email you paid with.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </PubPage>
   );
 }
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button { font-family:var(--font-b); cursor:pointer; }
-input { font-family:var(--font-b); outline:none; }
-img { display:block; }
-
-@keyframes mtwFadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
-
-.mtw-page { min-height:100svh; background:var(--bg); font-family:var(--font-b); display:flex; flex-direction:column; }
-.mtw-container { width:100%; max-width:1200px; margin:0 auto; padding:0 clamp(16px,4.5vw,32px); }
-
-/* ── Buttons ── */
-.mtw-btn { border-radius:999px; font-weight:600; font-size:13.5px; padding:9px 18px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
-.mtw-btn-gold { background:#6320AE; color:#fff; }
-.mtw-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-.mtw-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
-.mtw-btn-ghost:hover { border-color:var(--border-h); transform:translateY(-2px); }
-
-/* ── Header ── */
-.mtw-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-.mtw-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.mtw-logo { height:30px; cursor:pointer; }
-.mtw-nav-links { display:flex; align-items:center; gap:8px; }
-.mtw-link { background:none; border:none; color:var(--muted); font-size:14px; font-weight:500; padding:8px 14px; border-radius:999px; transition:color .25s, background .25s; }
-.mtw-link:hover { color:var(--text); background:var(--card); }
-
-/* ── Main / card ── */
-.mtw-main { flex:1; display:flex; align-items:center; justify-content:center; padding:clamp(40px,8vw,88px) clamp(16px,4.5vw,32px); }
-.mtw-card { width:min(100%,460px); background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,6vw,44px) clamp(20px,5vw,40px); text-align:center; animation:mtwFadeUp .45s ease both; }
-.mtw-card-icon { width:56px; height:56px; margin:0 auto 18px; border-radius:16px; background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold); display:grid; place-items:center; }
-.mtw-card-icon svg { width:26px; height:26px; }
-.mtw-title { font-family:var(--font-h); font-weight:800; font-size:clamp(22px,5.4vw,28px); letter-spacing:-.02em; line-height:1.15; margin-bottom:10px; text-wrap:balance; }
-.mtw-sub { color:var(--muted); font-size:clamp(13px,3vw,14.5px); line-height:1.65; margin-bottom:clamp(20px,5vw,28px); }
-
-/* ── Form ── */
-.mtw-form { text-align:left; }
-.mtw-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
-.mtw-input { width:100%; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; transition:border-color .2s, box-shadow .2s; }
-.mtw-input::placeholder { color:var(--muted); opacity:.7; }
-.mtw-input:hover { border-color:var(--border-h); }
-.mtw-input.is-focus { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
-.mtw-input.is-invalid { border-color:rgba(224,92,92,.5); }
-.mtw-field-err { font-size:12px; color:var(--danger); margin-top:6px; }
-
-.mtw-error { margin-top:14px; padding:12px 16px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
-
-.mtw-cta { width:100%; margin-top:18px; padding:16px 24px; border-radius:999px; border:none; background:#6320AE; color:#fff; font-family:var(--font-h); font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
-.mtw-cta:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-.mtw-cta:disabled { background:rgba(255,255,255,0.08); color:var(--muted); cursor:not-allowed; }
-
-.mtw-trust { margin-top:16px; font-size:12px; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:7px; line-height:1.5; }
-.mtw-trust-ic { display:inline-grid; place-items:center; flex-shrink:0; }
-.mtw-trust-ic svg { width:13px; height:13px; }
-
-/* ── Success state ── */
-.mtw-success { animation:mtwFadeUp .35s ease both; }
-.mtw-success-icon { width:64px; height:64px; margin:0 auto 18px; border-radius:50%; background:rgba(107,240,160,.12); border:1px solid rgba(107,240,160,.35); color:var(--live); display:grid; place-items:center; }
-.mtw-success-icon svg { width:30px; height:30px; }
-.mtw-success-msg { color:var(--muted); font-size:clamp(13px,3vw,14.5px); line-height:1.7; margin-bottom:6px; }
-.mtw-ghost { display:block; width:100%; margin-top:12px; background:none; border:none; color:var(--muted); font-size:13px; font-weight:500; padding:8px 6px; transition:color .25s; }
-.mtw-ghost:hover { color:var(--gold); }
-
-/* ── Footer ── */
-.mtw-footer { margin-top:auto; border-top:1px solid var(--border); padding:22px 0; }
-.mtw-footer p { font-size:13px; color:var(--muted); text-align:center; }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width: 768px) {
-  .mtw-hide-sm { display:none; }
-}
-@media (max-width: 480px) {
-  .mtw-nav { height:56px; }
-  .mtw-logo { height:26px; }
-  .mtw-btn { padding:8px 14px; font-size:13px; }
-  .mtw-cta { padding:15px 20px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-  .mtw-card, .mtw-success { opacity:1; transform:none; }
-}
-`;

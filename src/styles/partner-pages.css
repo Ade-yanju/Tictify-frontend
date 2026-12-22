@@ -1,0 +1,82 @@
+/* Partner pages — BecomeAffiliate (bafx) · CampusAmbassadors (cax) */
+
+/* ── BecomeAffiliate ───────────────────────────────────── */
+.bafx-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 480px); align-items: start; gap: clamp(32px, 6vw, 80px); }
+.bafx-pitch { display: grid; gap: clamp(26px, 4vw, 40px); min-width: 0; }
+.bafx-pitch .pub-title { font-size: clamp(52px, 7.6vw, 112px); }
+.bafx-rate { display: flex; overflow: hidden; border-radius: 20px; background: var(--tk-paper); color: var(--tk-on-paper); filter: drop-shadow(0 22px 32px rgba(0, 0, 0, .35)); }
+.bafx-rate-main { display: grid; flex: 1 1 auto; gap: 4px; min-width: 0; padding: 22px 24px; }
+.bafx-rate-main .tk-mono { color: var(--tk-purple); font-size: 11.5px; }
+.bafx-rate-main b { font-size: clamp(48px, 6vw, 76px); }
+.bafx-rate-main span:last-child { color: var(--tk-on-paper-2); font-size: 15px; font-weight: 600; }
+.bafx-rate-stub { display: grid; flex: 0 0 120px; align-content: center; justify-items: center; gap: 8px; border-left: 3px dashed var(--tk-ink); background: var(--tk-purple); color: #fff; font-size: 11px; }
+.bafx-steps { display: grid; gap: 10px; margin: 0 !important; padding: 0 !important; list-style: none; }
+.bafx-steps li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--tk-line); border-radius: 16px; background: var(--tk-ink-2); }
+.bafx-step-n { color: var(--tk-muted); font-size: 12px; }
+.bafx-step-ic { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: var(--tk-purple); color: #fff; }
+.bafx-step-text { display: grid; gap: 2px; min-width: 0; }
+.bafx-step-text b { font-size: 16.5px; }
+.bafx-step-text small { color: var(--tk-muted); font-size: 14.5px; line-height: 1.4; }
+
+.bafx-form { position: sticky; top: 96px; min-width: 0; }
+.bafx-form h2 { font-size: clamp(36px, 4vw, 44px); }
+.bafx-fee { padding: 5px 9px; border-radius: 6px; background: var(--tk-paper); color: var(--tk-on-paper); font-size: 10.5px; }
+.bafx-note { display: flex; align-items: flex-start; gap: 7px; color: var(--tk-on-paper-2); font-size: 13.5px; line-height: 1.45; }
+.bafx-note svg { flex: 0 0 auto; margin-top: 2px; }
+.bafx-login { margin-top: 18px !important; padding-top: 16px; border-top: 2px dashed #D9CEE8; color: var(--tk-on-paper-2); font-size: 15px; text-align: center; }
+.bafx-login button { padding: 0; border: 0; background: none; color: var(--tk-purple); font: 800 15px var(--tk-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bafx-code-label { margin-top: 18px !important; color: var(--tk-on-paper-2); font-size: 11px; }
+.bafx-code { margin: 8px 0 14px; padding: 16px; border: 2px dashed var(--tk-purple); border-radius: 14px; font-size: 26px; text-align: center; }
+
+/* ── CampusAmbassadors ─────────────────────────────────── */
+.cax-page .pub-title { font-size: clamp(52px, 8.4vw, 124px); }
+.cax-benefits { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(28px, 4vw, 40px); border-top: 2px dashed var(--tk-line); }
+.cax-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; margin: 24px 0 0 !important; padding: 0 !important; list-style: none; }
+@media (min-width: 900px) { .cax-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cax-grid li { position: relative; display: grid; align-content: start; gap: 10px; padding: 24px; border: 1px solid var(--tk-line); border-radius: 18px; background: var(--tk-ink-2); }
+.cax-tile-n { position: absolute; top: 20px; right: 22px; color: var(--tk-muted); font-size: 12px; }
+.cax-tile-ic { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 14px; background: var(--tk-purple); color: #fff; }
+.cax-grid strong { font-size: 19px; }
+.cax-grid p { color: var(--tk-muted); font-size: 15.5px; line-height: 1.5; }
+
+.cax-who { margin-top: clamp(48px, 7vw, 80px); }
+.cax-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0 !important; padding: 0 !important; list-style: none; }
+.cax-chips li { padding: 12px 16px; border-radius: 10px; background: var(--tk-paper); color: var(--tk-on-paper); font-size: 13px; }
+.cax-chips li:nth-child(2n) { background: var(--tk-lilac); color: #1C0F33; }
+
+.cax-apply { display: grid; grid-template-columns: minmax(0, .8fr) minmax(320px, 640px); align-items: start; gap: clamp(28px, 5vw, 64px); margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 90px; }
+.cax-aside { position: sticky; top: 96px; display: grid; gap: 16px; min-width: 0; }
+.cax-next-title { color: var(--tk-lilac); font-size: 12px; }
+.cax-next { display: grid; gap: 0; margin: 0 !important; padding: 0 !important; list-style: none; border-top: 2px solid var(--tk-line); }
+.cax-next li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 2px dashed var(--tk-line); }
+.cax-next li span { padding-top: 3px; color: var(--tk-lilac); font-size: 12px; }
+.cax-next li p { font-size: 16.5px; line-height: 1.45; }
+.cax-aside-note { display: flex; align-items: center; gap: 8px; color: var(--tk-muted); font-size: 14.5px; }
+.cax-form { min-width: 0; scroll-margin-top: 90px; }
+.cax-form h2 { font-size: clamp(36px, 4vw, 46px); }
+.cax-form.is-done .tk-form-ticket__head { background: #0E7A4C; }
+.cax-form.is-done .cax-next { margin-top: 10px !important; border-top-color: var(--tk-on-paper); }
+.cax-form.is-done .cax-next li { border-bottom-color: #D9CEE8; }
+.cax-form.is-done .cax-next li span { color: var(--tk-purple); }
+.cax-form.is-done .cax-next-title { margin-top: 20px !important; color: var(--tk-purple); }
+.cax-fields { gap: 16px; }
+.cax-section { margin-top: 8px !important; padding-top: 14px; border-top: 2px dashed #D9CEE8; color: var(--tk-purple); font-size: 11.5px; }
+.cax-section:first-child { margin-top: 0 !important; padding-top: 0; border-top: 0; }
+.cax-req { margin-left: 6px; padding: 2px 6px; border-radius: 5px; background: var(--tk-paper-2); color: var(--tk-on-paper-2); font-size: 9.5px; vertical-align: middle; }
+.cax-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 14px; }
+.cax-select { appearance: auto; }
+.cax-textarea { height: auto; min-height: 96px; padding-top: 14px; padding-bottom: 14px; resize: vertical; font: inherit; }
+.cax-counter { color: #B0301A; font-size: 10.5px; }
+.cax-counter.is-ok { color: var(--tk-ok-paper); }
+
+@media (max-width: 960px) {
+  .bafx-grid, .cax-apply { grid-template-columns: minmax(0, 1fr); }
+  .bafx-form, .cax-aside { position: static; }
+  .cax-aside { order: 2; }
+}
+@media (max-width: 560px) {
+  .cax-row { grid-template-columns: minmax(0, 1fr); }
+  .bafx-rate-stub { flex-basis: 84px; }
+  .bafx-steps li { grid-template-columns: auto minmax(0, 1fr); }
+  .bafx-step-n { display: none; }
+}

@@ -2,24 +2,26 @@
    Legal.jsx — Terms · Privacy · Refunds
    Routes: /legal (+ /terms, /privacy, /refunds aliases scroll
    to their section). Support contact: tictify@gmail.com
+   Layout: display headline, sticky ticket-stub index on the left,
+   the document on paper on the right. Copy is unchanged.
+   Styles: styles/info-pages.css (lgx-)
 ═══════════════════════════════════════════════════════════ */
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
+import Icon from "../components/Icon";
+import { PubHead, PubPage } from "../components/PublicDS";
+import "../styles/info-pages.css";
 
 const SUPPORT_EMAIL = "tictify@gmail.com";
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
+const TOC = [
+  { id: "terms", label: "Terms of Service", icon: "book" },
+  { id: "privacy", label: "Privacy Policy", icon: "shield" },
+  { id: "refunds", label: "Refunds & Cancellations", icon: "wallet" },
+  { id: "contact", label: "Contact", icon: "mail" },
+];
 
 export default function Legal() {
-  injectStyles("tictify-legal-css", CSS);
   const { pathname } = useLocation();
 
   /* /terms, /privacy, /refunds land on their section */
@@ -38,21 +40,30 @@ export default function Legal() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="lg2-page">
-      <Header />
+    <PubPage className="lgx-page">
+      <PubHead
+        kicker="Legal · Last updated July 2026"
+        title="The fine print"
+        accent="in plain language"
+      >
+        <a className="tk-btn tk-btn--ghost" href={`mailto:${SUPPORT_EMAIL}`}>
+          <Icon name="mail" /> {SUPPORT_EMAIL}
+        </a>
+      </PubHead>
 
-      <main className="lg2-main lg2-container">
-        <p className="lg2-eyebrow">Legal</p>
-        <h1 className="lg2-h1">The fine print, in plain language</h1>
-        <p className="lg2-updated">Last updated: July 2026 · Questions? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
-
-        <nav className="lg2-toc">
-          <button onClick={() => jump("terms")}>Terms of Service</button>
-          <button onClick={() => jump("privacy")}>Privacy Policy</button>
-          <button onClick={() => jump("refunds")}>Refunds &amp; Cancellations</button>
-          <button onClick={() => jump("contact")}>Contact</button>
+      <div className="lgx-layout">
+        <nav className="lgx-toc" aria-label="On this page">
+          <p className="tk-mono lgx-toc-label">On this page</p>
+          {TOC.map((t, i) => (
+            <button key={t.id} type="button" onClick={() => jump(t.id)}>
+              <span className="tk-mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <Icon name={t.icon} size={16} />
+              {t.label}
+            </button>
+          ))}
         </nav>
 
+        <article className="lgx-doc">
         {/* ═══════════ TERMS ═══════════ */}
         <section id="terms" className="lg2-section">
           <h2>Terms of Service</h2>
@@ -229,48 +240,8 @@ export default function Legal() {
           <a className="lg2-mail" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           <p className="lg2-small">We aim to reply within 24–48 hours.</p>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+        </article>
+      </div>
+    </PubPage>
   );
 }
-
-const CSS = `
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0F0A18;--surface:#150F22;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#C9B2F7;--gold-dim:rgba(201,178,247,0.12);--text:#F5F1FB;--muted:#B3A8C7;--font-h:'Inter Tight',sans-serif;--font-b:'Inter Tight',sans-serif}
-body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
-.lg2-page{min-height:100svh;display:flex;flex-direction:column}
-.lg2-container{max-width:820px;margin:0 auto;padding:0 clamp(18px,5vw,32px);width:100%}
-.lg2-header{position:sticky;top:0;z-index:100;background:rgba(15,10,24,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
-.lg2-nav{height:64px;display:flex;align-items:center;justify-content:space-between}
-.lg2-logo{height:30px;cursor:pointer}
-.lg2-links{display:flex;gap:8px;align-items:center}
-.lg2-link{background:none;border:none;color:var(--muted);font-family:var(--font-b);font-size:14px;padding:8px 12px;cursor:pointer}
-.lg2-link:hover{color:var(--text)}
-.lg2-btn{background:transparent;border:1px solid var(--border);color:var(--text);font-family:var(--font-b);font-size:13.5px;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer}
-.lg2-main{flex:1;padding:clamp(40px,7vw,72px) 0 64px}
-.lg2-eyebrow{color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
-.lg2-h1{font-family:var(--font-h);font-weight:800;font-size:clamp(26px,5.4vw,42px);letter-spacing:-.01em;line-height:1.1;max-width:100%}
-.lg2-updated{color:var(--muted);font-size:13.5px;margin-top:12px}
-.lg2-updated a{color:var(--gold);text-decoration:none}
-.lg2-toc{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 10px}
-.lg2-toc button{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--font-b);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;transition:border-color .25s,color .25s}
-.lg2-toc button:hover{border-color:rgba(201,178,247,.5);color:var(--gold)}
-.lg2-section{margin-top:clamp(36px,6vw,56px);scroll-margin-top:84px}
-.lg2-section h2{font-family:var(--font-h);font-weight:700;font-size:clamp(21px,3.6vw,28px);padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:20px}
-.lg2-section h3{font-family:var(--font-h);font-weight:700;font-size:15.5px;color:var(--gold);margin:24px 0 8px}
-.lg2-section p{color:var(--muted);font-size:14.5px;line-height:1.8;max-width:68ch}
-.lg2-section p strong{color:var(--text)}
-.lg2-section a{color:var(--gold);text-decoration:none}
-.lg2-section code{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:12.5px;color:var(--gold)}
-.lg2-contact{background:var(--gold-dim);border:1px solid rgba(201,178,247,.3);border-radius:20px;padding:clamp(24px,5vw,40px);text-align:center}
-.lg2-contact h2{border:none;margin-bottom:8px;padding-bottom:0}
-.lg2-contact p{margin:0 auto}
-.lg2-mail{display:inline-block;font-family:var(--font-h);font-weight:700;font-size:clamp(17px,3.4vw,24px);color:var(--gold);text-decoration:none;margin:16px 0 6px;word-break:break-all}
-.lg2-small{font-size:12.5px !important}
-.lg2-footer{border-top:1px solid var(--border);background:var(--surface);padding:22px 0}
-.lg2-footer p{color:var(--muted);font-size:13px;text-align:center}
-.lg2-footer a{color:var(--gold);text-decoration:none}
-@media (max-width:480px){.lg2-links .lg2-link{display:none}}
-`;

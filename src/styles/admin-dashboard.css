@@ -1,0 +1,97 @@
+/* Admin overview — layout only (components: organizer-ds.css). */
+.ds-page.ad-page { gap: 20px; }
+
+/* ── Hero: GMV pass + payout queue ── */
+.ad-page .ad-hero { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; }
+.ad-page .ad-pass { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 220px; min-height: 220px; overflow: hidden; border-radius: var(--ds-r-hero); background: var(--ds-ink); color: #fff; box-shadow: 0 30px 60px -36px rgba(15, 10, 24, .7); }
+.ad-page .ad-pass-main { display: grid; align-content: space-between; gap: 16px; min-width: 0; padding: 26px 28px; background: radial-gradient(120% 120% at 0% 0%, rgba(99, 32, 174, .55), transparent 60%); container-type: inline-size; }
+.ad-page .ad-pass-label { display: inline-flex; align-items: center; gap: 8px; color: var(--ds-lilac); font: 700 10.5px/14px var(--ds-mono); letter-spacing: .16em; text-transform: uppercase; }
+.ad-page .ad-pass-value { overflow: hidden; font: 900 min(84px, 14cqi)/.9 var(--ds-display); font-variant-numeric: tabular-nums; letter-spacing: .005em; text-overflow: ellipsis; white-space: nowrap; }
+.ad-page .ad-pass-foot { color: rgba(255, 255, 255, .7); font-size: 13.5px; }
+.ad-page .ad-pass-stub { position: relative; display: grid; align-content: center; justify-items: start; gap: 8px; padding: 24px; border-left: 2px dashed rgba(201, 178, 247, .4); background: linear-gradient(160deg, var(--ds-purple), var(--ds-purple-deep)); }
+.ad-page .ad-pass-stub::before, .ad-page .ad-pass-stub::after { content: ""; position: absolute; left: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--ds-paper); }
+.ad-page .ad-pass-stub::before { top: -12px; }
+.ad-page .ad-pass-stub::after { bottom: -12px; }
+.ad-page .ad-pass-stub strong { font: 900 44px/.9 var(--ds-display); font-variant-numeric: tabular-nums; }
+.ad-page .ad-pass-rate { padding: 4px 8px; border-radius: 6px; background: rgba(255, 255, 255, .14); font: 700 11px/1 var(--ds-mono); letter-spacing: .06em; }
+
+.ad-page .ad-queue { align-content: start; gap: 10px; }
+.ad-page .ad-queue-value { color: var(--ds-text); font: 900 40px/.95 var(--ds-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ad-page .ad-queue-meta { margin: 0 0 6px; color: var(--ds-text-2); font-size: 13.5px; line-height: 1.45; }
+.ad-page .ad-queue-meta b { color: var(--ds-text); }
+.ad-page .ad-queue.is-waiting { border-color: #F2D8A8; background: linear-gradient(170deg, var(--ds-warn-bg), var(--ds-surface) 60%); }
+.ad-page .ad-queue.is-waiting .ds-label { color: var(--ds-warn); }
+
+/* ── Stats + pipeline ── */
+.ad-page .ad-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ad-page .ad-pipe-bar { display: flex; gap: 2px; height: 10px; margin-top: 2px; overflow: hidden; border-radius: 999px; background: var(--ds-line-soft); }
+.ad-page .ad-pipe-bar i, .ad-page .ad-pipe-key i { display: block; }
+.ad-page .ad-pipe-bar i { min-width: 4px; }
+.ad-page .is-live { background: var(--ds-purple); }
+.ad-page .is-draft { background: var(--ds-lilac-mid); }
+.ad-page .is-ended { background: #D9D1E3; }
+.ad-page .ad-pipe-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; color: var(--ds-text-2); font-size: 12px; }
+.ad-page .ad-pipe-key li { display: inline-flex; align-items: center; gap: 6px; }
+.ad-page .ad-pipe-key i { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ── Work row ── */
+.ad-page .ad-work { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+.ad-page .ad-rank { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ad-page .ad-rank li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+.ad-page .ad-rank li + li { border-top: 1px dashed var(--ds-line); }
+.ad-page .ad-rank-no { color: var(--ds-text-3); font: 800 22px/1 var(--ds-display); }
+.ad-page .ad-rank li:first-child .ad-rank-no { color: var(--ds-purple); }
+.ad-page .ad-rank-main { display: grid; gap: 8px; min-width: 0; }
+.ad-page .ad-rank-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ad-page .ad-rank-top strong { min-width: 0; overflow: hidden; color: var(--ds-text); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.ad-page .ad-rank-money { flex: 0 0 auto; color: var(--ds-purple); font: 800 18px/1 var(--ds-display); font-variant-numeric: tabular-nums; }
+.ad-page .ad-rank-bar { height: 8px; overflow: hidden; border-radius: 999px; background: var(--ds-line-soft); }
+.ad-page .ad-rank-bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ds-purple); }
+.ad-page .ad-rank-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--ds-text-2); font-size: 12.5px; }
+.ad-page .ad-rank-meta .ds-stamp { margin-left: auto; }
+
+.ad-page .ad-feed-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.ad-page .ad-feed-list li { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
+.ad-page .ad-feed-list li + li { border-top: 1px dashed var(--ds-line); }
+.ad-page .ad-feed-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ds-good); box-shadow: 0 0 0 4px var(--ds-good-bg); }
+.ad-page .ad-feed-body { display: grid; gap: 3px; min-width: 0; }
+.ad-page .ad-feed-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.ad-page .ad-feed-top strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-page .ad-feed-amt { flex: 0 0 auto; color: var(--ds-text); font: 800 15px/1.2 var(--ds-display); }
+.ad-page .ad-feed-event { margin: 0; overflow: hidden; color: var(--ds-text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ad-page .ad-feed-sub { display: flex; justify-content: space-between; gap: 10px; margin: 0; color: var(--ds-text-3); font: 600 11px/1.3 var(--ds-mono); }
+.ad-page .ad-feed-sub span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Workspace tiles ── */
+.ad-page .ad-spaces { display: grid; gap: 14px; }
+.ad-page .ad-spaces-head { display: grid; gap: 4px; }
+.ad-page .ad-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+.ad-page .ad-tile { display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; align-items: center; gap: 12px; min-height: 68px; padding: 12px 14px; border: 1px solid var(--ds-line); border-radius: 14px; background: var(--ds-surface); color: var(--ds-text); text-align: left; cursor: pointer; transition: border-color .16s ease, transform .16s ease; }
+.ad-page .ad-tile:hover { border-color: var(--ds-purple); transform: translateY(-1px); }
+.ad-page .ad-tile > svg { color: var(--ds-text-3); }
+.ad-page .ad-tile:hover > svg { color: var(--ds-purple); }
+.ad-page .ad-tile-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: var(--ds-lilac-50); color: var(--ds-purple); }
+.ad-page .ad-tile-text { display: grid; gap: 2px; min-width: 0; }
+.ad-page .ad-tile-text strong { font: 700 14.5px/1.2 var(--ds-sans); }
+.ad-page .ad-tile-text small { overflow: hidden; color: var(--ds-text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1180px) {
+  .ad-page .ad-hero, .ad-page .ad-work { grid-template-columns: minmax(0, 1fr); }
+  .ad-page .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ad-page .ad-pass { grid-template-columns: minmax(0, 1fr); }
+  .ad-page .ad-pass-main { padding: 22px 20px; }
+  .ad-page .ad-pass-value { font-size: min(56px, 15cqi); }
+  .ad-page .ad-pass-stub { grid-template-columns: 1fr auto; align-items: center; padding: 18px 20px; border-top: 2px dashed rgba(201, 178, 247, .4); border-left: 0; }
+  .ad-page .ad-pass-stub .ad-pass-label { grid-column: 1 / -1; }
+  .ad-page .ad-pass-stub strong { font-size: 34px; }
+  .ad-page .ad-pass-stub::before, .ad-page .ad-pass-stub::after { top: -13px; bottom: auto; }
+  .ad-page .ad-pass-stub::before { left: -12px; }
+  .ad-page .ad-pass-stub::after { right: -12px; left: auto; }
+}
+@media (max-width: 480px) {
+  .ad-page .ad-stats { gap: 10px; }
+  .ad-page .ad-rank li { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+  .ad-page .ad-rank-no { font-size: 18px; }
+}

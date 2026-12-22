@@ -1,57 +1,48 @@
 /* ═══════════════════════════════════════════════════════════
-   AdminAmbassadors.jsx — Tictify 2026 Admin
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   AdminAmbassadors.jsx — Campus ambassadors (admin)
+   Built on the shared design system (components/OrganizerDS).
+   Frame
+     head          kicker · title
+     stats         waiting · approved · rejected · total
+     leaderboard   partners ranked: tickets · revenue · organizers · commission
+     toolbar       status tabs with counts
+     applications  application cards (who · campus · reach · motivation)
+     dialog        full application · approve / reject / revoke / reinstate
+   Load, leaderboard and action logic is unchanged.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Detail, Section } from "../../components/AdminDetails";
+import AdminPage from "../../components/AdminPage";
 import Icon from "../../components/Icon";
 import { Paged } from "../../components/Pagination";
-import { getToken, logout } from "../../services/authService";
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Icons (inline, dependency-free) ─────────────────────── */
-
-const NAV = [
-  { label: "Dashboard", path: "/admin/dashboard", icon: "grid" },
-  { label: "Events", path: "/admin/events", icon: "calendar" },
-  { label: "Organizers", path: "/admin/organizers", icon: "users" },
-  { label: "Withdrawals", path: "/admin/withdrawals", icon: "wallet" },
-  { label: "Installment plans", path: "/admin/installments", icon: "ticket" },
-  { label: "Analytics", path: "/admin/sales", icon: "bars" },
-  { label: "Daily reports", path: "/admin/daily-report", icon: "calendar" },
-  { label: "Paystack activity", path: "/admin/paystack-activity", icon: "wallet" },
-  { label: "Ambassadors", path: "/admin/ambassadors", icon: "graduation" },
-  {
-    label: "Affiliates",
-    path: "/admin/affiliates",
-    icon: (
-      <Icon name="percent" />
-    ),
-  },
-  { label: "Feedback", path: "/admin/feedback", icon: "mail" },
-  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
-];
+import { Empty, Panel, Stamp, Stat } from "../../components/OrganizerDS";
+import { getToken } from "../../services/authService";
+import { num } from "../../utils/organizerFormat";
+import "../../styles/admin-ambassadors.css";
 
 const STATUSES = ["ALL", "APPLIED", "APPROVED", "REJECTED", "REVOKED"];
+const STATUS_LABEL = { ALL: "All", APPLIED: "Waiting", APPROVED: "Approved", REJECTED: "Rejected", REVOKED: "Revoked" };
 
 const fmtNaira = (n) => `₦${Number(n || 0).toLocaleString()}`;
 
 const normStatus = (s) => (s || "APPLIED").toUpperCase();
 
+function initials(name) {
+  return (
+    String(name || "?")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w.charAt(0).toUpperCase())
+      .join("") || "?"
+  );
+}
+
 /* ══════════════════════════════════════════════════════════
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function AdminAmbassadors() {
-  injectStyles("tictify-admin-ambassadors-css", CSS);
   const navigate = useNavigate();
   const [ambassadors, setAmbassadors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -143,9 +134,6 @@ export default function AdminAmbassadors() {
     }
   }
 
-  if (loading) return <LoadingScreen />;
-  if (error) return <ErrorScreen error={error} onLogout={() => { logout(); navigate("/login"); }} />;
-
   const filtered = ambassadors.filter(
     (a) => statusFilter === "ALL" || normStatus(a.status) === statusFilter
   );
@@ -155,233 +143,187 @@ export default function AdminAmbassadors() {
     approved: ambassadors.filter((a) => normStatus(a.status) === "APPROVED").length,
     rejected: ambassadors.filter((a) => normStatus(a.status) === "REJECTED").length,
   };
+  const counts = ambassadors.reduce(
+    (c, a) => ({ ...c, [normStatus(a.status)]: (c[normStatus(a.status)] || 0) + 1 }),
+    { ALL: ambassadors.length },
+  );
 
   return (
-    <>
-      <Shell
-        active="/admin/ambassadors"
-        title="Campus Ambassadors"
-        subtitle="Review and approve Campus Partner applications"
-        navigate={navigate}
-        onLogout={() => { logout(); navigate("/login"); }}
-      >
-        {/* Stats Cards */}
-        <section className="aam-kpis">
-          <StatCard label="Applied" value={stats.applied} tone="gold" icon={"clock"} />
-          <StatCard label="Approved" value={stats.approved} tone="live" icon={"checkCircle"} />
-          <StatCard label="Rejected" value={stats.rejected} tone="danger" icon={"closeCircle"} />
-          <StatCard label="Total" value={ambassadors.length} tone="gold" icon={"graduation"} />
-        </section>
+    <AdminPage
+      active="/admin/ambassadors"
+      className="aam-page"
+      kicker="Community"
+      title="Campus ambassadors"
+      sub="Review Campus Partner applications and track what approved partners bring in."
+      loading={loading}
+      error={error}
+    >
+      <section className="ds-stats is-4" aria-label="Summary">
+        <Stat icon="clock" label="Waiting for review" value={num(stats.applied)} meta="New applications" tone={stats.applied ? "accent" : undefined} />
+        <Stat icon="checkCircle" label="Approved" value={num(stats.approved)} meta="Active partners" tone="good" />
+        <Stat icon="closeCircle" label="Rejected" value={num(stats.rejected)} meta="Not taken forward" />
+        <Stat icon="graduation" label="Total" value={num(ambassadors.length)} meta="All applications" />
+      </section>
 
-        {/* Success Message */}
-        {successMessage && (
-          <div className="aam-success">
-            <span>{successMessage}</span>
-            <button className="aam-success-close" onClick={() => setSuccessMessage("")}>×</button>
+      {successMessage && (
+        <p className="ds-alert is-good aam-success" role="status">
+          <Icon name="checkCircle" size={16} />
+          <span>{successMessage}</span>
+          <button type="button" className="aam-success-close" onClick={() => setSuccessMessage("")} aria-label="Dismiss">
+            <Icon name="x" size={14} />
+          </button>
+        </p>
+      )}
+
+      {/* Partner leaderboard */}
+      <Panel label={<><Icon name="trophy" size={13} /> Leaderboard</>} title="Partner leaderboard" meta="What each partner's invite code has brought in." className="adm-table-panel aam-lb">
+        {leaders.length === 0 ? (
+          <Empty icon="trophy" title="No approved partners yet">Approve an application to start the board.</Empty>
+        ) : (
+          <div className="ds-table-wrap">
+            <table className="ds-table aam-lb-table">
+              <thead>
+                <tr>
+                  <th>Partner</th>
+                  <th className="is-end">Tickets</th>
+                  <th className="is-end">Revenue</th>
+                  <th className="is-end">Organizers</th>
+                  <th className="is-end">Commission</th>
+                  <th className="is-end"><span className="ds-sr">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {leaders.map((l, i) => (
+                  <tr key={l.id} className={l.status === "REVOKED" ? "is-revoked" : ""}>
+                    <td data-label="Partner" className="is-primary">
+                      <span className="aam-who">
+                        <span className={`aam-rank ${i < 3 ? `is-${i + 1}` : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+                        <span>
+                          {l.fullName || "Partner"}
+                          {l.status === "REVOKED" && <> <Stamp status="REVOKED" /></>}
+                          <span className="ds-cell-sub">
+                            {l.university || "—"}
+                            {l.inviteCode && <> · <code className="aam-code">{l.inviteCode}</code></>}
+                          </span>
+                        </span>
+                      </span>
+                    </td>
+                    <td data-label="Tickets" className="is-end">{Number(l.ticketsSold || 0).toLocaleString()}</td>
+                    <td data-label="Revenue" className="is-end">{fmtNaira(l.revenue)}</td>
+                    <td data-label="Organizers" className="is-end">{Number(l.organizersOnboarded || 0).toLocaleString()}</td>
+                    <td data-label="Commission" className="is-end"><strong>{fmtNaira(l.commissionEarned)}</strong></td>
+                    <td data-label="Actions" className="is-end">
+                      <div className="adm-row-actions">
+                        {l.status === "APPROVED" ? (
+                          <button
+                            type="button"
+                            className="adm-mini is-danger"
+                            disabled={processingId === l.id}
+                            onClick={() => confirmRevoke(l.id)}
+                          >
+                            {processingId === l.id ? "…" : "Revoke"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="adm-mini is-good"
+                            disabled={processingId === l.id}
+                            onClick={() => handleAction(l.id, "reinstate")}
+                          >
+                            {processingId === l.id ? "…" : "Reinstate"}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
+      </Panel>
 
-        {/* Partner leaderboard */}
-        <section className="aam-lb">
-          <h2 className="aam-lb-title">Partner leaderboard</h2>
-          {leaders.length === 0 ? (
-            <p className="aam-lb-empty">No approved partners yet.</p>
-          ) : (
-            <div className="aam-lb-rows">
-              {leaders.map((l, i) => (
-                <div
-                  key={l.id}
-                  className={`aam-lb-row ${l.status === "REVOKED" ? "is-revoked" : ""}`}
-                >
-                  <span
-                    className={`aam-lb-rank ${
-                      i === 0
-                        ? "is-1"
-                        : i === 1
-                          ? "is-2"
-                          : i === 2
-                            ? "is-3"
-                            : ""
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
+      {/* Filter */}
+      <div className="adm-toolbar">
+        <h2 className="aam-section-title">Applications</h2>
+        <div className="adm-tabs" role="tablist" aria-label="Filter by status">
+          {STATUSES.map((status) => (
+            <button type="button" role="tab" key={status} aria-selected={statusFilter === status} className={statusFilter === status ? "is-active" : ""} onClick={() => setStatusFilter(status)}>
+              {STATUS_LABEL[status]}
+              <small>{num(counts[status] || 0)}</small>
+            </button>
+          ))}
+        </div>
+      </div>
 
-                  <div className="aam-lb-who">
-                    <span className="aam-lb-name">
-                      {l.fullName || "Partner"}
-                      {l.status === "REVOKED" && (
-                        <span className="aam-lb-revoked-badge">REVOKED</span>
-                      )}
+      {/* List */}
+      {filtered.length === 0 ? (
+        <Empty icon="graduation" title="No ambassador applications">Nothing with this status right now.</Empty>
+      ) : (
+        <Paged items={filtered} perPage={12} label="ambassadors" light>{(rows) => (
+          <div className="aam-grid">
+            {rows.map((amb) => {
+              const st = normStatus(amb.status);
+              return (
+                <article key={amb._id} className={`aam-card is-${st.toLowerCase()}`}>
+                  <button type="button" className="aam-card-hit" onClick={() => setSelected(amb)} aria-label={`Open application from ${amb.fullName || "applicant"}`} />
+                  <header className="aam-card-head">
+                    <span className="adm-avatar" aria-hidden="true">{initials(amb.fullName)}</span>
+                    <span className="aam-card-who">
+                      <strong>{amb.fullName || "Applicant"}</strong>
+                      <span>{amb.university || "—"}{amb.level ? ` · ${amb.level}` : ""}</span>
                     </span>
-                    <span className="aam-lb-uni">{l.university || "—"}</span>
-                    {l.inviteCode && (
-                      <span className="aam-code-badge">{l.inviteCode}</span>
-                    )}
-                  </div>
+                    <Stamp status={st}>{STATUS_LABEL[st]?.toLowerCase()}</Stamp>
+                  </header>
 
-                  <div className="aam-lb-stats">
-                    <div className="aam-lb-stat">
-                      <span className="aam-lb-num">
-                        {Number(l.ticketsSold || 0).toLocaleString()}
-                      </span>
-                      <span className="aam-lb-cap">Tickets</span>
-                    </div>
-                    <div className="aam-lb-stat">
-                      <span className="aam-lb-num">{fmtNaira(l.revenue)}</span>
-                      <span className="aam-lb-cap">Revenue</span>
-                    </div>
-                    <div className="aam-lb-stat">
-                      <span className="aam-lb-num">
-                        {Number(l.organizersOnboarded || 0).toLocaleString()}
-                      </span>
-                      <span className="aam-lb-cap">Organizers</span>
-                    </div>
-                    <div className="aam-lb-stat">
-                      <span className="aam-lb-num">
-                        {fmtNaira(l.commissionEarned)}
-                      </span>
-                      <span className="aam-lb-cap">Commission</span>
-                    </div>
-                  </div>
+                  <dl className="aam-reach">
+                    <div><dt>Organizers</dt><dd>{amb.organizersKnown ?? 0}</dd></div>
+                    <div><dt>Orgs</dt><dd>{amb.organizationsCount ?? 0}</dd></div>
+                    <div><dt>WhatsApp</dt><dd>{amb.whatsapp || "—"}</dd></div>
+                  </dl>
 
-                  <div className="aam-lb-actions">
-                    {l.status === "APPROVED" ? (
-                      <button
-                        className="aam-btn-danger aam-btn-sm"
-                        disabled={processingId === l.id}
-                        onClick={() => confirmRevoke(l.id)}
-                      >
-                        {processingId === l.id ? "..." : "Revoke"}
-                      </button>
-                    ) : (
-                      <button
-                        className="aam-btn-gold-ghost aam-btn-sm"
-                        disabled={processingId === l.id}
-                        onClick={() => handleAction(l.id, "reinstate")}
-                      >
-                        {processingId === l.id ? "..." : "Reinstate"}
+                  {amb.motivation && <p className="aam-motivation">“{amb.motivation}”</p>}
+
+                  <footer className="aam-card-foot">
+                    {st === "APPROVED" && amb.inviteCode ? <code className="aam-code">{amb.inviteCode}</code> : <span />}
+                    {st === "APPLIED" && (
+                      <button type="button" className="adm-mini is-primary" onClick={() => setSelected(amb)}>
+                        Review
                       </button>
                     )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Filter */}
-        <section className="aam-filter">
-          <div className="aam-filter-label">Filter by Status</div>
-          <div className="aam-filter-btns">
-            {STATUSES.map((status) => (
-              <button
-                key={status}
-                className={`aam-filter-btn ${statusFilter === status ? "is-active" : ""}`}
-                onClick={() => setStatusFilter(status)}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* List */}
-        <section className="aam-list">
-          {filtered.length === 0 ? (
-            <div className="aam-empty">
-              <div className="aam-empty-icon"><Icon name="graduation" /></div>
-              <p className="aam-empty-text">No ambassador applications</p>
-            </div>
-          ) : (
-            <Paged items={filtered} perPage={12} label="ambassadors">{(rows) => (
-            <div className="aam-grid">
-              {rows.map((amb) => (
-                <div
-                  key={amb._id}
-                  className="aam-card"
-                  onClick={() => setSelected(amb)}
-                >
-                  <div className="aam-card-head">
-                    <div className="aam-card-who">
-                      <h4 className="aam-amb-name">{amb.fullName || "Applicant"}</h4>
-                      <p className="aam-amb-uni">{amb.university || "—"}</p>
-                    </div>
-                    <StatusBadge status={normStatus(amb.status)} />
-                  </div>
-
-                  <div className="aam-card-body">
-                    <div className="aam-info-row">
-                      <span className="aam-info-label">Level</span>
-                      <span>{amb.level || "—"}</span>
-                    </div>
-
-                    <div className="aam-info-row">
-                      <span className="aam-info-label">WhatsApp</span>
-                      <span className="aam-num">{amb.whatsapp || "—"}</span>
-                    </div>
-
-                    <div className="aam-info-row">
-                      <span className="aam-info-label">Organizers known</span>
-                      <span className="aam-num">{amb.organizersKnown ?? 0}</span>
-                    </div>
-
-                    <div className="aam-info-row">
-                      <span className="aam-info-label">Organizations</span>
-                      <span className="aam-num">{amb.organizationsCount ?? 0}</span>
-                    </div>
-
-                    {amb.motivation && (
-                      <p className="aam-motivation">“{amb.motivation}”</p>
-                    )}
-
-                    {normStatus(amb.status) === "APPROVED" && amb.inviteCode && (
-                      <span className="aam-code-badge">{amb.inviteCode}</span>
-                    )}
-                  </div>
-
-                  {normStatus(amb.status) === "APPLIED" && (
-                    <div className="aam-card-foot">
-                      <p className="aam-hint">Click to review</p>
-                    </div>
-                  )}
-
-                  {normStatus(amb.status) === "APPROVED" && (
-                    <div className="aam-card-actions">
+                    {st === "APPROVED" && (
                       <button
-                        className="aam-btn-danger aam-btn-sm"
+                        type="button"
+                        className="adm-mini is-danger"
                         disabled={processingId === amb._id}
                         onClick={(e) => {
                           e.stopPropagation();
                           confirmRevoke(amb._id);
                         }}
                       >
-                        {processingId === amb._id ? "..." : "Revoke"}
+                        {processingId === amb._id ? "…" : "Revoke"}
                       </button>
-                    </div>
-                  )}
-
-                  {normStatus(amb.status) === "REVOKED" && (
-                    <div className="aam-card-actions">
+                    )}
+                    {st === "REVOKED" && (
                       <button
-                        className="aam-btn-gold-ghost aam-btn-sm"
+                        type="button"
+                        className="adm-mini is-good"
                         disabled={processingId === amb._id}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleAction(amb._id, "reinstate");
                         }}
                       >
-                        {processingId === amb._id ? "..." : "Reinstate"}
+                        {processingId === amb._id ? "…" : "Reinstate"}
                       </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-            )}</Paged>
-          )}
-        </section>
-      </Shell>
+                    )}
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
+        )}</Paged>
+      )}
 
       {/* Modal */}
       {selected && (
@@ -395,111 +337,11 @@ export default function AdminAmbassadors() {
           isProcessing={processingId === selected._id}
         />
       )}
-    </>
+    </AdminPage>
   );
 }
 
-/* ================= APP SHELL ================= */
-
-function Shell({ active, title, subtitle, navigate, onLogout, children }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  const go = (path) => {
-    setMenuOpen(false);
-    navigate(path);
-  };
-
-  const navButtons = NAV.map((n) => (
-    <button
-      key={n.path}
-      className={`aam-nav-item ${active === n.path ? "is-active" : ""}`}
-      onClick={() => go(n.path)}
-    >
-      <Icon name={n.icon} />
-      <span>{n.label}</span>
-    </button>
-  ));
-
-  return (
-    <div className="aam-page">
-      <aside className="aam-sidebar">
-        <div className="aam-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-        <nav className="aam-nav">{navButtons}</nav>
-        <button className="aam-logout" onClick={onLogout}>
-          <Icon name="signOut" />
-          <span>Logout</span>
-        </button>
-      </aside>
-
-      <div className="aam-body">
-        <header className="aam-topbar">
-          <div className="aam-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-          <button
-            className={`aam-burger ${menuOpen ? "is-open" : ""}`}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </header>
-
-        <div className={`aam-drawer ${menuOpen ? "is-open" : ""}`}>
-          {navButtons}
-          <button className="aam-logout" onClick={onLogout}>
-            <Icon name="signOut" />
-            <span>Logout</span>
-          </button>
-        </div>
-
-        <div className="aam-content">
-          <header className="aam-phead">
-            <h1 className="aam-title">{title}</h1>
-            <p className="aam-subtitle">{subtitle}</p>
-          </header>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ================= COMPONENTS ================= */
-
-function StatCard({ label, value, tone, icon }) {
-  return (
-    <div className="aam-kpi">
-      <div className={`aam-kpi-icon is-${tone}`}><Icon name={icon} /></div>
-      <div className="aam-kpi-content">
-        <p className="aam-kpi-label">{label}</p>
-        <h3 className="aam-kpi-value">{value}</h3>
-      </div>
-    </div>
-  );
-}
-
-function StatusBadge({ status }) {
-  const badgeClass = {
-    APPLIED: "is-applied",
-    APPROVED: "is-approved",
-    REJECTED: "is-rejected",
-    REVOKED: "is-revoked",
-  };
-  return (
-    <span className={`aam-badge ${badgeClass[status] || "is-applied"}`}>
-      {status}
-    </span>
-  );
-}
+/* ================= DIALOG ================= */
 
 function AmbassadorModal({
   ambassador,
@@ -512,76 +354,77 @@ function AmbassadorModal({
 }) {
   const status = normStatus(ambassador.status);
   return (
-    <div className="aam-modal" onClick={onClose}>
-      <div className="aam-modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="aam-modal-head">
-          <h2 className="aam-modal-title">Review Ambassador Application</h2>
-          <button className="aam-modal-close" onClick={onClose} aria-label="Close">×</button>
-        </div>
+    <div className="ds-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="aam-modal-title">
+      <div className="ds-modal adm-dialog is-wide aam-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="adm-dialog-close" onClick={onClose} aria-label="Close">
+          <Icon name="x" size={18} />
+        </button>
 
-        <div className="aam-modal-body">
-          <Section title="Applicant">
-            <Detail label="Full Name" value={ambassador.fullName} highlight />
-            <Detail label="Email" value={ambassador.email} />
-            <Detail label="WhatsApp" value={ambassador.whatsapp} />
-            <Detail label="Status" value={status} />
-            <Detail
-              label="Applied"
-              value={
-                ambassador.createdAt
-                  ? new Date(ambassador.createdAt).toLocaleDateString()
-                  : "—"
-              }
-            />
-          </Section>
+        <header className="aam-modal-head">
+          <span className="adm-avatar is-lg" aria-hidden="true">{initials(ambassador.fullName)}</span>
+          <div>
+            <span className="ds-label">
+              Application · {ambassador.createdAt ? new Date(ambassador.createdAt).toLocaleDateString() : "—"}
+            </span>
+            <h3 id="aam-modal-title">{ambassador.fullName || "Applicant"}</h3>
+            <Stamp status={status}>{STATUS_LABEL[status]?.toLowerCase()}</Stamp>
+          </div>
+        </header>
 
-          <Section title="Campus">
-            <Detail label="University" value={ambassador.university} />
-            <Detail label="Department" value={ambassador.department} />
-            <Detail label="Level" value={ambassador.level} />
-            <Detail label="Organizers known" value={ambassador.organizersKnown ?? 0} />
-            <Detail label="Organizations" value={ambassador.organizationsCount ?? 0} />
-          </Section>
+        <Section title="Contact">
+          <Detail label="Email" value={ambassador.email} />
+          <Detail label="WhatsApp" value={ambassador.whatsapp} mono />
+        </Section>
 
-          {ambassador.socials && (
-            <Section title="Social Media">
-              <p className="aam-longtext">{ambassador.socials}</p>
-            </Section>
-          )}
+        <Section title="Campus & reach">
+          <Detail label="University" value={ambassador.university} wide />
+          <Detail label="Department" value={ambassador.department} />
+          <Detail label="Level" value={ambassador.level} />
+          <Detail label="Organizers known" value={ambassador.organizersKnown ?? 0} />
+          <Detail label="Organizations" value={ambassador.organizationsCount ?? 0} />
+        </Section>
 
-          <Section title="Motivation">
-            <p className="aam-longtext">{ambassador.motivation || "—"}</p>
-          </Section>
+        {ambassador.socials && (
+          <section className="adm-section">
+            <h4>Social media</h4>
+            <p className="aam-longtext">{ambassador.socials}</p>
+          </section>
+        )}
 
-          {status === "APPROVED" && ambassador.inviteCode && (
-            <Section title="Invite Code">
-              <Detail label="Code" value={ambassador.inviteCode} highlight />
-            </Section>
-          )}
-        </div>
+        <section className="adm-section">
+          <h4>Motivation</h4>
+          <blockquote className="aam-quote">{ambassador.motivation || "—"}</blockquote>
+        </section>
+
+        {status === "APPROVED" && ambassador.inviteCode && (
+          <div className="aam-invite">
+            <span>Invite code</span>
+            <code>{ambassador.inviteCode}</code>
+          </div>
+        )}
 
         <div className="aam-modal-foot">
-          <button className="aam-btn-ghost" onClick={onClose} disabled={isProcessing}>
+          <button type="button" className="ds-btn is-secondary" onClick={onClose} disabled={isProcessing}>
             Cancel
           </button>
           {status === "APPLIED" && (
             <>
-              <button className="aam-btn-danger" onClick={onReject} disabled={isProcessing}>
-                {isProcessing ? "..." : "Reject"}
+              <button type="button" className="ds-btn adm-btn-danger" onClick={onReject} disabled={isProcessing}>
+                {isProcessing ? "…" : "Reject"}
               </button>
-              <button className="aam-btn-gold" onClick={onApprove} disabled={isProcessing}>
-                {isProcessing ? "..." : "Approve"}
+              <button type="button" className="ds-btn is-primary" onClick={onApprove} disabled={isProcessing}>
+                {isProcessing ? "…" : "Approve"}
               </button>
             </>
           )}
           {status === "APPROVED" && (
-            <button className="aam-btn-danger" onClick={onRevoke} disabled={isProcessing}>
-              {isProcessing ? "..." : "Revoke"}
+            <button type="button" className="ds-btn adm-btn-danger" onClick={onRevoke} disabled={isProcessing}>
+              {isProcessing ? "…" : "Revoke"}
             </button>
           )}
           {status === "REVOKED" && (
-            <button className="aam-btn-gold-ghost" onClick={onReinstate} disabled={isProcessing}>
-              {isProcessing ? "..." : "Reinstate"}
+            <button type="button" className="ds-btn is-primary" onClick={onReinstate} disabled={isProcessing}>
+              {isProcessing ? "…" : "Reinstate"}
             </button>
           )}
         </div>
@@ -589,257 +432,3 @@ function AmbassadorModal({
     </div>
   );
 }
-
-function Section({ title, children }) {
-  return (
-    <div className="aam-section">
-      <h4 className="aam-section-title">{title}</h4>
-      {children}
-    </div>
-  );
-}
-
-function Detail({ label, value, highlight }) {
-  return (
-    <div className="aam-detail">
-      <span className="aam-detail-label">{label}</span>
-      <span className={`aam-detail-value ${highlight ? "is-highlight" : ""}`}>
-        {value === 0 ? "0" : value || "—"}
-      </span>
-    </div>
-  );
-}
-
-function LoadingScreen() {
-  injectStyles("tictify-admin-ambassadors-css", CSS);
-  return (
-    <div className="aam-loading">
-      <div className="aam-loading-top">
-        <div className="aam-spinner" />
-        <p>Loading…</p>
-      </div>
-      <div className="aam-skel-row">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="aam-skel" style={{ height: 92 }} />
-        ))}
-      </div>
-      <div className="aam-skel" style={{ height: 46, maxWidth: 420 }} />
-      <div className="aam-skel-row aam-skel-row-cards">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="aam-skel" style={{ height: 230 }} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ErrorScreen({ error, onLogout }) {
-  injectStyles("tictify-admin-ambassadors-css", CSS);
-  return (
-    <div className="aam-error">
-      <div className="aam-error-card">
-        <div className="aam-error-icon">!</div>
-        <h2>Something went wrong</h2>
-        <p>{error}</p>
-        <button className="aam-btn-gold" onClick={onLogout}>Login Again</button>
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button, input, select { font-family:var(--font-b); }
-
-@keyframes aam-spin { to { transform:rotate(360deg); } }
-@keyframes aam-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-@keyframes aam-fade { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-
-/* ── Shell ── */
-.aam-page { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.aam-sidebar { position:sticky; top:0; height:100svh; width:250px; flex:0 0 250px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:26px 14px 18px; overflow-y:auto; }
-.aam-mark { font-family:var(--font-h); font-weight:800; font-size:22px; letter-spacing:-.02em; color:var(--text); padding:0 12px 26px; }
-.aam-mark em { font-style:normal; color:var(--gold); }
-.aam-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
-.aam-nav-item { position:relative; display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; color:var(--muted); font-size:14px; font-weight:500; padding:11px 14px; border-radius:var(--r-sm); cursor:pointer; text-align:left; transition:color .2s, background .2s; }
-.aam-nav-item svg { width:18px; height:18px; flex:0 0 auto; }
-.aam-nav-item:hover { color:var(--text); background:var(--card); }
-.aam-nav-item.is-active { background:var(--gold-dim); color:var(--gold); font-weight:600; }
-.aam-nav-item.is-active::before { content:''; position:absolute; left:-14px; top:9px; bottom:9px; width:3px; border-radius:0 2px 2px 0; background:var(--gold); }
-.aam-logout { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; background:transparent; border:1px solid rgba(224,92,92,.4); color:var(--danger); font-size:14px; font-weight:600; padding:11px 14px; border-radius:999px; cursor:pointer; transition:background .2s, border-color .2s; }
-.aam-logout:hover { background:rgba(224,92,92,.1); border-color:var(--danger); }
-.aam-logout svg { width:16px; height:16px; }
-.aam-body { flex:1; min-width:0; display:flex; flex-direction:column; }
-.aam-topbar { display:none; }
-.aam-drawer { display:none; }
-.aam-content { width:100%; max-width:1280px; margin:0 auto; padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:clamp(20px,3vw,28px); }
-.aam-title { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,3.2vw,34px); letter-spacing:-.02em; line-height:1.1; }
-.aam-subtitle { color:var(--muted); font-size:14px; margin-top:6px; }
-
-/* ── KPI ── */
-.aam-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.aam-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.4vw,22px); display:flex; gap:14px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:aam-fade .4s ease both; }
-.aam-kpi:hover { transform:translateY(-3px); border-color:var(--border-h); }
-.aam-kpi-icon { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex:0 0 auto; }
-.aam-kpi-icon svg { width:18px; height:18px; }
-.aam-kpi-icon.is-gold { background:var(--gold-dim); color:var(--gold); }
-.aam-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
-.aam-kpi-icon.is-danger { background:rgba(224,92,92,.12); color:var(--danger); }
-.aam-kpi-content { min-width:0; }
-.aam-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.aam-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,24px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
-
-/* ── Success alert ── */
-.aam-success { background:rgba(107,240,160,.1); border:1px solid rgba(107,240,160,.4); color:var(--live); padding:13px 18px; border-radius:var(--r-sm); display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:600; font-size:14px; animation:aam-fade .3s ease; }
-.aam-success-close { background:none; border:none; color:var(--live); font-size:20px; cursor:pointer; line-height:1; }
-
-/* ── Filter ── */
-.aam-filter { display:flex; flex-direction:column; gap:10px; }
-.aam-filter-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.aam-filter-btns { display:flex; gap:8px; flex-wrap:wrap; }
-.aam-filter-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:12.5px; font-weight:600; letter-spacing:.04em; transition:color .2s, background .2s, border-color .2s; }
-.aam-filter-btn:hover { color:var(--text); border-color:var(--border-h); }
-.aam-filter-btn.is-active { background:#6320AE; border-color:#6320AE; color:#fff; }
-
-/* ── Cards ── */
-.aam-list { min-height:200px; }
-.aam-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.aam-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; display:flex; flex-direction:column; transition:transform .25s, border-color .25s; animation:aam-fade .4s ease both; overflow:hidden; }
-.aam-card:hover { transform:translateY(-3px); border-color:rgba(201,178,247,.4); }
-.aam-card-head { padding:18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-.aam-card-who { min-width:0; }
-.aam-amb-name { font-family:var(--font-h); font-size:15px; font-weight:700; overflow-wrap:anywhere; }
-.aam-amb-uni { font-size:12.5px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
-.aam-card-body { padding:18px; display:flex; flex-direction:column; gap:10px; flex:1; }
-.aam-info-row { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; }
-.aam-info-label { color:var(--muted); }
-.aam-num { font-variant-numeric:tabular-nums; }
-.aam-motivation { color:var(--muted); font-size:13px; line-height:1.6; font-style:italic; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.aam-code-badge { align-self:flex-start; margin-top:4px; font-family:ui-monospace, monospace; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold); background:var(--gold-dim); border:1px dashed rgba(201,178,247,.45); border-radius:8px; padding:5px 10px; }
-.aam-card-foot { padding:12px; border-top:1px solid var(--border); text-align:center; background:var(--gold-dim); }
-.aam-hint { font-size:12px; color:var(--gold); font-weight:600; }
-
-/* ── Badges ── */
-.aam-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
-.aam-badge.is-applied { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(201,178,247,.35); }
-.aam-badge.is-approved { background:var(--live); color:#0F0A18; }
-.aam-badge.is-rejected { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
-.aam-badge.is-revoked { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
-
-/* ── Card actions (revoke / reinstate) ── */
-.aam-card-actions { padding:12px 18px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; }
-.aam-btn-sm { padding:8px 16px !important; font-size:12.5px !important; }
-.aam-btn-gold-ghost { background:transparent; border:1px solid rgba(201,178,247,.45); color:var(--gold); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s, border-color .2s; }
-.aam-btn-gold-ghost:hover:not(:disabled) { background:var(--gold-dim); border-color:var(--gold); }
-.aam-btn-gold-ghost:disabled { opacity:.5; cursor:not-allowed; }
-
-/* ── Partner leaderboard ── */
-.aam-lb { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.6vw,24px); animation:aam-fade .4s ease both; }
-.aam-lb-title { font-family:var(--font-h); font-weight:700; font-size:clamp(16px,2vw,19px); letter-spacing:-.01em; margin-bottom:16px; }
-.aam-lb-empty { color:var(--muted); font-size:14px; padding:8px 0; }
-.aam-lb-rows { display:flex; flex-direction:column; gap:8px; }
-.aam-lb-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:13px 15px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); transition:border-color .2s; }
-.aam-lb-row:hover { border-color:var(--border-h); }
-.aam-lb-row.is-revoked { opacity:.55; }
-.aam-lb-rank { flex:0 0 auto; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-family:var(--font-h); font-weight:800; font-size:13px; background:rgba(255,255,255,.05); border:1px solid var(--border); color:var(--muted); font-variant-numeric:tabular-nums; }
-.aam-lb-rank.is-1 { background:#6320AE; border-color:#6320AE; color:#fff; box-shadow:0 0 14px var(--gold-glo); }
-.aam-lb-rank.is-2 { background:rgba(220,224,232,.85); border-color:rgba(220,224,232,.85); color:#0F0A18; }
-.aam-lb-rank.is-3 { background:rgba(205,140,90,.85); border-color:rgba(205,140,90,.85); color:#0F0A18; }
-.aam-lb-who { display:flex; flex-direction:column; gap:3px; min-width:140px; flex:1 1 160px; }
-.aam-lb-name { font-family:var(--font-h); font-weight:700; font-size:14px; overflow-wrap:anywhere; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.aam-lb-revoked-badge { font-family:var(--font-b); font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--danger); background:rgba(224,92,92,.15); border:1px solid rgba(224,92,92,.35); border-radius:999px; padding:2px 8px; white-space:nowrap; }
-.aam-lb-uni { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
-.aam-lb-who .aam-code-badge { margin-top:2px; }
-.aam-lb-stats { display:flex; gap:clamp(12px,2vw,26px); flex-wrap:wrap; flex:2 1 260px; }
-.aam-lb-stat { display:flex; flex-direction:column; gap:2px; min-width:64px; }
-.aam-lb-num { font-family:var(--font-h); font-weight:700; font-size:14px; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.aam-lb-cap { font-size:12px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
-.aam-lb-actions { flex:0 0 auto; margin-left:auto; }
-
-/* ── Empty state ── */
-.aam-empty { padding:64px 20px; text-align:center; }
-.aam-empty-icon { width:52px; height:52px; border-radius:16px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; margin:0 auto 16px; }
-.aam-empty-icon svg { width:24px; height:24px; }
-.aam-empty-text { color:var(--muted); font-size:14px; }
-
-/* ── Modal ── */
-.aam-modal { position:fixed; inset:0; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:clamp(12px,3vw,24px); }
-.aam-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); width:min(100%,560px); max-height:90svh; overflow-y:auto; box-shadow:0 32px 80px rgba(0,0,0,.55); animation:aam-fade .3s ease; }
-.aam-modal-head { padding:clamp(18px,3vw,24px); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:0; background:var(--surface); z-index:1; }
-.aam-modal-title { font-family:var(--font-h); font-weight:700; font-size:clamp(16px,2.4vw,19px); }
-.aam-modal-close { background:var(--card); border:1px solid var(--border); color:var(--text); width:34px; height:34px; border-radius:50%; font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto; transition:border-color .2s; }
-.aam-modal-close:hover { border-color:var(--border-h); }
-.aam-modal-body { padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:22px; }
-.aam-section { display:flex; flex-direction:column; gap:6px; }
-.aam-section-title { font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
-.aam-detail { display:flex; justify-content:space-between; gap:12px; font-size:14px; padding:8px 0; border-bottom:1px solid var(--border); }
-.aam-detail:last-child { border-bottom:none; }
-.aam-detail-label { color:var(--muted); }
-.aam-detail-value { font-weight:500; text-align:right; overflow-wrap:anywhere; }
-.aam-detail-value.is-highlight { font-family:var(--font-h); color:var(--gold); font-weight:700; }
-.aam-longtext { color:var(--text); font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px 16px; }
-.aam-modal-foot { padding:clamp(18px,3vw,24px); border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; position:sticky; bottom:0; background:var(--surface); }
-.aam-btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:600; font-size:13.5px; transition:border-color .2s; }
-.aam-btn-ghost:hover:not(:disabled) { border-color:var(--border-h); }
-.aam-btn-danger { background:rgba(224,92,92,.12); border:1px solid rgba(224,92,92,.45); color:var(--danger); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s; }
-.aam-btn-danger:hover:not(:disabled) { background:rgba(224,92,92,.22); }
-.aam-btn-gold { background:#6320AE; border:none; color:#fff; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
-.aam-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-.aam-btn-ghost:disabled, .aam-btn-danger:disabled, .aam-btn-gold:disabled { opacity:.5; cursor:not-allowed; }
-
-/* ── Loading / skeleton ── */
-.aam-loading { min-height:100svh; background:var(--bg); color:var(--text); padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:18px; max-width:1280px; margin:0 auto; font-family:var(--font-b); }
-.aam-loading-top { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:14px; }
-.aam-spinner { width:22px; height:22px; border:2.5px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:aam-spin .9s linear infinite; }
-.aam-skel { border:1px solid var(--border); border-radius:var(--r); background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 45%,rgba(255,255,255,.04) 65%); background-size:200% 100%; animation:aam-shimmer 1.3s linear infinite; }
-.aam-skel-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:16px; }
-.aam-skel-row-cards { grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); }
-
-/* ── Error ── */
-.aam-error { min-height:100svh; background:var(--bg); display:grid; place-items:center; padding:20px; font-family:var(--font-b); }
-.aam-error-card { width:min(100%,420px); background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,5vw,40px); text-align:center; animation:aam-fade .35s ease; }
-.aam-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
-.aam-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
-.aam-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width:1023px) {
-  .aam-page { flex-direction:column; }
-  .aam-sidebar { display:none; }
-  .aam-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-  .aam-topbar .aam-mark { padding:0; font-size:19px; }
-  .aam-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
-  .aam-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
-  .aam-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-  .aam-burger.is-open span:nth-child(2) { opacity:0; }
-  .aam-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .aam-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
-  .aam-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-  .aam-drawer .aam-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
-  .aam-drawer .aam-nav-item.is-active::before { left:0; }
-  .aam-drawer .aam-logout { margin-top:22px; }
-}
-@media (max-width:480px) {
-  .aam-modal { padding:10px; align-items:flex-end; }
-  .aam-modal-card { max-height:94svh; }
-  .aam-modal-foot { justify-content:stretch; }
-  .aam-modal-foot button { flex:1; }
-  .aam-filter-btn { flex:1 1 auto; text-align:center; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;

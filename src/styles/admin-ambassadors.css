@@ -1,0 +1,60 @@
+/* Campus ambassadors (admin) — leaderboard, application cards, dialog */
+.aam-page .aam-success { align-items: center; margin: 0; }
+.aam-page .aam-success > span { flex: 1 1 auto; }
+.aam-page .aam-success-close { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.aam-page .aam-success-close:hover { background: rgba(0, 0, 0, .06); }
+
+.aam-page .aam-code { display: inline-block; padding: 3px 7px; border-radius: 6px; background: var(--ds-ink); color: var(--ds-lilac); font: 700 11.5px/1.2 var(--ds-mono); letter-spacing: .08em; }
+
+/* Leaderboard */
+.aam-page .aam-who { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.aam-page .aam-who > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.aam-page .aam-rank { flex: 0 0 auto; width: 30px; color: var(--ds-text-3); font: 900 22px/1 var(--ds-display); }
+.aam-page .aam-rank.is-1 { color: var(--ds-purple); }
+.aam-page .aam-rank.is-2, .aam-page .aam-rank.is-3 { color: #9C6FE0; }
+.aam-page .aam-lb-table td.is-end { white-space: nowrap; }
+.aam-page .aam-lb-table tr.is-revoked td { color: var(--ds-text-3); }
+.aam-page .aam-lb-table tr.is-revoked .aam-code { opacity: .5; text-decoration: line-through; }
+
+/* Applications */
+.aam-page .aam-section-title { margin: 0; font: 900 26px/1 var(--ds-display); text-transform: uppercase; }
+.aam-page .aam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.aam-page .aam-card { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--ds-line); border-radius: var(--ds-r-card, 18px); background: var(--ds-surface); transition: border-color .16s ease, box-shadow .16s ease; }
+.aam-page .aam-card:hover { border-color: #D3BEF2; box-shadow: 0 12px 30px rgba(99, 32, 174, .08); }
+.aam-page .aam-card.is-applied { border-top: 4px solid var(--ds-purple); }
+.aam-page .aam-card-hit { position: absolute; inset: 0; z-index: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.aam-page .aam-card-hit:focus-visible { outline: 2px solid var(--ds-purple); outline-offset: 2px; }
+.aam-page .aam-card > :not(.aam-card-hit) { position: relative; z-index: 1; pointer-events: none; }
+.aam-page .aam-card button:not(.aam-card-hit) { pointer-events: auto; }
+.aam-page .aam-card-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.aam-page .aam-card-who { display: grid; flex: 1 1 auto; gap: 4px; min-width: 0; }
+.aam-page .aam-card-who strong { font-size: 15.5px; overflow-wrap: anywhere; }
+.aam-page .aam-card-who span { color: var(--ds-text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.aam-page .aam-reach { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-line); }
+.aam-page .aam-reach > div { display: grid; gap: 5px; min-width: 0; padding: 9px 10px; background: #FBF9FD; }
+.aam-page .aam-reach dt { color: var(--ds-text-3); font: 700 9.5px/1.1 var(--ds-mono); letter-spacing: .1em; text-transform: uppercase; }
+.aam-page .aam-reach dd { margin: 0; font: 800 14px/1.1 var(--ds-sans); overflow-wrap: anywhere; }
+.aam-page .aam-motivation { display: -webkit-box; margin: 0; overflow: hidden; color: var(--ds-text-2); font-size: 13.5px; font-style: italic; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.aam-page .aam-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px dashed var(--ds-line); }
+.aam-page .aam-card-foot:has(> span:only-child) { display: none; }
+
+/* Dialog */
+.aam-page .aam-modal { gap: 16px; }
+.aam-page .aam-modal-head { display: flex; align-items: center; gap: 16px; padding-right: 44px; }
+.aam-page .aam-modal-head > div { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.aam-page .aam-modal-head h3 { overflow-wrap: anywhere; }
+.aam-page .aam-longtext { margin: 0; padding: 12px 14px; border: 1px solid var(--ds-line); border-radius: 12px; color: var(--ds-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.aam-page .aam-quote { margin: 0; padding: 14px 16px; border-left: 4px solid var(--ds-lilac); border-radius: 0 12px 12px 0; background: #FBF9FD; color: var(--ds-text); font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aam-page .aam-invite { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--ds-ink); }
+.aam-page .aam-invite span { color: rgba(255, 255, 255, .6); font: 700 10.5px/1 var(--ds-mono); letter-spacing: .14em; text-transform: uppercase; }
+.aam-page .aam-invite code { color: var(--ds-lilac); font: 900 24px/1 var(--ds-display); letter-spacing: .08em; }
+.aam-page .aam-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.aam-page .aam-modal-foot .ds-btn { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .aam-page .aam-reach { grid-template-columns: 1fr 1fr; }
+  .aam-page .aam-reach > div:last-child { grid-column: 1 / -1; }
+  .aam-page .aam-modal-head { align-items: flex-start; }
+  .aam-page .aam-modal-head .adm-avatar { width: 48px; height: 48px; font-size: 20px; }
+  .aam-page .aam-modal-foot .ds-btn { flex: 1 1 0; }
+}

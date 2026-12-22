@@ -1,8 +1,47 @@
+/* ═══════════════════════════════════════════════════════════
+   InstallmentPlan.jsx — a reserved ticket, part-paid.
+   Purple head with the plan status, paper body with what's paid,
+   what's left (meter), the deadline, and the pay-now form.
+   Fetch / pay logic is unchanged. Styles: styles/installment-plan.css
+═══════════════════════════════════════════════════════════ */
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import Icon from "../components/Icon";
+import { PubLoading, PubPage, PubStatus, Skel } from "../components/PublicDS";
+import "../styles/installment-plan.css";
 
 function money(value) {
   return `₦${Number(value || 0).toLocaleString()}`;
+}
+
+const STATUS_TEXT = {
+  RESERVED: "Reserved",
+  PARTIALLY_PAID: "Part paid",
+  PAID: "Paid in full",
+  REFUNDED: "Refunded",
+  EXPIRED: "Expired",
+};
+
+function PlanSkeleton() {
+  return (
+    <PubLoading label="Loading your reservation…" className="ipx-wrap">
+      <div className="ipx-ticket">
+        <div className="ipx-head"><Skel w={180} h={12} style={{ opacity: .5 }} /></div>
+        <div className="ipx-body">
+          <Skel paper w="70%" h={44} />
+          <Skel paper w="45%" h={16} style={{ marginTop: 12 }} />
+          <Skel paper w="100%" h={10} r={99} style={{ marginTop: 28 }} />
+          <div className="ipx-facts">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i}><Skel paper w={70} h={10} /><Skel paper w="70%" h={20} style={{ marginTop: 8 }} /></div>
+            ))}
+          </div>
+          <Skel paper w="100%" h={56} r={12} style={{ marginTop: 22 }} />
+          <Skel paper w="100%" h={58} r={14} style={{ marginTop: 14 }} />
+        </div>
+      </div>
+    </PubLoading>
+  );
 }
 
 export default function InstallmentPlan() {
@@ -13,16 +52,6 @@ export default function InstallmentPlan() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const id = "tictify-installment-plan-css";
-    if (document.getElementById(id)) return;
-    const style = document.createElement("style");
-    style.id = id;
-    style.textContent = CSS;
-    document.head.appendChild(style);
-  }, []);
-
   useEffect(() => {
     let active = true;
     fetch(`${import.meta.env.VITE_API_URL}/api/installments/${token}`)
@@ -71,86 +100,119 @@ export default function InstallmentPlan() {
     }
   }
 
-  if (loading) return <main className="ip-page"><section className="ip-card"><p>Loading your reservation…</p></section></main>;
-  if (error && !plan) return <main className="ip-page"><section className="ip-card"><h1>Reservation unavailable</h1><p>{error}</p></section></main>;
+  if (loading) return <PubPage className="ipx-page"><PlanSkeleton /></PubPage>;
+  if (error && !plan) {
+    return (
+      <PubPage className="ipx-page">
+        <div className="ipx-wrap">
+          <PubStatus
+            tone="bad"
+            kicker="Installments"
+            title="Reservation unavailable"
+            actions={
+              <button type="button" className="tk-btn tk-btn--ink" onClick={() => navigate("/my-tickets")}>
+                Find my tickets
+              </button>
+            }
+          >
+            {error}
+          </PubStatus>
+        </div>
+      </PubPage>
+    );
+  }
 
   const paid = plan.status === "PAID";
   const refunded = plan.status === "REFUNDED";
   const expired = plan.status === "EXPIRED";
   const inactive = !["RESERVED", "PARTIALLY_PAID"].includes(plan.status);
 
+  const total = Number(plan.amountPaid || 0) + Number(plan.amountRemaining || 0);
+  const paidPct = total > 0 ? Math.min(100, Math.round((Number(plan.amountPaid || 0) / total) * 100)) : 0;
+  const tone = paid ? "is-good" : refunded || expired ? "is-off" : "is-live";
+
   return (
-    <main className="ip-page">
-      <section className="ip-card">
-        <p className="ip-kicker">Tictify · Installment reservation</p>
-        <h1>{paid ? "Your ticket is ready" : refunded ? "Reservation refunded" : expired ? "Reservation expired" : "Complete your ticket payment"}</h1>
-        <p className="ip-sub">{plan.eventTitle}</p>
+    <PubPage className="ipx-page">
+      <div className="ipx-wrap">
+        <article className={`ipx-ticket ${tone}`}>
+          <div className="ipx-head">
+            <span className="tk-mono">Installment reservation</span>
+            <span className="ipx-chip tk-mono">{STATUS_TEXT[plan.status] || plan.status.replaceAll("_", " ")}</span>
+          </div>
+          <div className="ipx-body">
+            <h1 className="ipx-title tk-display">
+              {paid ? "Your ticket is ready" : refunded ? "Reservation refunded" : expired ? "Reservation expired" : "Complete your payment"}
+            </h1>
+            <p className="ipx-event">{plan.eventTitle}</p>
+            <p className="ipx-holder tk-mono">
+              <span>{plan.ticketType} × {plan.quantity}</span>
+              <span>{plan.name} · {plan.email}</span>
+            </p>
 
-        <div className="ip-event">
-          <strong>{plan.ticketType} × {plan.quantity}</strong>
-          <span>{plan.name} · {plan.email}</span>
-        </div>
+            <div className="ipx-meter">
+              <div className="ipx-meter-top tk-mono">
+                <span>Paid {paidPct}%</span>
+                <span>{money(total)} total</span>
+              </div>
+              <div
+                className="ipx-track"
+                role="progressbar"
+                aria-label="Amount paid"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={paidPct}
+              >
+                <span style={{ width: `${Math.max(paidPct, 2)}%` }} />
+              </div>
+            </div>
 
-        <div className="ip-grid">
-          <div><span>Paid</span><strong>{money(plan.amountPaid)}</strong></div>
-          <div><span>Remaining</span><strong>{money(plan.amountRemaining)}</strong></div>
-          <div><span>Status</span><strong>{plan.status.replaceAll("_", " ")}</strong></div>
-          <div><span>Complete by</span><strong>{dueLabel}</strong></div>
-        </div>
+            <dl className="ipx-facts">
+              <div><dt className="tk-mono">Paid</dt><dd>{money(plan.amountPaid)}</dd></div>
+              <div><dt className="tk-mono">Remaining</dt><dd className={paid ? "" : "is-strong"}>{money(plan.amountRemaining)}</dd></div>
+              <div className="is-wide"><dt className="tk-mono">Complete by</dt><dd>{dueLabel}</dd></div>
+            </dl>
 
-        {paid ? (
-          <>
-            <p className="ip-message">Your QR ticket has been issued and sent to your email.</p>
-            <button className="ip-button" onClick={() => navigate(`/success/${plan.reference}`)}>View ticket</button>
-          </>
-        ) : refunded ? (
-          <p className="ip-message">This reservation expired before completion. A full refund has been issued to your original payment method.</p>
-        ) : inactive ? (
-          <p className="ip-message">This reservation is no longer active. If a refund is pending, it will be sent to your original payment method.</p>
-        ) : (
-          <>
-            <label className="ip-label" htmlFor="ip-amount">Amount to pay now</label>
-            <input
-              id="ip-amount"
-              className="ip-input"
-              type="number"
-              min="1"
-              max={plan.amountRemaining}
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-            <p className="ip-help">You can pay the full remaining balance or make another part payment. Payment processing fees are shown by Paystack.</p>
-            {error && <p className="ip-error">{error}</p>}
-            <button className="ip-button" disabled={processing} onClick={payBalance}>
-              {processing ? "Opening secure payment…" : `Pay ${money(amount || plan.amountRemaining)}`}
-            </button>
-          </>
-        )}
-        <p className="ip-reference">Reference: {plan.reference}</p>
-      </section>
-    </main>
+            {paid ? (
+              <>
+                <p className="tk-alert tk-alert--ok">Your QR ticket has been issued and sent to your email.</p>
+                <button type="button" className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block" onClick={() => navigate(`/success/${plan.reference}`)}>
+                  View ticket <Icon name="arrowRight" />
+                </button>
+              </>
+            ) : refunded ? (
+              <p className="tk-alert tk-alert--info">This reservation expired before completion. A full refund has been issued to your original payment method.</p>
+            ) : inactive ? (
+              <p className="tk-alert tk-alert--info">This reservation is no longer active. If a refund is pending, it will be sent to your original payment method.</p>
+            ) : (
+              <div className="ipx-pay">
+                <div className="tk-field">
+                  <label className="tk-field__label" htmlFor="ip-amount">Amount to pay now</label>
+                  <div className="ipx-amount">
+                    <span aria-hidden="true">₦</span>
+                    <input
+                      id="ip-amount"
+                      className="tk-input"
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max={plan.amountRemaining}
+                      value={amount}
+                      onChange={(event) => setAmount(event.target.value)}
+                      aria-describedby="ip-amount-help"
+                    />
+                  </div>
+                  <p className="tk-hint" id="ip-amount-help">You can pay the full remaining balance or make another part payment. Payment processing fees are shown by Paystack.</p>
+                </div>
+                {error && <p className="tk-alert tk-alert--err" role="alert">{error}</p>}
+                <button type="button" className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block" disabled={processing} onClick={payBalance}>
+                  {processing ? "Opening secure payment…" : <>Pay {money(amount || plan.amountRemaining)} <Icon name="arrowRight" /></>}
+                </button>
+              </div>
+            )}
+            <p className="ipx-ref tk-mono"><span>Reference</span><span>{plan.reference}</span></p>
+          </div>
+        </article>
+      </div>
+    </PubPage>
   );
 }
-
-const CSS = `
-.ip-page { min-height:100vh; display:grid; place-items:center; padding:28px 16px; background:#0F0A18; color:#F5F1FB; font-family:'Inter Tight', sans-serif; }
-.ip-card { width:min(100%, 560px); padding:clamp(24px,5vw,44px); border:1px solid rgba(255,255,255,.1); border-radius:24px; background:#150F22; box-shadow:0 24px 80px rgba(0,0,0,.3); }
-.ip-kicker { color:#C9B2F7; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-.ip-card h1 { margin-top:12px; font:700 clamp(26px,5vw,38px)/1.1 'Inter Tight', sans-serif; }
-.ip-sub { margin-top:10px; color:#C2B8D4; font-size:15px; }
-.ip-event { display:grid; gap:5px; margin:28px 0 20px; padding:16px; border-left:3px solid #C9B2F7; background:rgba(255,255,255,.04); }
-.ip-event span, .ip-help, .ip-message, .ip-reference { color:#C2B8D4; font-size:13px; line-height:1.6; }
-.ip-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:24px; }
-.ip-grid div { display:grid; gap:5px; padding:13px; border:1px solid rgba(255,255,255,.08); border-radius:12px; }
-.ip-grid span, .ip-label { color:#C2B8D4; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
-.ip-grid strong { color:#C9B2F7; font-size:15px; }
-.ip-label { display:block; margin-bottom:8px; }
-.ip-input { width:100%; padding:14px 15px; border:1px solid rgba(255,255,255,.16); border-radius:12px; background:#0F0A18; color:#F5F1FB; font-size:17px; }
-.ip-help { margin:10px 0 18px; }
-.ip-error { margin:12px 0; color:#E05C5C; font-size:13px; }
-.ip-button { width:100%; margin-top:16px; padding:15px 20px; border:0; border-radius:999px; background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-weight:700; cursor:pointer; }
-.ip-button:disabled { opacity:.6; cursor:wait; }
-.ip-message { margin-top:18px; }
-.ip-reference { margin-top:24px; font-size:12px; }
-@media (max-width:480px) { .ip-grid { grid-template-columns:1fr; } }
-`;

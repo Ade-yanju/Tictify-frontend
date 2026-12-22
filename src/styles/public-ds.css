@@ -1,0 +1,46 @@
+/* ═══════════════════════════════════════════════════════════
+   Public design kit — extends the homepage "ticket" layer
+   (tictify-ticket.css). Tokens come from .tk-page / .tk-scope.
+═══════════════════════════════════════════════════════════ */
+.pub-page { display: flex; flex-direction: column; }
+.pub-main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(12px, 3vw, 32px) clamp(16px, 4vw, 28px) 0; }
+
+/* Page head */
+.pub-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
+.pub-head-text { flex: 1 1 520px; min-width: 0; }
+.pub-kicker { font-size: 13px; color: var(--tk-muted); }
+.pub-title { margin-top: 14px !important; font-size: clamp(60px, 10vw, 132px); overflow-wrap: anywhere; }
+.pub-lead { margin-top: 20px !important; max-width: 560px; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--tk-muted); }
+.pub-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Shared surfaces */
+.pub-panel { min-width: 0; padding: clamp(20px, 3vw, 28px); border: 1px solid var(--tk-line); border-radius: 20px; background: var(--tk-ink-2); }
+.pub-paper { min-width: 0; padding: clamp(20px, 3vw, 28px); border-radius: 20px; background: var(--tk-paper); color: var(--tk-on-paper); }
+.pub-h2 { font-family: var(--tk-display); font-weight: 900; font-size: clamp(34px, 4vw, 48px); line-height: .92; text-transform: uppercase; }
+.pub-label { font: 700 11px/1.2 var(--tk-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tk-muted); }
+.pub-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tk-muted); font: 700 12px var(--tk-mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.pub-back:hover { color: var(--tk-lilac); }
+.pub-back svg { width: 16px; height: 16px; }
+
+/* Skeletons — dark by default, `is-paper` on paper cards */
+.pub-skel { display: block; max-width: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--tk-ink-3) 0%, #2E2446 50%, var(--tk-ink-3) 100%) 0 0 / 200% 100%; animation: pubShimmer 1.4s linear infinite; }
+.pub-skel.is-paper { background: linear-gradient(90deg, #E4DAF1 0%, #F3EEF9 50%, #E4DAF1 100%) 0 0 / 200% 100%; }
+@keyframes pubShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.pub-loading { display: grid; gap: 16px; }
+
+/* Status stub (errors / empty / done) */
+.pub-status { width: min(100%, 560px); margin: clamp(24px, 6vw, 72px) auto; filter: drop-shadow(0 30px 44px rgba(0, 0, 0, .45)); }
+.pub-status-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-radius: 22px 22px 0 0; background: var(--tk-purple); color: #fff; font-size: 12px; }
+.pub-status.is-bad .pub-status-top { background: #8E1F35; }
+.pub-status.is-good .pub-status-top { background: #0E6B47; }
+.pub-status-ic { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+.pub-status-body { position: relative; display: grid; gap: 12px; padding: 30px clamp(20px, 4vw, 30px) 28px; border-top: 3px dashed var(--tk-ink); border-radius: 0 0 22px 22px; background: var(--tk-paper); color: var(--tk-on-paper); }
+.pub-status-body::before, .pub-status-body::after { content: ""; position: absolute; top: -17px; width: 32px; height: 32px; border-radius: 50%; background: var(--tk-ink); }
+.pub-status-body::before { left: -16px; }
+.pub-status-body::after { right: -16px; }
+.pub-status-body h2 { font-size: clamp(36px, 5vw, 48px); line-height: .92; overflow-wrap: anywhere; }
+.pub-status-text { color: var(--tk-on-paper-2); font-size: 16px; line-height: 1.55; }
+.pub-status-text p + p { margin-top: 8px !important; }
+.pub-status-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+@media (prefers-reduced-motion: reduce) { .pub-skel { animation: none; } }

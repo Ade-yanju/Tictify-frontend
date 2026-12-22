@@ -1,0 +1,36 @@
+/* InviteRegistration — invitation stub + registration form ticket */
+.ivx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); align-items: start; gap: clamp(28px, 5vw, 64px); margin-top: clamp(8px, 2vw, 24px); }
+.ivx-invite { position: sticky; top: 96px; overflow: hidden; border-radius: 24px; background: var(--tk-paper); color: var(--tk-on-paper); filter: drop-shadow(0 30px 44px rgba(0, 0, 0, .45)); transform: rotate(-1deg); }
+.ivx-photo { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 3px dashed var(--tk-ink); background: var(--tk-purple-deep); }
+.ivx-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ivx-photo-empty { display: grid; height: 100%; place-items: center; color: var(--tk-lilac); }
+.ivx-kind { position: absolute; top: 14px; left: 14px; padding: 8px 11px; border-radius: 8px; background: var(--tk-lilac); color: #1C0F33; font-size: 11.5px; }
+.ivx-invite-body { display: grid; gap: 12px; padding: clamp(22px, 4vw, 34px); }
+.ivx-overline { color: var(--tk-purple); font-size: 12px; }
+.ivx-title { font-size: clamp(40px, 5vw, 68px); overflow-wrap: anywhere; }
+.ivx-facts { display: grid; margin: 8px 0 0; border-top: 2px solid var(--tk-on-paper); }
+.ivx-facts > div { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 2px dashed #D9CEE8; }
+.ivx-facts dt { padding-top: 3px; color: var(--tk-on-paper-2); font-size: 11px; }
+.ivx-facts dd { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.ivx-private { display: inline-flex; align-items: center; gap: 7px; color: var(--tk-on-paper-2); font-size: 14px; font-weight: 600; }
+
+.ivx-form { min-width: 0; }
+.ivx-form-body { display: grid; gap: 18px; }
+.ivx-fields { display: grid; gap: 18px; }
+.ivx-fields .tk-input[readonly] { background: var(--tk-paper-2); }
+.ivx-req { padding: 3px 7px; border-radius: 6px; background: var(--tk-paper-2); color: var(--tk-on-paper-2); font-size: 10px; }
+.ivx-textarea { height: auto; min-height: 96px; padding-top: 14px; padding-bottom: 14px; resize: vertical; font: inherit; }
+.ivx-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.ivx-choices button { min-height: 44px; padding: 0 16px; border: 2px solid #D9CEE8; border-radius: 12px; background: #fff; color: var(--tk-on-paper); font: 700 15px var(--tk-body); cursor: pointer; }
+.ivx-choices button:hover { border-color: var(--tk-on-paper); }
+.ivx-choices button.is-selected { border-color: var(--tk-purple); background: var(--tk-purple); color: #fff; }
+.ivx-choices button:focus-visible { outline: 3px solid var(--tk-purple); outline-offset: 2px; }
+
+.ivx-center { display: grid; min-height: 56vh; place-items: center; }
+.ivx-center .pub-status { width: min(100%, 560px); }
+
+@media (max-width: 900px) {
+  .ivx-grid { grid-template-columns: minmax(0, 1fr); }
+  .ivx-invite { position: static; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ivx-invite { transform: none; } }

@@ -1,9 +1,22 @@
+/* ═══════════════════════════════════════════════════════════
+   Feedback.jsx — "Help us improve Tictify".
+   One form ticket that works on the public ink page (guests) and
+   inside the organizer shell. Rating is five star radios; topic is
+   a chip group; both feed the same updateField as before.
+   Submit logic is unchanged. Styles: styles/info-pages.css (fbx-)
+═══════════════════════════════════════════════════════════ */
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getToken, getUser } from "../services/authService";
 import OrganizerShell from "../components/OrganizerShell";
+import Icon from "../components/Icon";
+import { PubPage } from "../components/PublicDS";
+import "../styles/tictify-ticket.css";
+import "../styles/info-pages.css";
 
 const CATEGORIES = ["GENERAL", "BUG", "FEATURE", "PAYMENT", "OTHER"];
+const CATEGORY_LABEL = { GENERAL: "General", BUG: "Something broke", FEATURE: "Feature idea", PAYMENT: "Payment", OTHER: "Other" };
+const RATING_LABEL = ["", "Poor", "Not great", "Okay", "Good", "Excellent"];
 
 function createSubmissionKey() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
@@ -70,76 +83,90 @@ export default function Feedback() {
     }
   }
 
-  const body = (
-    <main className="fb-page">
-      <style>{CSS}</style>
-      <div className="fb-card">
-        <button className="fb-close" type="button" onClick={closeFeedback} aria-label="Cancel feedback">
-          <span aria-hidden="true">×</span>
-          <span>Cancel</span>
-        </button>
-        <span className="fb-kicker">Your voice matters</span>
-        <h1>Help us improve Tictify</h1>
-        <p>Tell us what worked, what did not, and what would make your next event or booking better.</p>
-        <p className="fb-optional">Feedback is completely optional. You can close this screen at any time.</p>
+  const ok = message.startsWith("Thanks");
 
-        <form className="fb-form" onSubmit={submit}>
-          <div className="fb-row">
-            <label>Full name<input name="name" required value={form.name} onChange={updateField} placeholder="Your name" /></label>
-            <label>Email address<input name="email" required type="email" value={form.email} onChange={updateField} placeholder="you@example.com" /></label>
-          </div>
-          <label>What is this about?
-            <select name="category" value={form.category} onChange={updateField}>
-              {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
-            </select>
-          </label>
-          <label>Your rating <b>{form.rating}/5</b>
-            <input name="rating" type="range" min="1" max="5" value={form.rating} onChange={updateField} />
-          </label>
-          <label>Your feedback
-            <textarea name="message" required minLength="10" value={form.message} onChange={updateField} placeholder="Write your feedback here…" />
-          </label>
-          <div className="fb-actions">
-            <button className="fb-submit" type="submit" disabled={sending}>{sending ? "Sending…" : "Send feedback"}</button>
-            <button className="fb-cancel" type="button" onClick={closeFeedback}>Not now</button>
-          </div>
-          {message && <p className={`fb-message ${message.startsWith("Thanks") ? "is-ok" : "is-error"}`} role="status">{message}</p>}
-        </form>
+  const body = (
+    <div className="fbx-wrap tk-scope">
+      <div className="fbx-intro">
+        <p className="tk-mono fbx-kicker">Your voice matters</p>
+        <h1 className="fbx-title tk-display">Help us improve <span className="tk-accent">Tictify</span></h1>
+        <p className="fbx-lead">Tell us what worked, what did not, and what would make your next event or booking better.</p>
+        <p className="fbx-optional"><Icon name="info" size={15} /> Feedback is completely optional. You can close this screen at any time.</p>
       </div>
-    </main>
+
+      <div className="tk-form-ticket fbx-form">
+        <div className="tk-form-ticket__head">
+          <span className="tk-mono">Feedback</span>
+          <button className="fbx-close" type="button" onClick={closeFeedback} aria-label="Cancel feedback">
+            <Icon name="close" size={16} /> <span>Cancel</span>
+          </button>
+        </div>
+        <div className="tk-form-ticket__body">
+          <form className="fbx-fields" onSubmit={submit}>
+            <div className="fbx-row">
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="fbx-name">Full name</label>
+                <input id="fbx-name" className="tk-input" name="name" required value={form.name} onChange={updateField} placeholder="Your name" autoComplete="name" />
+              </div>
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="fbx-email">Email address</label>
+                <input id="fbx-email" className="tk-input" name="email" required type="email" value={form.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" />
+              </div>
+            </div>
+
+            <fieldset className="fbx-group">
+              <legend className="tk-field__label">What is this about?</legend>
+              <div className="fbx-chips">
+                {CATEGORIES.map((category) => (
+                  <label key={category} className={`fbx-chip ${form.category === category ? "is-on" : ""}`}>
+                    <input type="radio" name="category" value={category} checked={form.category === category} onChange={updateField} className="tk-sr" />
+                    {CATEGORY_LABEL[category]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="fbx-group">
+              <legend className="tk-field__label">
+                <span>Your rating</span>
+                <span className="fbx-rating-text tk-mono">{form.rating}/5 · {RATING_LABEL[form.rating]}</span>
+              </legend>
+              <div className="fbx-stars">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label key={n} className={`fbx-star ${n <= form.rating ? "is-on" : ""}`} title={RATING_LABEL[n]}>
+                    <input type="radio" name="rating" value={n} checked={form.rating === n} onChange={updateField} className="tk-sr" />
+                    <span className="tk-sr">{n} star{n > 1 ? "s" : ""} — {RATING_LABEL[n]}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="tk-field">
+              <label className="tk-field__label" htmlFor="fbx-msg">
+                <span>Your feedback</span>
+                <span className="fbx-count tk-mono">{form.message.trim().length < 10 ? `${10 - form.message.trim().length} more chars` : "Looks good"}</span>
+              </label>
+              <textarea id="fbx-msg" className="tk-input fbx-textarea" name="message" required minLength="10" value={form.message} onChange={updateField} placeholder="Write your feedback here…" />
+            </div>
+
+            {message && (
+              <p className={`tk-alert ${ok ? "tk-alert--ok" : "tk-alert--err"}`} role="status">{message}</p>
+            )}
+
+            <div className="fbx-actions">
+              <button className="tk-btn tk-btn--purple tk-btn--lg" type="submit" disabled={sending}>
+                {sending ? "Sending…" : <>Send feedback <Icon name="arrowRight" /></>}
+              </button>
+              <button className="tk-btn tk-btn--ghost fbx-ghost-paper" type="button" onClick={closeFeedback}>Not now</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 
   return user?.role === "organizer"
-    ? <OrganizerShell active="/feedback">{body}</OrganizerShell>
-    : <div className="fb-guest-shell">{body}</div>;
+    ? <OrganizerShell active="/feedback"><div className="fbx-org">{body}</div></OrganizerShell>
+    : <PubPage className="fbx-page">{body}</PubPage>;
 }
-
-const CSS = `
-  .fb-guest-shell { min-height:100vh; background:#0F0A18; color:#F5F1FB; }
-  .fb-page { max-width:820px; margin:auto; padding:clamp(25px,6vw,70px) 20px; }
-  .fb-card { position:relative; background:linear-gradient(145deg,#181523,#150F22); border:1px solid #ffffff14; border-radius:26px; padding:clamp(26px,5vw,48px); box-shadow:0 24px 70px #0006; }
-  .fb-close { position:absolute; top:18px; right:18px; display:inline-flex; align-items:center; gap:7px; border:1px solid #ffffff26; background:#ffffff0a; color:#d8d0c8; border-radius:999px; padding:8px 12px; cursor:pointer; font:600 12px inherit; transition:background .2s,border-color .2s,color .2s; }
-  .fb-close span:first-child { font-size:22px; line-height:.7; font-weight:300; }
-  .fb-close:hover,.fb-cancel:hover { color:#fff; border-color:#C9B2F788; background:#C9B2F712; }
-  .fb-kicker { color:#C9B2F7; text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:800; }
-  .fb-card h1 { font:800 clamp(30px,5vw,48px)/1.05 'Inter Tight',sans-serif; margin:12px 0; letter-spacing:-.04em; }
-  .fb-card>p { color:#C2B8D4; line-height:1.6; max-width:620px; }
-  .fb-optional { font-size:13px; margin-top:8px; color:#8e8994!important; }
-  .fb-form { display:grid; gap:16px; margin-top:30px; }
-  .fb-form label { display:grid; gap:8px; color:#C2B8D4; font-size:13px; }
-  .fb-form label>b { color:#C9B2F7; justify-self:end; margin-bottom:-25px; }
-  .fb-form input,.fb-form select,.fb-form textarea { box-sizing:border-box; width:100%; background:#ffffff08; border:1px solid #ffffff18; border-radius:12px; color:#F5F1FB; padding:14px; font:inherit; outline:none; transition:border-color .2s,box-shadow .2s,background .2s; }
-  .fb-form input:focus,.fb-form select:focus,.fb-form textarea:focus { border-color:#C9B2F799; background:#ffffff0d; box-shadow:0 0 0 4px #C9B2F712; }
-  .fb-form select option { color:#111; }
-  .fb-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .fb-form textarea { resize:vertical; min-height:150px; }
-  .fb-form input[type=range] { padding:0; margin-top:4px; accent-color:#C9B2F7; }
-  .fb-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:4px; }
-  .fb-submit,.fb-cancel { border-radius:999px; padding:14px 20px; font:800 14px inherit; cursor:pointer; transition:transform .2s,background .2s,border-color .2s; }
-  .fb-submit { border:0; color:#fff; background:linear-gradient(135deg,#6320AE,#7735CC); }
-  .fb-submit:hover:not(:disabled) { transform:translateY(-2px); }
-  .fb-submit:disabled { opacity:.6; cursor:wait; }
-  .fb-cancel { border:1px solid #ffffff22; color:#b5adb9; background:transparent; }
-  .fb-message { font-size:13px; }.fb-message.is-ok { color:#6bf0a0; }.fb-message.is-error { color:#ffaaa8; }
-  @media(max-width:600px){.fb-row{grid-template-columns:1fr}.fb-close{top:14px;right:14px}.fb-card{padding-top:62px}}
-`;

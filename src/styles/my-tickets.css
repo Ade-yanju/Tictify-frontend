@@ -1,0 +1,38 @@
+/* MyTickets — find my tickets */
+.mtx-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 480px); align-items: center; gap: clamp(32px, 6vw, 80px); min-height: min(72vh, 760px); }
+.mtx-intro { display: grid; gap: clamp(28px, 4vw, 40px); min-width: 0; }
+.mtx-intro .pub-title { font-size: clamp(60px, 9vw, 128px); }
+
+.mtx-steps { display: grid; gap: 10px; margin: 0 !important; padding: 0 !important; list-style: none; }
+.mtx-steps li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--tk-line); border-radius: 16px; background: var(--tk-ink-2); }
+.mtx-step-n { color: var(--tk-muted); font-size: 12px; }
+.mtx-step-ic { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: var(--tk-purple); color: #fff; }
+.mtx-step-text { display: grid; gap: 2px; min-width: 0; }
+.mtx-step-text b { font-size: 16.5px; }
+.mtx-step-text small { color: var(--tk-muted); font-size: 14.5px; line-height: 1.4; }
+
+.mtx-form { min-width: 0; }
+.mtx-form h2 { font-size: clamp(36px, 4vw, 44px); }
+.mtx-form.is-sent .tk-form-ticket__head { background: #0E7A4C; }
+.mtx-spin { width: 18px; height: 18px; margin: 0; border-width: 3px; border-color: rgba(255, 255, 255, .3); border-top-color: #fff; }
+.mtx-trust { display: flex; align-items: flex-start; justify-content: center; gap: 7px; margin-top: 18px !important; color: var(--tk-on-paper-2); font-size: 14px; line-height: 1.45; text-align: center; }
+.mtx-trust svg { flex: 0 0 auto; margin-top: 2px; }
+
+.mtx-sent { display: grid; justify-items: start; gap: 0; }
+.mtx-sent-ic { display: grid; width: 56px; height: 56px; margin-bottom: 16px; place-items: center; border-radius: 16px; background: #DCF2E7; color: #0E4D33; }
+.mtx-sent-to { margin-top: 16px !important; padding: 8px 10px; border-radius: 8px; background: var(--tk-paper-2); color: var(--tk-on-paper); font-size: 11.5px; overflow-wrap: anywhere; }
+.mtx-sent-actions { display: grid; gap: 10px; width: 100%; margin-top: 22px; }
+.mtx-ghost-paper { border-color: #CFC4DF; color: var(--tk-on-paper); }
+.mtx-sent .mtx-trust { justify-content: flex-start; text-align: left; }
+
+@media (max-width: 900px) {
+  .mtx-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .mtx-intro { display: contents; }
+  .mtx-intro .pub-head { order: 0; }
+  .mtx-form { order: 1; }
+  .mtx-steps { order: 2; }
+}
+@media (max-width: 420px) {
+  .mtx-steps li { grid-template-columns: auto minmax(0, 1fr); }
+  .mtx-step-n { display: none; }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import RowSkeleton from "./RowSkeleton";
 import { getToken } from "../services/authService";
 
 const apiBase = () => `${import.meta.env.VITE_API_URL}/api/events`;
@@ -157,7 +158,7 @@ export default function OrganizerCohostModal({ event, onClose }) {
         </div>
 
         <div className="cohost-list">
-          {loading ? <p className="cohost-empty">Loading co-hosts…</p> : null}
+          {loading ? <RowSkeleton rows={2} label="Loading co-hosts…" /> : null}
           {!loading && !coHosts.length ? (
             <p className="cohost-empty">No co-hosts yet. Send the first invitation above.</p>
           ) : null}

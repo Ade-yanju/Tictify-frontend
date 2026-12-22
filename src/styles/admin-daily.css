@@ -1,0 +1,48 @@
+/* Daily sales report (admin) */
+.dfr-page .dfr-chip { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-surface); color: var(--ds-text-2); font: 700 11px/1 var(--ds-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.dfr-page .dfr-chip.is-live i { width: 8px; height: 8px; border-radius: 50%; background: #3DDC97; animation: dfr-pulse 1s ease-in-out infinite alternate; }
+@keyframes dfr-pulse { to { opacity: .3; } }
+
+.dfr-page .dfr-toolbar { align-items: flex-end; }
+.dfr-page .dfr-dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.dfr-page .dfr-dates .ds-field { flex: 0 1 170px; gap: 6px; }
+.ds-page.dfr-page .dfr-dates .ds-field input { min-height: 44px; font-size: 14px; }
+.dfr-page .dfr-dates .ds-btn { min-height: 44px; }
+
+.dfr-page .ds-stats.dfr-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.dfr-page .dfr-chart-total { font: 900 26px/1 var(--ds-display); white-space: nowrap; }
+.dfr-page .dfr-chart-box { width: 100%; height: 260px; min-width: 0; }
+.dfr-page .dfr-tip { display: grid; gap: 4px; padding: 8px 12px; border-radius: 10px; background: var(--ds-ink); color: #fff; box-shadow: 0 10px 30px rgba(15, 10, 24, .25); }
+.dfr-page .dfr-tip span { color: var(--ds-lilac); font: 700 10.5px/1 var(--ds-mono); letter-spacing: .12em; text-transform: uppercase; }
+.dfr-page .dfr-tip b { font-size: 14px; }
+.dfr-page .dfr-tip small { color: rgba(255, 255, 255, .62); font-size: 12px; }
+
+.dfr-page .dfr-note { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 18px; border: 1px dashed #D3BEF2; border-radius: 14px; background: var(--ds-lilac-50, #F1EAFD); color: var(--ds-text-2); font-size: 13.5px; line-height: 1.5; }
+.dfr-page .dfr-note svg { flex: 0 0 auto; margin-top: 1px; color: var(--ds-purple); }
+.dfr-page .dfr-note strong { color: var(--ds-text); }
+
+.dfr-page .dfr-table td.is-end, .dfr-page .dfr-table .dfr-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dfr-page .dfr-table .dfr-date { color: var(--ds-text-2); }
+.dfr-page .dfr-table td.is-primary.dfr-date { color: var(--ds-text); }
+.dfr-page .dfr-good { color: var(--ds-good) !important; }
+.dfr-page .dfr-purple { color: var(--ds-purple) !important; }
+.dfr-page .dfr-table tfoot th { padding: 14px 16px; border-top: 2px solid var(--ds-ink); background: #FBF9FD; color: var(--ds-text); font: 800 13.5px/1 var(--ds-sans); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dfr-page .dfr-table tfoot th.is-end { text-align: right; }
+.dfr-page .dfr-ip { font-size: 12.5px; }
+.dfr-page .dfr-path { color: var(--ds-purple); font-size: 12.5px; overflow-wrap: anywhere; }
+
+@media (max-width: 1180px) {
+  .dfr-page .ds-stats.dfr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .dfr-page .ds-stats.dfr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dfr-page .ds-stats.dfr-stats > :last-child { grid-column: 1 / -1; }
+  .dfr-page .dfr-dates { width: 100%; }
+  .dfr-page .dfr-dates .ds-field { flex: 1 1 140px; }
+}
+@media (max-width: 720px) {
+  .dfr-page .dfr-table tfoot { display: none; }
+  .dfr-page .dfr-chart-box { height: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { .dfr-page .dfr-chip.is-live i { animation: none; } }

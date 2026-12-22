@@ -32,6 +32,7 @@ import "./styles/organizer-cohost-accept.css";
 import "./styles/brand.css";
 import "./styles/organizer-brand.css";
 import "./styles/organizer-ds.css";
+import "./styles/admin-ds.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

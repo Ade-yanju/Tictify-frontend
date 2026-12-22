@@ -1,0 +1,42 @@
+/* PaymentPending — a ticket being issued */
+.ppx-page .pub-main { display: grid; min-height: 100svh; place-items: center; padding-top: clamp(24px, 5vw, 56px); padding-bottom: clamp(24px, 5vw, 56px); }
+.ppx-wrap { display: grid; justify-items: center; gap: 22px; width: min(100%, 520px); }
+.ppx-wrap > .pub-status { width: 100%; }
+.ppx-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--tk-muted); font-size: 12px; }
+.ppx-brand svg { color: var(--tk-lilac); }
+
+@keyframes ppxRise { from { opacity: 0; transform: translateY(18px) rotate(-1deg); } to { opacity: 1; transform: none; } }
+.ppx-ticket { width: 100%; animation: ppxRise .5s cubic-bezier(.22, 1, .36, 1) both; filter: drop-shadow(0 32px 48px rgba(0, 0, 0, .5)); }
+.ppx-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-radius: 22px 22px 0 0; background: var(--tk-purple); color: #fff; font-size: 12.5px; }
+.ppx-live { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 6px; background: rgba(255, 255, 255, .14); font-size: 10.5px; }
+.ppx-live span { width: 7px; height: 7px; border-radius: 50%; background: var(--tk-mint); animation: ppxBlink 1.4s ease infinite; }
+@keyframes ppxBlink { 50% { opacity: .3; } }
+
+.ppx-body { position: relative; display: grid; justify-items: center; gap: 14px; padding: 34px clamp(20px, 5vw, 36px) 28px; border-top: 3px dashed var(--tk-ink); border-radius: 0 0 22px 22px; background: var(--tk-paper); color: var(--tk-on-paper); text-align: center; }
+.ppx-body::before, .ppx-body::after { content: ""; position: absolute; top: -17px; width: 32px; height: 32px; border-radius: 50%; background: var(--tk-ink); }
+.ppx-body::before { left: -16px; }
+.ppx-body::after { right: -16px; }
+
+/* QR placeholder that "prints" */
+.ppx-qr { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: clamp(128px, 36vw, 156px); aspect-ratio: 1; padding: 12px; overflow: hidden; border: 2px solid var(--tk-on-paper); border-radius: 14px; background: #fff; }
+.ppx-qr > span:not(.ppx-scan) { border-radius: 3px; background: var(--tk-paper-2); animation: ppxCell 1.8s ease-in-out infinite; }
+@keyframes ppxCell { 0%, 100% { background: var(--tk-paper-2); } 50% { background: var(--tk-on-paper); } }
+.ppx-scan { position: absolute; right: 0; left: 0; height: 3px; background: var(--tk-purple); box-shadow: 0 0 14px 3px rgba(99, 32, 174, .45); animation: ppxScan 1.8s ease-in-out infinite alternate; }
+@keyframes ppxScan { from { top: 6%; } to { top: 92%; } }
+
+.ppx-title { margin-top: 8px !important; font-size: clamp(40px, 9vw, 60px); }
+.ppx-text { max-width: 36ch; color: var(--tk-on-paper-2); font-size: 16px; line-height: 1.55; }
+.ppx-track { width: 100%; height: 8px; margin-top: 6px; overflow: hidden; border-radius: 99px; background: var(--tk-paper-2); }
+.ppx-track span { display: block; height: 100%; border-radius: inherit; background: var(--tk-purple); transition: width .6s ease; }
+.ppx-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; width: 100%; color: var(--tk-on-paper-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ppx-ref { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; width: 100%; margin: 4px 0 0; padding-top: 14px; border-top: 2px dashed #D9CEE8; }
+.ppx-ref dt { color: var(--tk-on-paper-2); font-size: 11px; }
+.ppx-ref dd { margin: 0; font: 700 14px var(--tk-mono); overflow-wrap: anywhere; }
+.ppx-ref-inline { display: block; margin-top: 10px; color: var(--tk-on-paper-2); font-size: 11.5px; overflow-wrap: anywhere; }
+.ppx-ghost-paper { border-color: #CFC4DF; color: var(--tk-on-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ppx-ticket, .ppx-qr > span, .ppx-scan, .ppx-live span { animation: none; }
+  .ppx-qr > span:nth-child(3n) { background: var(--tk-on-paper); }
+  .ppx-scan { top: 50%; }
+}

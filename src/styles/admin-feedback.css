@@ -1,0 +1,43 @@
+/* Feedback inbox (admin) */
+.afb-page .afb-spin { display: inline-block; font-size: 17px; line-height: 1; }
+.afb-page .afb-spin.is-spinning { animation: afb-spin .8s linear infinite; }
+@keyframes afb-spin { to { transform: rotate(360deg); } }
+
+.afb-page .afb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.afb-page .afb-card { display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--ds-line); border-left: 4px solid var(--ds-line); border-radius: 18px; background: var(--ds-surface); }
+.afb-page .afb-card.is-new { border-left-color: var(--ds-purple); }
+.afb-page .afb-card.is-reviewed { border-left-color: var(--ds-lilac); }
+.afb-page .afb-card.is-resolved { border-left-color: #3DBE8B; }
+.afb-page .afb-card-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.afb-page .afb-person { display: grid; flex: 1 1 auto; gap: 3px; min-width: 0; }
+.afb-page .afb-person strong { font-size: 15px; overflow-wrap: anywhere; }
+.afb-page .afb-person span { color: var(--ds-text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.afb-page .afb-card-top time { flex: 0 0 auto; color: var(--ds-text-3); font: 600 11px/1.3 var(--ds-mono); text-align: right; max-width: 120px; }
+
+.afb-page .afb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.afb-page .afb-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 9px; border: 1px solid var(--ds-line); border-radius: 8px; background: #FBF9FD; color: var(--ds-text-2); font: 700 12px/1 var(--ds-sans); }
+.afb-page .afb-tag.is-role { border-color: var(--ds-ink); background: var(--ds-ink); color: var(--ds-lilac); }
+.afb-page .afb-tag.is-bug { border-color: #F2C4D1; background: var(--ds-bad-bg); color: var(--ds-bad); }
+.afb-page .afb-tag.is-payment { border-color: #F2D8A8; background: var(--ds-warn-bg); color: var(--ds-warn); }
+.afb-page .afb-tag.is-feature { border-color: #D3BEF2; background: var(--ds-lilac-50, #F1EAFD); color: var(--ds-purple); }
+.afb-page .afb-tag.is-muted { color: var(--ds-text-3); }
+.afb-page .afb-tag.is-dup { border-style: dashed; }
+.afb-page .afb-rating { color: #D9822B; letter-spacing: 1px; }
+.afb-page .afb-rating i { color: #DCD3E8; font-style: normal; }
+
+.afb-page .afb-message { margin: 0; padding: 14px 16px; border-radius: 12px; background: #FBF9FD; color: var(--ds-text); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.afb-page .afb-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--ds-line); border-radius: 12px; background: #FBF9FD; }
+.afb-page .afb-steps button { min-height: 38px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--ds-text-2); font: 700 13px/1 var(--ds-sans); cursor: pointer; }
+.afb-page .afb-steps button:hover:not(.is-on):not(:disabled) { color: var(--ds-purple); }
+.afb-page .afb-steps button.is-on { background: var(--ds-ink); color: #fff; }
+.afb-page .afb-card.is-resolved .afb-steps button.is-on { background: var(--ds-good); }
+.afb-page .afb-steps button:disabled { opacity: .6; cursor: wait; }
+
+@media (max-width: 900px) { .afb-page .afb-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .afb-page .afb-card { padding: 16px; }
+  .afb-page .afb-card-top { flex-wrap: wrap; }
+  .afb-page .afb-card-top time { order: 3; width: 100%; max-width: none; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .afb-page .afb-spin.is-spinning { animation: none; } }

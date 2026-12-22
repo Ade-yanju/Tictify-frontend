@@ -1,0 +1,37 @@
+/* Admin events — layout only. */
+.aev-page .aev-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.aev-page .aev-id { color: var(--ds-text-3); }
+.aev-page .aev-org { display: grid; gap: 2px; min-width: 0; }
+.aev-page .aev-org .ds-cell-sub { overflow-wrap: anywhere; }
+.aev-page .aev-sales { display: grid; gap: 6px; min-width: 140px; }
+.aev-page .aev-sales-top { display: flex; align-items: baseline; gap: 4px; color: var(--ds-text-2); font-size: 12.5px; }
+.aev-page .aev-sales-top strong { color: var(--ds-text); font: 800 17px/1 var(--ds-display); }
+.aev-page .aev-left { color: var(--ds-good); font-size: 12px; font-weight: 700; }
+.aev-page .aev-left.is-out { color: var(--ds-bad); }
+.aev-page .aev-note { margin: 6px 0 0; font-size: 12px; font-weight: 700; }
+.aev-page .aev-note.is-ok { color: var(--ds-good); }
+.aev-page .aev-note.is-err { color: var(--ds-bad); }
+
+.aev-page .ds-panel.aev-attention { border-color: #F2D8A8; background: linear-gradient(175deg, var(--ds-warn-bg), var(--ds-surface) 45%); }
+.aev-page .aev-attention .ds-label { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-warn); }
+.aev-page .aev-att-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.aev-page .aev-att { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 10px 16px; padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 14px; background: var(--ds-surface); }
+.aev-page .aev-att-info { display: grid; gap: 4px; min-width: 0; }
+.aev-page .aev-att-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.aev-page .aev-att-top code { color: var(--ds-text-2); }
+.aev-page .aev-att-top strong { font: 800 18px/1 var(--ds-display); }
+.aev-page .aev-att-meta, .aev-page .aev-att-was { margin: 0; color: var(--ds-text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.aev-page .aev-att-was { font-style: italic; }
+.aev-page .aev-att-controls { display: flex; gap: 8px; min-width: 0; }
+.aev-page .aev-att-controls select { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--ds-line); border-radius: var(--ds-r-ctl); background: var(--ds-surface); color: var(--ds-text); font: 500 14px/1 var(--ds-sans); }
+.aev-page .aev-att-none { flex: 1 1 auto; align-self: center; color: var(--ds-text-2); font-size: 13px; }
+.aev-page .aev-att .aev-note { grid-column: 1 / -1; margin: 0; }
+
+@media (max-width: 1180px) { .aev-page .aev-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .aev-page .aev-att { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .aev-page .aev-sales { justify-items: end; min-width: 0; }
+  .aev-page .aev-sales .ds-meter { width: 140px; }
+  .aev-page .aev-org { justify-items: end; text-align: right; }
+}
+@media (max-width: 480px) { .aev-page .aev-att-controls { flex-direction: column; } }

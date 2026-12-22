@@ -1,3 +1,8 @@
+/* ═══════════════════════════════════════════════════════════
+   GateLogin.jsx — scanner login for door staff.
+   A single form ticket naming the event this login unlocks.
+   Login logic is unchanged. Styles: styles/gate-login.css
+═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon";
@@ -5,6 +10,8 @@ import {
   getGateEvent,
   loginGateStaff,
 } from "../services/gateStaffService";
+import { PubPage, Skel } from "../components/PublicDS";
+import "../styles/gate-login.css";
 
 export default function GateLogin() {
   const navigate = useNavigate();
@@ -36,31 +43,54 @@ export default function GateLogin() {
     }
   }
 
+  const eventLoading = Boolean(eventId) && !event && !error;
+
   return (
-    <main className="gate-login-page">
-      <section className="gate-login-card">
-        <div className="gate-login-mark"><Icon name="qr" size={22} /></div>
-        <p className="gate-login-kicker">TICTIFY GATE</p>
-        <h1>Scanner login</h1>
-        <p className="gate-login-copy">
-          {event ? <>Scan access for <strong>{event.title}</strong></> : "Use the scanner credentials provided by the event organiser."}
-        </p>
-        <form onSubmit={submit}>
-          <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required /></label>
-          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
-          {error && <p className="gate-login-error" role="alert">{error}</p>}
-          <button disabled={loading || !eventId}>{loading ? "Signing in…" : "Open scanner"}</button>
-        </form>
-        <p className="gate-login-note">This account can validate tickets for this event only. It cannot access sales, transactions or withdrawals.</p>
-      </section>
-      <style>{`
-        .gate-login-page{min-height:100svh;display:grid;place-items:center;padding:24px;background:#0F0A18;color:#F5F1FB;font-family:'Inter Tight',sans-serif}
-        .gate-login-card{width:min(100%,430px);padding:36px;background:#150F22;border:1px solid #ffffff18;border-radius:24px;box-shadow:0 24px 80px #0008}
-        .gate-login-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#C9B2F71f;color:#C9B2F7;margin-bottom:22px}
-        .gate-login-kicker{font-size:12px;letter-spacing:.16em;color:#C9B2F7;font-weight:700}.gate-login-card h1{font:800 32px 'Inter Tight',sans-serif;margin:8px 0}.gate-login-copy{color:#C2B8D4;line-height:1.6;margin-bottom:26px}.gate-login-copy strong{color:#F5F1FB}
-        .gate-login-card label{display:block;color:#C2B8D4;font-size:13px;margin:14px 0}.gate-login-card input{display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff08;color:#F5F1FB;font:inherit}.gate-login-card input:focus{outline:2px solid #C9B2F766}
-        .gate-login-card button{width:100%;border:0;border-radius:999px;padding:14px;background:linear-gradient(135deg,#6320AE,#7735CC);color:#fff;font-weight:800;font-family:'Inter Tight',sans-serif;margin-top:10px;cursor:pointer}.gate-login-card button:disabled{opacity:.5;cursor:not-allowed}.gate-login-error{color:#f19b9b;font-size:13px;line-height:1.5;margin-top:14px}.gate-login-note{color:#C2B8D4;font-size:12px;line-height:1.6;margin-top:22px}
-      `}</style>
-    </main>
+    <PubPage className="glx-page" footer={false}>
+      <div className="glx-wrap">
+        <div className="glx-intro">
+          <p className="pub-kicker tk-mono">Tictify gate</p>
+          <h1 className="glx-title tk-display">Scanner<br /><span className="tk-accent">login</span></h1>
+          <p className="pub-lead">Use the scanner credentials provided by the event organiser.</p>
+        </div>
+
+        <div className="tk-form-ticket glx-form">
+          <div className="tk-form-ticket__head">
+            <span className="tk-mono">Door access</span>
+            <Icon name="qr" size={20} />
+          </div>
+          <div className="tk-form-ticket__body">
+            <div className="glx-event" aria-live="polite" aria-busy={eventLoading}>
+              <span className="tk-mono">Event</span>
+              {event ? (
+                <strong>{event.title}</strong>
+              ) : eventLoading ? (
+                <><span className="tk-sr">Loading event…</span><Skel paper w="80%" h={22} /></>
+              ) : (
+                <strong className="is-muted">{eventId ? "Event unavailable" : "No event in this link"}</strong>
+              )}
+            </div>
+            <form className="tk-form" onSubmit={submit}>
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="glx-email">Email</label>
+                <input id="glx-email" className="tk-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+              </div>
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="glx-pass">Password</label>
+                <input id="glx-pass" className="tk-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+              </div>
+              {error && <p className="tk-alert tk-alert--err" role="alert">{error}</p>}
+              {!eventId && (
+                <p className="tk-hint"><Icon name="info" size={14} /> Open the scanner link your organiser shared — it names the event.</p>
+              )}
+              <button type="submit" className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block" disabled={loading || !eventId}>
+                {loading ? "Signing in…" : <>Open scanner <Icon name="arrowRight" /></>}
+              </button>
+            </form>
+            <p className="glx-note"><Icon name="shield" size={14} /> This account can validate tickets for this event only. It cannot access sales, transactions or withdrawals.</p>
+          </div>
+        </div>
+      </div>
+    </PubPage>
   );
 }

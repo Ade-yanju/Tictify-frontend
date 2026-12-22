@@ -1,7 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
-   AffiliateDashboard.jsx — Tictify 2026 Affiliate Hub
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   AffiliateDashboard.jsx — Tictify Affiliate hub.
+   Promo-code ticket with a balance stub · four stat tiles ·
+   promotable events as ticket cards · earnings history.
+   Loading is the same layout, sketched. Data logic is unchanged.
+   Shared parts: components/PartnerDash.jsx (styles/partner-dash.css)
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -10,44 +12,18 @@ import { Paged } from "../components/Pagination";
 import PagedHistory from "../components/PagedHistory";
 import { EARNINGS_COLUMNS, EARNINGS_COLS } from "../components/historyColumns";
 import { getToken, logout } from "../services/authService";
-
-const logo = "/logo.png";
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Inline icons (dependency-free) ─────────────────────── */
+import { PubHead, PubStatus } from "../components/PublicDS";
+import { CodeTicket, DashSkeleton, DashStat, EventCardSkeleton, PartnerFrame } from "../components/PartnerDash";
 
 function fmtNaira(n) {
   const v = Number(n);
   return `₦${(isNaN(v) ? 0 : v).toLocaleString()}`;
 }
 
-function KpiCard({ icon, label, value, tone, gold }) {
-  return (
-    <div className="afd-kpi">
-      <div className={`afd-kpi-icon is-${tone}`}>{typeof icon === "string" ? <Icon name={icon} /> : icon}</div>
-      <div className="afd-kpi-content">
-        <p className="afd-kpi-label">{label}</p>
-        <h3 className={`afd-kpi-value ${gold ? "afd-kpi-value-gold" : ""}`}>
-          {value}
-        </h3>
-      </div>
-    </div>
-  );
-}
-
 /* ══════════════════════════════════════════════════════════
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function AffiliateDashboard() {
-  injectStyles("tictify-affiliate-dash-css", CSS);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -185,394 +161,152 @@ export default function AffiliateDashboard() {
   }
 
   return (
-    <div className="afd-page">
-      {/* Slim header with logout */}
-      <header className="afd-header">
-        <div className="afd-container afd-nav">
-          <img
-            src={logo}
-            alt="Tictify"
-            className="afd-logo"
-            onClick={() => navigate("/")}
-          />
-          <nav className="afd-nav-links" aria-label="Primary">
-            <button
-              className="afd-link afd-hide-sm"
-              onClick={() => navigate("/events")}
-            >
-              Events
-            </button>
-            <button className="afd-btn-logout" onClick={() => logout()}>
-              <Icon name="signOut" />
-              <span>Logout</span>
-            </button>
-          </nav>
-        </div>
-      </header>
-
-      <main className="afd-main">
-        <div className="afd-container afd-col">
-          {loading ? (
-            <div className="afd-loading">
-              <div className="afd-spinner" />
-              <p>Loading your dashboard…</p>
-            </div>
-          ) : error ? (
-            <div className="afd-error-card">
-              <div className="afd-error-icon">!</div>
-              <h2>Something went wrong</h2>
-              <p>{error}</p>
-              <button
-                className="afd-btn afd-btn-gold"
-                onClick={() => window.location.reload()}
-              >
+    <PartnerFrame className="afx-page" onLogout={() => logout()}>
+      {loading ? (
+        <DashSkeleton cards={3} />
+      ) : error ? (
+        <div className="pdx-center">
+          <PubStatus
+            tone="bad"
+            kicker="Affiliate hub"
+            title="Something went wrong"
+            actions={
+              <button type="button" className="tk-btn tk-btn--ink" onClick={() => window.location.reload()}>
                 Try again
               </button>
-            </div>
-          ) : (
-            <>
-              {/* Greeting */}
-              <header className="afd-greet">
-                <h1 className="afd-title">
-                  Welcome, {firstName} <span aria-hidden="true">👋</span>
-                </h1>
-                <p className="afd-subtitle">
-                  Share your links, sell tickets, get paid.
-                </p>
-              </header>
+            }
+          >
+            {error}
+          </PubStatus>
+        </div>
+      ) : (
+        <>
+          <PubHead
+            kicker="Affiliate hub"
+            title={`Welcome, ${firstName}`}
+            lead="Share your links, sell tickets, get paid."
+            className="pdx-head"
+          />
 
-              {/* Affiliate code hero card */}
-              <section className="afd-hero">
-                <p className="afd-hero-label">Your promo code</p>
-                <div className="afd-code">{code || "—"}</div>
-                <div className="afd-hero-actions">
-                  <button
-                    className="afd-btn afd-btn-gold"
-                    onClick={copyCode}
-                    disabled={!code}
-                  >
-                    <Icon name="copy" />
-                    <span>{copiedCode ? "Copied!" : "Copy code"}</span>
+          <CodeTicket
+            label="Your promo code"
+            code={code}
+            actions={
+              <>
+                <button type="button" className="tk-btn tk-btn--purple" onClick={copyCode} disabled={!code}>
+                  <Icon name={copiedCode ? "check" : "copy"} />
+                  <span aria-live="polite">{copiedCode ? "Copied!" : "Copy code"}</span>
+                </button>
+                {waBotNumber && (
+                  <button type="button" className="tk-btn tk-btn--ghost pdx-ghost-paper" onClick={copyWaBotLink} disabled={!code}>
+                    <Icon name={copiedWaLink ? "check" : "whatsapp"} />
+                    <span aria-live="polite">{copiedWaLink ? "Copied!" : "Share on WhatsApp"}</span>
                   </button>
-                  {waBotNumber && (
-                    <button
-                      className="afd-btn afd-btn-ghost"
-                      onClick={copyWaBotLink}
-                      disabled={!code}
-                    >
-                      <Icon name="copy" />
-                      <span>
-                        {copiedWaLink ? "Copied!" : "Share on WhatsApp"}
-                      </span>
-                    </button>
-                  )}
-                </div>
-                <p className="afd-hero-note">
-                  Every event link you copy below carries this code — sales
-                  through it are yours.
-                </p>
-              </section>
-
-              {/* KPIs */}
-              <section className="afd-kpis">
-                <KpiCard
-                  icon=<Icon name="wallet" />
-                  label="Balance"
-                  value={fmtNaira(me?.balance)}
-                  tone="gold"
-                  gold
-                />
-                <KpiCard
-                  icon=<Icon name="coins" />
-                  label="Total earned"
-                  value={fmtNaira(me?.totalEarned)}
-                  tone="gold"
-                />
-                <KpiCard
-                  icon=<Icon name="ticket" />
-                  label="Tickets sold"
-                  value={(Number(me?.ticketsSold) || 0).toLocaleString()}
-                  tone="live"
-                />
-                <KpiCard
-                  icon=<Icon name="bars" />
-                  label="Sales volume"
-                  value={fmtNaira(me?.salesVolume)}
-                  tone="live"
-                />
-              </section>
-
-              {/* Withdrawal */}
-              <section className="afd-withdraw">
-                {balance >= 500 ? (
-                  <button
-                    className="afd-btn afd-btn-gold"
-                    onClick={() => navigate("/organizer/withdraw")}
-                  >
-                    Withdraw earnings →
-                  </button>
-                ) : (
-                  <p className="afd-withdraw-note">
-                    Withdrawals unlock at ₦500
-                  </p>
                 )}
-              </section>
+              </>
+            }
+            note="Every event link you copy below carries this code — sales through it are yours."
+            stubLabel="Balance"
+            stubValue={fmtNaira(me?.balance)}
+            stubAction={
+              balance >= 500 ? (
+                <button type="button" className="tk-btn tk-btn--paper pdx-stub-btn" onClick={() => navigate("/organizer/withdraw")}>
+                  Withdraw earnings <Icon name="arrowRight" />
+                </button>
+              ) : (
+                <p className="pdx-stub-meta"><Icon name="lock" size={13} /> Withdrawals unlock at ₦500</p>
+              )
+            }
+          />
 
-              {/* Events you can promote */}
-              <section className="afd-events">
-                <h2 className="afd-section-title">Events you can promote</h2>
+          <section className="pdx-stats" aria-label="Your numbers">
+            <DashStat icon="wallet" label="Balance" value={fmtNaira(me?.balance)} />
+            <DashStat icon="coins" label="Total earned" value={fmtNaira(me?.totalEarned)} />
+            <DashStat icon="ticket" label="Tickets sold" value={(Number(me?.ticketsSold) || 0).toLocaleString()} />
+            <DashStat icon="bars" label="Sales volume" value={fmtNaira(me?.salesVolume)} />
+          </section>
 
-                {eventsLoading ? (
-                  <div className="afd-loading afd-loading-sm">
-                    <div className="afd-spinner" />
-                    <p>Finding events…</p>
-                  </div>
-                ) : events.length === 0 ? (
-                  <div className="afd-empty">
-                    <p className="afd-empty-icon" aria-hidden="true">
-                      <Icon name="calendar" />
-                    </p>
-                    <p>
-                      No events are open to affiliates yet — check back soon.
-                    </p>
-                  </div>
-                ) : (
-                  <Paged items={events} perPage={6} perPageOptions={[6, 12, 24]} label="events">
-                    {(pageEvents) => (
-                  <div className="afd-grid">
+          <section className="pdx-section" aria-labelledby="afx-events">
+            <div className="pdx-section-head">
+              <h2 className="pub-h2" id="afx-events">Events you can promote</h2>
+              {!eventsLoading && events.length > 0 && (
+                <span className="tk-mono pdx-count">{events.length} open to affiliates</span>
+              )}
+            </div>
+
+            {eventsLoading ? (
+              <div className="pdx-events-grid" aria-busy="true">
+                <span className="tk-sr">Finding events…</span>
+                {[0, 1, 2].map((i) => <EventCardSkeleton key={i} />)}
+              </div>
+            ) : events.length === 0 ? (
+              <PubStatus icon="calendar" kicker="Nothing yet" title="No events open yet">
+                No events are open to affiliates yet — check back soon.
+              </PubStatus>
+            ) : (
+              <Paged items={events} perPage={6} perPageOptions={[6, 12, 24]} label="events">
+                {(pageEvents) => (
+                  <div className="pdx-events-grid">
                     {pageEvents.map((ev) => (
-                      <article className="afd-event" key={ev._id}>
-                        <div className="afd-event-banner">
+                      <article className="pdx-event" key={ev._id}>
+                        <div className="pdx-event-media">
                           {ev.banner ? (
                             ev.bannerFit === "contain" ? (
                               <>
-                                <img
-                                  src={ev.banner}
-                                  alt=""
-                                  aria-hidden="true"
-                                  loading="lazy"
-                                  className="afd-bimg-back"
-                                />
-                                <img
-                                  src={ev.banner}
-                                  alt=""
-                                  loading="lazy"
-                                  className="afd-bimg-front"
-                                />
+                                <img src={ev.banner} alt="" aria-hidden="true" loading="lazy" className="pdx-img-back" />
+                                <img src={ev.banner} alt="" loading="lazy" className="pdx-img-front" />
                               </>
                             ) : (
                               <img src={ev.banner} alt="" loading="lazy" />
                             )
                           ) : (
-                            <span
-                              className="afd-event-fallback"
-                              aria-hidden="true"
-                            >
+                            <span className="pdx-event-fallback tk-display" aria-hidden="true">
                               {(ev.title || "?").charAt(0).toUpperCase()}
                             </span>
                           )}
-                          <span className="afd-pill">
-                            {ev.affiliatePercent}% per ticket
-                          </span>
+                          <span className="pdx-rate tk-mono">{ev.affiliatePercent}% per ticket</span>
                         </div>
-                        <div className="afd-event-body">
-                          <h3 className="afd-event-title">{ev.title}</h3>
-                          <p className="afd-event-meta">
-                            {ev.date
-                              ? new Date(ev.date).toLocaleDateString("en-NG", {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                })
-                              : "Date TBA"}
-                            {ev.city ? ` · ${ev.city}` : ""}
-                          </p>
-                          {ev.fromPrice != null && (
-                            <p className="afd-event-price">
-                              From {fmtNaira(ev.fromPrice)}
-                            </p>
-                          )}
-                        </div>
-                        <div className="afd-event-actions">
-                          <button
-                            className="afd-btn afd-btn-gold afd-btn-sm"
-                            onClick={() => copyEventLink(ev)}
-                            disabled={!code}
-                          >
-                            <Icon name="copy" />
+                        <div className="pdx-event-body">
+                          <h3 className="pdx-event-title tk-display">{ev.title}</h3>
+                          <p className="pdx-event-meta tk-mono">
                             <span>
-                              {copiedEventId === ev._id
-                                ? <><Icon name="check" size={12} /> Copied</>
-                                : "Copy my link"}
+                              {ev.date
+                                ? new Date(ev.date).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })
+                                : "Date TBA"}
+                              {ev.city ? ` · ${ev.city}` : ""}
                             </span>
-                          </button>
-                          <button
-                            className="afd-btn afd-btn-ghost afd-btn-sm"
-                            onClick={() => shareWhatsApp(ev)}
-                            disabled={!code}
-                          >
-                            Share on WhatsApp
-                          </button>
+                            {ev.fromPrice != null && <span>From {fmtNaira(ev.fromPrice)}</span>}
+                          </p>
+                          <div className="pdx-event-actions">
+                            <button type="button" className="tk-btn tk-btn--purple" onClick={() => copyEventLink(ev)} disabled={!code}>
+                              <Icon name={copiedEventId === ev._id ? "check" : "copy"} />
+                              <span aria-live="polite">{copiedEventId === ev._id ? "Copied" : "Copy my link"}</span>
+                            </button>
+                            <button type="button" className="tk-btn pdx-wa" onClick={() => shareWhatsApp(ev)} disabled={!code}>
+                              <Icon name="whatsapp" /> WhatsApp
+                            </button>
+                          </div>
                         </div>
                       </article>
                     ))}
                   </div>
-                    )}
-                  </Paged>
                 )}
-              </section>
+              </Paged>
+            )}
+          </section>
 
-              <PagedHistory
-                title="Earnings history"
-                path="/api/affiliates/earnings"
-                columns={EARNINGS_COLUMNS}
-                cols={EARNINGS_COLS}
-                label="entries"
-                emptyText="No commissions yet. Share an event link above — every ticket sold through it shows up here."
-              />
-            </>
-          )}
-        </div>
-      </main>
-
-      <footer className="afd-footer">
-        <div className="afd-container">
-          <p>© {new Date().getFullYear()} Tictify. All rights reserved. · Tictify Nigeria Limited (Company Registration No. 9279658)</p>
-        </div>
-      </footer>
-    </div>
+          <div className="pdx-history">
+            <PagedHistory
+              title="Earnings history"
+              path="/api/affiliates/earnings"
+              columns={EARNINGS_COLUMNS}
+              cols={EARNINGS_COLS}
+              label="entries"
+              emptyText="No commissions yet. Share an event link above — every ticket sold through it shows up here."
+            />
+          </div>
+        </>
+      )}
+    </PartnerFrame>
   );
 }
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button { font-family:var(--font-b); cursor:pointer; }
-img { display:block; }
-
-@keyframes afdFadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
-@keyframes afdSpin { to { transform:rotate(360deg); } }
-
-.afd-page { min-height:100svh; background:var(--bg); font-family:var(--font-b); display:flex; flex-direction:column; }
-.afd-container { width:100%; max-width:960px; margin:0 auto; padding:0 clamp(16px,4.5vw,32px); }
-
-/* ── Header ── */
-.afd-header { position:sticky; top:0; z-index:100; background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-.afd-nav { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.afd-logo { height:30px; cursor:pointer; }
-.afd-nav-links { display:flex; align-items:center; gap:8px; }
-.afd-link { background:none; border:none; color:var(--muted); font-size:14px; font-weight:500; padding:8px 14px; border-radius:999px; transition:color .25s, background .25s; }
-.afd-link:hover { color:var(--text); background:var(--card); }
-.afd-btn-logout { display:inline-flex; align-items:center; gap:8px; background:transparent; border:1px solid rgba(224,92,92,.4); color:var(--danger); font-size:13.5px; font-weight:600; padding:9px 18px; border-radius:999px; transition:background .2s, border-color .2s; }
-.afd-btn-logout:hover { background:rgba(224,92,92,.1); border-color:var(--danger); }
-.afd-btn-logout svg { width:15px; height:15px; }
-
-/* ── Main column ── */
-.afd-main { flex:1; padding:clamp(28px,6vw,56px) 0 clamp(40px,7vw,72px); }
-.afd-col { display:flex; flex-direction:column; gap:clamp(20px,3.5vw,30px); }
-
-.afd-greet { animation:afdFadeUp .4s ease both; }
-.afd-title { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,5vw,36px); letter-spacing:-.02em; line-height:1.12; }
-.afd-subtitle { color:var(--muted); font-size:clamp(13.5px,2vw,15px); margin-top:8px; }
-
-/* ── Promo code hero card ── */
-.afd-hero { background:linear-gradient(180deg, var(--gold-dim), var(--card) 70%); border:1px solid rgba(201,178,247,.35); border-radius:var(--r); padding:clamp(24px,5vw,40px); text-align:center; animation:afdFadeUp .45s ease both; }
-.afd-hero-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
-.afd-code { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,8vw,52px); letter-spacing:.06em; color:var(--text); overflow-wrap:anywhere; line-height:1.1; }
-.afd-hero-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px; }
-.afd-hero-note { margin-top:16px; font-size:12.5px; color:var(--muted); line-height:1.6; }
-
-/* ── Buttons ── */
-.afd-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; font-weight:700; font-size:13.5px; padding:12px 22px; border:1px solid transparent; transition:transform .25s, box-shadow .25s, border-color .25s, background .25s; white-space:nowrap; }
-.afd-btn svg { width:15px; height:15px; }
-.afd-btn-gold { background:#6320AE; color:#fff; }
-.afd-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-.afd-btn-ghost { background:transparent; color:var(--text); border-color:var(--border-h); }
-.afd-btn-ghost:hover:not(:disabled) { border-color:rgba(201,178,247,.5); transform:translateY(-2px); }
-.afd-btn:disabled { opacity:.5; cursor:not-allowed; }
-.afd-btn-sm { padding:10px 16px; font-size:12.5px; }
-
-/* ── KPI cards ── */
-.afd-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.afd-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:12px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:afdFadeUp .5s ease both; }
-.afd-kpi:hover { transform:translateY(-3px); border-color:var(--border-h); }
-.afd-kpi-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:0 0 auto; }
-.afd-kpi-icon svg { width:19px; height:19px; }
-.afd-kpi-icon.is-gold { background:var(--gold-dim); color:var(--gold); }
-.afd-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
-.afd-kpi-content { min-width:0; width:100%; }
-.afd-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.5; }
-.afd-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(20px,3vw,26px); font-variant-numeric:tabular-nums; margin-top:6px; white-space:nowrap; }
-.afd-kpi-value-gold { color:var(--gold); }
-
-/* ── Withdrawal ── */
-.afd-withdraw { display:flex; justify-content:center; animation:afdFadeUp .55s ease both; }
-.afd-withdraw-note { font-size:13px; color:var(--muted); text-align:center; }
-
-/* ── Events section ── */
-.afd-events { animation:afdFadeUp .6s ease both; }
-.afd-section-title { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,3.4vw,24px); letter-spacing:-.01em; margin-bottom:clamp(14px,2.5vw,20px); }
-.afd-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:clamp(14px,2vw,20px); }
-.afd-event { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; transition:transform .25s, border-color .25s; }
-.afd-event:hover { transform:translateY(-3px); border-color:var(--border-h); }
-.afd-event-banner { position:relative; aspect-ratio:16/10; background:linear-gradient(135deg, var(--gold-dim), rgba(255,255,255,.03)); display:grid; place-items:center; overflow:hidden; }
-.afd-event-banner img { width:100%; height:100%; object-fit:cover; }
-.afd-event-fallback { font-family:var(--font-h); font-weight:800; font-size:40px; color:rgba(201,178,247,.92); }
-.afd-pill { position:absolute; top:12px; left:12px; background:#6320AE; color:#fff; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:5px 12px; border-radius:999px; white-space:nowrap; }
-
-/* banner display mode (cover / contain) */
-.afd-event-banner img.afd-bimg-back { position:absolute; inset:0; object-fit:cover; filter:blur(18px) saturate(1.1); transform:scale(1.15); opacity:.55; }
-.afd-event-banner img.afd-bimg-front { position:relative; z-index:1; object-fit:contain; }
-.afd-event-banner .afd-pill { z-index:2; }
-.afd-event-body { flex:1; padding:16px 18px 6px; }
-.afd-event-title { font-family:var(--font-h); font-weight:700; font-size:16px; letter-spacing:-.01em; margin-bottom:6px; overflow-wrap:anywhere; }
-.afd-event-meta { color:var(--muted); font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
-.afd-event-price { margin-top:8px; font-family:var(--font-h); font-weight:700; font-size:14px; color:var(--gold); font-variant-numeric:tabular-nums; }
-.afd-event-actions { display:flex; flex-direction:column; gap:8px; padding:14px 18px 18px; }
-.afd-event-actions .afd-btn { width:100%; }
-
-/* ── Empty state ── */
-.afd-empty { text-align:center; padding:clamp(32px,6vw,56px) 24px; background:var(--card); border:1px dashed var(--border-h); border-radius:var(--r); color:var(--muted); font-size:14px; line-height:1.6; }
-.afd-empty-icon { font-size:38px; margin-bottom:10px; }
-
-/* ── Loading / error ── */
-.afd-loading { display:flex; flex-direction:column; align-items:center; gap:14px; padding:80px 0; color:var(--muted); font-size:14px; }
-.afd-loading-sm { padding:36px 0; }
-.afd-spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:afdSpin .9s linear infinite; }
-.afd-error-card { width:min(100%,420px); margin:40px auto; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,5vw,40px); text-align:center; animation:afdFadeUp .35s ease; }
-.afd-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
-.afd-error-card h2 { font-family:var(--font-h); font-size:20px; margin-bottom:8px; }
-.afd-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-
-/* ── Footer ── */
-.afd-footer { margin-top:auto; border-top:1px solid var(--border); padding:22px 0; }
-.afd-footer p { font-size:13px; color:var(--muted); text-align:center; }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width: 768px) {
-  .afd-hide-sm { display:none; }
-}
-@media (max-width: 480px) {
-  .afd-nav { height:56px; }
-  .afd-logo { height:26px; }
-  .afd-btn-logout { padding:8px 14px; font-size:13px; }
-  .afd-hero-actions { flex-direction:column; }
-  .afd-hero-actions .afd-btn { width:100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-  .afd-greet, .afd-hero, .afd-kpi, .afd-withdraw, .afd-events, .afd-error-card { opacity:1; transform:none; }
-}
-`;

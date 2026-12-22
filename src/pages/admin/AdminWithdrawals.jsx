@@ -1,22 +1,25 @@
 /* ═══════════════════════════════════════════════════════════
-   AdminWithdrawals.jsx — Tictify 2026 Admin
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   AdminWithdrawals.jsx — Payouts (admin)
+   Built on the shared design system (components/OrganizerDS).
+   Frame
+     head      kicker · title
+     notices   success / error after a reject
+     stats     needs attention · processing · settled · requested
+     toolbar   status tabs with counts
+     table     organizer · requested · to bank · account · date · status
+     dialog    payout slip (requested − fee = to bank) · details · reject
+   Load and reject logic is unchanged.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AdminPage from "../../components/AdminPage";
+import { Detail, Section } from "../../components/AdminDetails";
 import Icon from "../../components/Icon";
 import { Paged } from "../../components/Pagination";
-import { getToken, logout } from "../../services/authService";
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
+import { Empty, Panel, Stamp, Stat } from "../../components/OrganizerDS";
+import { getToken } from "../../services/authService";
+import { compactNaira, naira, num } from "../../utils/organizerFormat";
+import "../../styles/admin-withdrawals.css";
 
 function maskAccountNumber(accountNumber) {
   const value = String(accountNumber || "");
@@ -36,40 +39,26 @@ function payoutStatusLabel(status) {
   return status || "—";
 }
 
-/* ── Icons (inline, dependency-free) ─────────────────────── */
-
-const NAV = [
-  { label: "Dashboard", path: "/admin/dashboard", icon: "grid" },
-  { label: "Events", path: "/admin/events", icon: "calendar" },
-  { label: "Organizers", path: "/admin/organizers", icon: "users" },
-  { label: "Withdrawals", path: "/admin/withdrawals", icon: "wallet" },
-  { label: "Installment plans", path: "/admin/installments", icon: "ticket" },
-  { label: "Analytics", path: "/admin/sales", icon: "bars" },
-  { label: "Daily reports", path: "/admin/daily-report", icon: "calendar" },
-  { label: "Paystack activity", path: "/admin/paystack-activity", icon: "wallet" },
-  {
-    label: "Ambassadors",
-    path: "/admin/ambassadors",
-    icon: (
-      <Icon name="graduation" />
-    ),
-  },
-  {
-    label: "Affiliates",
-    path: "/admin/affiliates",
-    icon: (
-      <Icon name="percent" />
-    ),
-  },
-  { label: "Feedback", path: "/admin/feedback", icon: "mail" },
-  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
+const STATUS_TABS = [
+  ["ALL", "All"],
+  ["AWAITING_OTP", "Awaiting OTP"],
+  ["PENDING", "Queued"],
+  ["PROCESSING", "Processing"],
+  ["SUCCESS", "Settled"],
+  ["FAILED", "Failed"],
+  ["REJECTED", "Rejected"],
+  ["EXPIRED", "Expired"],
 ];
+
+const STAMP_TEXT = Object.fromEntries(STATUS_TABS.slice(1));
+
+const fmtDate = (d) =>
+  d ? new Date(d).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
 /* ══════════════════════════════════════════════════════════
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function AdminWithdrawals() {
-  injectStyles("tictify-admin-withdrawals-css", CSS);
   const navigate = useNavigate();
   const [withdrawals, setWithdrawals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -137,9 +126,6 @@ export default function AdminWithdrawals() {
     }
   }
 
-  if (loading) return <LoadingScreen />;
-  if (error) return <ErrorScreen error={error} onLogout={() => { logout(); navigate("/login"); }} />;
-
   const filteredWithdrawals = withdrawals.filter(
     (w) => statusFilter === "ALL" || w.status === statusFilter
   );
@@ -156,123 +142,104 @@ export default function AdminWithdrawals() {
       .reduce((sum, w) => sum + payoutAmount(w), 0),
   };
 
+  const counts = withdrawals.reduce(
+    (c, w) => ({ ...c, [w.status]: (c[w.status] || 0) + 1 }),
+    { ALL: withdrawals.length },
+  );
+  const attention = stats.awaitingOtp + stats.pending;
+
   return (
-    <>
-      <Shell
-        active="/admin/withdrawals"
-        title="Withdrawal Requests"
-        subtitle="Automatic payout logs and queue controls"
-        navigate={navigate}
-        onLogout={() => { logout(); navigate("/login"); }}
-      >
-        {/* Stats Cards */}
-        {successMessage && <div className="awd-alert awd-alert-success" role="status">{successMessage}</div>}
-        {actionError && <div className="awd-alert awd-alert-error" role="alert">{actionError}</div>}
-        <section className="awd-kpis">
-          <StatCard label="Awaiting confirmation" value={stats.awaitingOtp} tone="gold" icon={"clock"} />
-          <StatCard label="Queued for automatic retry" value={stats.pending} tone="gold" icon={"clock"} />
-          <StatCard label="Processing" value={stats.processing} tone="live" icon={"checkCircle"} />
-          <StatCard label="Successful to banks" value={`₦${stats.settledAmount.toLocaleString()}`} tone="live" icon={"bank"} />
-          <StatCard label="Historical rejected" value={stats.rejected} tone="danger" icon={"closeCircle"} />
-          <StatCard label="Total Amount" value={`₦${stats.totalAmount.toLocaleString()}`} tone="gold" icon={"coins"} />
-        </section>
+    <AdminPage
+      active="/admin/withdrawals"
+      className="awd-page"
+      kicker="Operations"
+      title="Payouts"
+      sub="Organizer withdrawals to their banks. Payouts send automatically; reject a queued one to return the funds."
+      loading={loading}
+      error={error}
+    >
+      {successMessage && <p className="ds-alert is-good" role="status"><Icon name="checkCircle" size={16} /><span>{successMessage}</span></p>}
+      {actionError && !selectedWithdrawal && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{actionError}</span></p>}
 
-        {/* Filter */}
-        <section className="awd-filter">
-          <div className="awd-filter-label">Filter by Status</div>
-          <div className="awd-filter-btns">
-            {["ALL", "AWAITING_OTP", "PENDING", "PROCESSING", "SUCCESS", "FAILED", "REJECTED", "EXPIRED"].map((status) => (
-              <button
-                key={status}
-                className={`awd-filter-btn ${statusFilter === status ? "is-active" : ""}`}
-                onClick={() => setStatusFilter(status)}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-        </section>
+      <section className="ds-stats is-4" aria-label="Summary">
+        <Stat icon="clock" label="Needs attention" value={num(attention)} meta={`${num(stats.awaitingOtp)} awaiting OTP · ${num(stats.pending)} queued`} tone={attention ? "accent" : undefined} />
+        <Stat icon="bolt" label="Processing" value={num(stats.processing)} meta="Sent to Paystack" />
+        <Stat icon="bank" label="Settled to banks" value={compactNaira(stats.settledAmount)} title={naira(stats.settledAmount)} meta={`${num(stats.successful)} payouts confirmed`} tone="good" />
+        <Stat icon="coins" label="Total requested" value={compactNaira(stats.totalAmount)} title={naira(stats.totalAmount)} meta={`${num(stats.rejected)} rejected over time`} />
+      </section>
 
-        {/* List */}
-        <section className="awd-list">
-          {filteredWithdrawals.length === 0 ? (
-            <div className="awd-empty">
-              <div className="awd-empty-icon"><Icon name="wallet" /></div>
-              <p className="awd-empty-text">No withdrawal requests</p>
-            </div>
-          ) : (
-            <Paged items={filteredWithdrawals} perPage={12} label="withdrawals">{(rows) => (
-            <div className="awd-grid">
-              {rows.map((withdrawal) => (
-                <div
-                  key={withdrawal._id}
-                  className="awd-card"
-                  onClick={() => setSelectedWithdrawal(withdrawal)}
-                >
-                  <div className="awd-card-head">
-                    <div className="awd-card-who">
-                      <h4 className="awd-org-name">
+      <div className="adm-toolbar">
+        <div className="adm-tabs" role="tablist" aria-label="Filter by status">
+          {STATUS_TABS.map(([value, label]) => (
+            <button type="button" role="tab" key={value} aria-selected={statusFilter === value} className={statusFilter === value ? "is-active" : ""} onClick={() => setStatusFilter(value)}>
+              {label}
+              <small>{num(counts[value] || 0)}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Panel className="adm-table-panel">
+        {filteredWithdrawals.length === 0 ? (
+          <Empty icon="wallet" title="No withdrawal requests">Nothing with this status right now.</Empty>
+        ) : (
+          <Paged items={filteredWithdrawals} perPage={12} label="withdrawals" light>{(rows) => (
+            <div className="ds-table-wrap">
+              <table className="ds-table awd-table">
+                <thead>
+                  <tr>
+                    <th>Organizer</th>
+                    <th className="is-end">Requested</th>
+                    <th className="is-end">To bank</th>
+                    <th>Account</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th className="is-end"><span className="ds-sr">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((withdrawal) => (
+                    <tr key={withdrawal._id} className="is-clickable" onClick={() => setSelectedWithdrawal(withdrawal)}>
+                      <td data-label="Organizer" className="is-primary">
                         {withdrawal.organizer?.name || "Organizer"}
-                      </h4>
-                      <p className="awd-org-email">
-                        {withdrawal.organizer?.email}
-                      </p>
-                    </div>
-                    <StatusBadge status={withdrawal.status} />
-                  </div>
-
-                  <div className="awd-card-body">
-                    <div className="awd-info-row">
-                      <span className="awd-info-label">Requested</span>
-                      <span className="awd-amount">
-                        ₦{(withdrawal.amount || 0).toLocaleString()}
-                      </span>
-                    </div>
-
-                    <div className="awd-info-row">
-                      <span className="awd-info-label">To bank</span>
-                      <span className="awd-amount awd-amount-secondary">
-                        ₦{payoutAmount(withdrawal).toLocaleString()}
-                      </span>
-                    </div>
-
-                    <div className="awd-info-row">
-                      <span className="awd-info-label">Bank</span>
-                      <span>{withdrawal.bankDetails?.bankName || "—"}</span>
-                    </div>
-
-                    <div className="awd-info-row">
-                      <span className="awd-info-label">Account name</span>
-                      <span>{withdrawal.bankDetails?.accountName || "—"}</span>
-                    </div>
-
-                    <div className="awd-info-row">
-                      <span className="awd-info-label">Account</span>
-                      <span className="awd-account">
-                        {maskAccountNumber(withdrawal.bankDetails?.accountNumber)}
-                      </span>
-                    </div>
-
-                    <div className="awd-info-row">
-                      <span className="awd-info-label">Date</span>
-                      <span>
-                        {new Date(withdrawal.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-
-                  {withdrawal.status === "PENDING" && (
-                    <div className="awd-card-foot">
-                      <p className="awd-hint">Click to review</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+                        <span className="ds-cell-sub">{withdrawal.organizer?.email}</span>
+                      </td>
+                      <td data-label="Requested" className="is-end awd-num">{naira(withdrawal.amount || 0)}</td>
+                      <td data-label="To bank" className="is-end awd-num"><strong>{naira(payoutAmount(withdrawal))}</strong></td>
+                      <td data-label="Account">
+                        <span className="awd-acct">
+                          <span>{withdrawal.bankDetails?.bankName || "—"}</span>
+                          <span className="ds-cell-sub">
+                            <code>{maskAccountNumber(withdrawal.bankDetails?.accountNumber)}</code>
+                            {withdrawal.bankDetails?.accountName ? ` · ${withdrawal.bankDetails.accountName}` : ""}
+                          </span>
+                        </span>
+                      </td>
+                      <td data-label="Date" className="awd-date">{fmtDate(withdrawal.createdAt)}</td>
+                      <td data-label="Status"><Stamp status={withdrawal.status}>{STAMP_TEXT[withdrawal.status]}</Stamp></td>
+                      <td data-label="Actions" className="is-end">
+                        <div className="adm-row-actions">
+                          <button
+                            type="button"
+                            className={`adm-mini ${withdrawal.status === "PENDING" ? "is-primary" : ""}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedWithdrawal(withdrawal);
+                            }}
+                          >
+                            <Icon name="eye" size={14} />
+                            {withdrawal.status === "PENDING" ? "Review" : "Details"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            )}</Paged>
-          )}
-        </section>
-      </Shell>
+          )}</Paged>
+        )}
+      </Panel>
 
       {/* Modal */}
       {selectedWithdrawal && (
@@ -284,415 +251,78 @@ export default function AdminWithdrawals() {
           actionError={actionError}
         />
       )}
-    </>
+    </AdminPage>
   );
 }
 
-/* ================= APP SHELL ================= */
-
-function Shell({ active, title, subtitle, navigate, onLogout, children }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  const go = (path) => {
-    setMenuOpen(false);
-    navigate(path);
-  };
-
-  const navButtons = NAV.map((n) => (
-    <button
-      key={n.path}
-      className={`awd-nav-item ${active === n.path ? "is-active" : ""}`}
-      onClick={() => go(n.path)}
-    >
-      <Icon name={n.icon} />
-      <span>{n.label}</span>
-    </button>
-  ));
-
-  return (
-    <div className="awd-page">
-      <aside className="awd-sidebar">
-        <div className="awd-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-        <nav className="awd-nav">{navButtons}</nav>
-        <button className="awd-logout" onClick={onLogout}>
-          <Icon name="signOut" />
-          <span>Logout</span>
-        </button>
-      </aside>
-
-      <div className="awd-body">
-        <header className="awd-topbar">
-          <div className="awd-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-          <button
-            className={`awd-burger ${menuOpen ? "is-open" : ""}`}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </header>
-
-        <div className={`awd-drawer ${menuOpen ? "is-open" : ""}`}>
-          {navButtons}
-          <button className="awd-logout" onClick={onLogout}>
-            <Icon name="signOut" />
-            <span>Logout</span>
-          </button>
-        </div>
-
-        <div className="awd-content">
-          <header className="awd-phead">
-            <h1 className="awd-title">{title}</h1>
-            <p className="awd-subtitle">{subtitle}</p>
-          </header>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ================= COMPONENTS ================= */
-
-function StatCard({ label, value, tone, icon }) {
-  return (
-    <div className="awd-kpi">
-      <div className={`awd-kpi-icon is-${tone}`}><Icon name={icon} /></div>
-      <div className="awd-kpi-content">
-        <p className="awd-kpi-label">{label}</p>
-        <h3 className="awd-kpi-value">{value}</h3>
-      </div>
-    </div>
-  );
-}
-
-function StatusBadge({ status }) {
-  const badgeClass = {
-    AWAITING_OTP: "is-pending",
-    PENDING: "is-pending",
-    PROCESSING: "is-processing",
-    SUCCESS: "is-success",
-    FAILED: "is-failed",
-    REJECTED: "is-rejected",
-    EXPIRED: "is-expired",
-  };
-  return (
-    <span className={`awd-badge ${badgeClass[status] || "is-pending"}`}>
-      {status}
-    </span>
-  );
-}
+/* ================= DETAIL DIALOG ================= */
 
 function WithdrawalModal({ withdrawal, onClose, onReject, isProcessing, actionError }) {
   return (
-    <div className="awd-modal" onClick={onClose}>
-      <div className="awd-modal-card" onClick={(e) => e.stopPropagation()}>
+    <div className="ds-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="awd-modal-title">
+      <div className="ds-modal adm-dialog is-wide awd-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="adm-dialog-close" onClick={onClose} aria-label="Close">
+          <Icon name="x" size={18} />
+        </button>
+
         <div className="awd-modal-head">
-          <h2 className="awd-modal-title">Withdrawal details</h2>
-          <button className="awd-modal-close" onClick={onClose} aria-label="Close">×</button>
+          <span className="ds-label">Withdrawal · {fmtDate(withdrawal.createdAt)}</span>
+          <h3 id="awd-modal-title">{withdrawal.organizer?.name || "Organizer"}</h3>
+          <div className="awd-modal-state">
+            <Stamp status={withdrawal.status}>{STAMP_TEXT[withdrawal.status]}</Stamp>
+            <span>{payoutStatusLabel(withdrawal.status)}</span>
+          </div>
         </div>
 
-        <div className="awd-modal-body">
-          <Section title="Organizer Information">
-            <Detail label="Name" value={withdrawal.organizer?.name} />
-            <Detail label="Email" value={withdrawal.organizer?.email} />
-          </Section>
-
-          <Section title="Withdrawal Details">
-            <Detail label="Requested amount" value={`₦${(withdrawal.amount || 0).toLocaleString()}`} highlight />
-            <Detail label="Transfer fee" value={`₦${(withdrawal.transferFee || 0).toLocaleString()}`} />
-            <Detail label="Amount to bank" value={`₦${payoutAmount(withdrawal).toLocaleString()}`} highlight />
-            <Detail label="Status" value={withdrawal.status} />
-            <Detail label="Settlement state" value={payoutStatusLabel(withdrawal.status)} />
-            <Detail label="Request Date" value={new Date(withdrawal.createdAt).toLocaleDateString()} />
-            {withdrawal.approvedAt && <Detail label="Approved at" value={new Date(withdrawal.approvedAt).toLocaleString()} />}
-            {withdrawal.paystackReference && <Detail label="Paystack reference" value={withdrawal.paystackReference} />}
-          </Section>
-
-          <Section title="Settlement account">
-            <Detail label="Bank Name" value={withdrawal.bankDetails?.bankName} />
-            <Detail label="Account Number" value={withdrawal.bankDetails?.accountNumber} />
-            <Detail label="Account Name" value={withdrawal.bankDetails?.accountName} />
-          </Section>
-
-          {withdrawal.processedBy && (
-            <Section title="Processed by">
-              <Detail label="Admin" value={withdrawal.processedBy.name || withdrawal.processedBy.email} />
-              <Detail label="Email" value={withdrawal.processedBy.email} />
-            </Section>
-          )}
-
-          {withdrawal.failureReason && (
-            <Section title="Transfer note">
-              <p className="awd-transfer-note">{withdrawal.failureReason}</p>
-            </Section>
-          )}
-
-          {withdrawal.bankDetails?.swiftCode && (
-            <Section title="Additional Details">
-              <Detail label="SWIFT Code" value={withdrawal.bankDetails?.swiftCode} />
-            </Section>
-          )}
-
-          {actionError && <p className="awd-modal-error" role="alert">{actionError}</p>}
+        {/* Payout slip */}
+        <div className="awd-slip" aria-label="Payout breakdown">
+          <div><span>Requested</span><b>{naira(withdrawal.amount || 0)}</b></div>
+          <div><span>Transfer fee</span><b>− {naira(withdrawal.transferFee || 0)}</b></div>
+          <div className="is-total"><span>To bank</span><b>{naira(payoutAmount(withdrawal))}</b></div>
         </div>
 
-        <div className="awd-modal-foot">
+        <Section title="Settlement account">
+          <Detail label="Bank" value={withdrawal.bankDetails?.bankName} />
+          <Detail label="Account number" value={withdrawal.bankDetails?.accountNumber} mono />
+          <Detail label="Account name" value={withdrawal.bankDetails?.accountName} wide />
+          {withdrawal.bankDetails?.swiftCode && <Detail label="SWIFT code" value={withdrawal.bankDetails?.swiftCode} mono />}
+        </Section>
+
+        <Section title="Organizer">
+          <Detail label="Name" value={withdrawal.organizer?.name} />
+          <Detail label="Email" value={withdrawal.organizer?.email} />
+        </Section>
+
+        <Section title="Timeline">
+          <Detail label="Requested" value={new Date(withdrawal.createdAt).toLocaleString()} />
+          {withdrawal.approvedAt && <Detail label="Approved" value={new Date(withdrawal.approvedAt).toLocaleString()} />}
+          {withdrawal.paystackReference && <Detail label="Paystack reference" value={withdrawal.paystackReference} mono wide />}
+          {withdrawal.processedBy && <Detail label="Processed by" value={withdrawal.processedBy.name || withdrawal.processedBy.email} />}
+          {withdrawal.processedBy?.email && <Detail label="Admin email" value={withdrawal.processedBy.email} />}
+        </Section>
+
+        {withdrawal.failureReason && (
+          <p className="ds-alert is-warn"><Icon name="info" size={16} /><span>{withdrawal.failureReason}</span></p>
+        )}
+
+        {actionError && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{actionError}</span></p>}
+
+        <div className={withdrawal.status === "PENDING" ? "adm-dialog-actions" : ""}>
+          <button type="button" className="ds-btn is-secondary is-block" onClick={onClose}>
+            Close
+          </button>
           {withdrawal.status === "PENDING" && (
             <button
-              className="awd-btn-danger"
+              type="button"
+              className="ds-btn adm-btn-danger"
               onClick={() => onReject(withdrawal)}
               disabled={isProcessing}
             >
               {isProcessing ? "Rejecting…" : "Reject & refund"}
             </button>
           )}
-          <button className="awd-btn-ghost" onClick={onClose}>
-            Close
-          </button>
         </div>
       </div>
     </div>
   );
 }
-
-function Section({ title, children }) {
-  return (
-    <div className="awd-section">
-      <h4 className="awd-section-title">{title}</h4>
-      {children}
-    </div>
-  );
-}
-
-function Detail({ label, value, highlight }) {
-  return (
-    <div className="awd-detail">
-      <span className="awd-detail-label">{label}</span>
-      <span className={`awd-detail-value ${highlight ? "is-highlight" : ""}`}>
-        {value || "—"}
-      </span>
-    </div>
-  );
-}
-
-function LoadingScreen() {
-  injectStyles("tictify-admin-withdrawals-css", CSS);
-  return (
-    <div className="awd-loading">
-      <div className="awd-loading-top">
-        <div className="awd-spinner" />
-        <p>Loading…</p>
-      </div>
-      <div className="awd-skel-row">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="awd-skel" style={{ height: 92 }} />
-        ))}
-      </div>
-      <div className="awd-skel" style={{ height: 46, maxWidth: 420 }} />
-      <div className="awd-skel-row awd-skel-row-cards">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="awd-skel" style={{ height: 230 }} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ErrorScreen({ error, onLogout }) {
-  injectStyles("tictify-admin-withdrawals-css", CSS);
-  return (
-    <div className="awd-error">
-      <div className="awd-error-card">
-        <div className="awd-error-icon">!</div>
-        <h2>Something went wrong</h2>
-        <p>{error}</p>
-        <button className="awd-btn-gold" onClick={onLogout}>Login Again</button>
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button, input, select { font-family:var(--font-b); }
-
-@keyframes awd-spin { to { transform:rotate(360deg); } }
-@keyframes awd-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-@keyframes awd-fade { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-
-/* ── Shell ── */
-.awd-page { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.awd-sidebar { position:sticky; top:0; height:100svh; width:250px; flex:0 0 250px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:26px 14px 18px; overflow-y:auto; }
-.awd-mark { font-family:var(--font-h); font-weight:800; font-size:22px; letter-spacing:-.02em; color:var(--text); padding:0 12px 26px; }
-.awd-mark em { font-style:normal; color:var(--gold); }
-.awd-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
-.awd-nav-item { position:relative; display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; color:var(--muted); font-size:14px; font-weight:500; padding:11px 14px; border-radius:var(--r-sm); cursor:pointer; text-align:left; transition:color .2s, background .2s; }
-.awd-nav-item svg { width:18px; height:18px; flex:0 0 auto; }
-.awd-nav-item:hover { color:var(--text); background:var(--card); }
-.awd-nav-item.is-active { background:var(--gold-dim); color:var(--gold); font-weight:600; }
-.awd-nav-item.is-active::before { content:''; position:absolute; left:-14px; top:9px; bottom:9px; width:3px; border-radius:0 2px 2px 0; background:var(--gold); }
-.awd-logout { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; background:transparent; border:1px solid rgba(224,92,92,.4); color:var(--danger); font-size:14px; font-weight:600; padding:11px 14px; border-radius:999px; cursor:pointer; transition:background .2s, border-color .2s; }
-.awd-logout:hover { background:rgba(224,92,92,.1); border-color:var(--danger); }
-.awd-logout svg { width:16px; height:16px; }
-.awd-body { flex:1; min-width:0; display:flex; flex-direction:column; }
-.awd-topbar { display:none; }
-.awd-drawer { display:none; }
-.awd-content { width:100%; max-width:1280px; margin:0 auto; padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:clamp(20px,3vw,28px); }
-.awd-title { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,3.2vw,34px); letter-spacing:-.02em; line-height:1.1; }
-.awd-subtitle { color:var(--muted); font-size:14px; margin-top:6px; }
-
-/* ── KPI ── */
-.awd-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.awd-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.4vw,22px); display:flex; gap:14px; align-items:flex-start; transition:transform .25s, border-color .25s; animation:awd-fade .4s ease both; }
-.awd-kpi:hover { transform:translateY(-3px); border-color:var(--border-h); }
-.awd-kpi-icon { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex:0 0 auto; }
-.awd-kpi-icon svg { width:18px; height:18px; }
-.awd-kpi-icon.is-gold { background:var(--gold-dim); color:var(--gold); }
-.awd-kpi-icon.is-live { background:rgba(107,240,160,.12); color:var(--live); }
-.awd-kpi-icon.is-danger { background:rgba(224,92,92,.12); color:var(--danger); }
-.awd-kpi-content { min-width:0; }
-.awd-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.awd-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(18px,2.2vw,24px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
-
-/* ── Success alert ── */
-
-/* ── Filter ── */
-.awd-filter { display:flex; flex-direction:column; gap:10px; }
-.awd-filter-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.awd-filter-btns { display:flex; gap:8px; flex-wrap:wrap; }
-.awd-filter-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px 18px; border-radius:999px; cursor:pointer; font-size:12.5px; font-weight:600; letter-spacing:.04em; transition:color .2s, background .2s, border-color .2s; }
-.awd-filter-btn:hover { color:var(--text); border-color:var(--border-h); }
-.awd-filter-btn.is-active { background:#6320AE; border-color:#6320AE; color:#fff; }
-
-/* ── Cards ── */
-.awd-list { min-height:200px; }
-.awd-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:clamp(12px,2vw,20px); }
-.awd-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; display:flex; flex-direction:column; transition:transform .25s, border-color .25s; animation:awd-fade .4s ease both; overflow:hidden; }
-.awd-card:hover { transform:translateY(-3px); border-color:rgba(201,178,247,.4); }
-.awd-card-head { padding:18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-.awd-card-who { min-width:0; }
-.awd-org-name { font-family:var(--font-h); font-size:15px; font-weight:700; overflow-wrap:anywhere; }
-.awd-org-email { font-size:12.5px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
-.awd-card-body { padding:18px; display:flex; flex-direction:column; gap:10px; flex:1; }
-.awd-info-row { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; }
-.awd-info-label { color:var(--muted); }
-.awd-amount { font-family:var(--font-h); font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; }
-.awd-amount-secondary { color:var(--live); }
-.awd-account { font-variant-numeric:tabular-nums; letter-spacing:.04em; }
-.awd-card-foot { padding:12px; border-top:1px solid var(--border); text-align:center; background:var(--gold-dim); }
-.awd-hint { font-size:12px; color:var(--gold); font-weight:600; }
-
-/* ── Admin actions ── */
-.awd-alert { border-radius:var(--r-sm); padding:13px 16px; font-size:13px; line-height:1.5; }
-.awd-alert-success { color:var(--live); background:rgba(107,240,160,.08); border:1px solid rgba(107,240,160,.28); }
-.awd-alert-error, .awd-modal-error { color:#ffaaa8; background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.35); }
-.awd-modal-error { border-radius:var(--r-sm); padding:11px 12px; font-size:13px; line-height:1.5; }
-
-/* ── Badges ── */
-.awd-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.06em; white-space:nowrap; }
-.awd-badge.is-pending { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(201,178,247,.35); }
-.awd-badge.is-processing { background:var(--live); color:#0F0A18; }
-.awd-badge.is-success { background:var(--live-dim); color:var(--live); border:1px solid rgba(91,227,154,.35); }
-.awd-badge.is-failed { background:var(--danger-dim); color:var(--danger); border:1px solid rgba(242,104,94,.35); }
-.awd-badge.is-rejected { background:rgba(224,92,92,.15); color:var(--danger); border:1px solid rgba(224,92,92,.35); }
-.awd-badge.is-expired { background:rgba(139,136,126,.12); color:var(--muted); border:1px solid var(--border); }
-
-/* ── Empty state ── */
-.awd-empty { padding:64px 20px; text-align:center; }
-.awd-empty-icon { width:52px; height:52px; border-radius:16px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; margin:0 auto 16px; }
-.awd-empty-icon svg { width:24px; height:24px; }
-.awd-empty-text { color:var(--muted); font-size:14px; }
-
-/* ── Modal ── */
-.awd-modal { position:fixed; inset:0; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:1000; padding:clamp(12px,3vw,24px); }
-.awd-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); width:min(100%,560px); max-height:90svh; overflow-y:auto; box-shadow:0 32px 80px rgba(0,0,0,.55); animation:awd-fade .3s ease; }
-.awd-modal-head { padding:clamp(18px,3vw,24px); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:0; background:var(--surface); z-index:1; }
-.awd-modal-title { font-family:var(--font-h); font-weight:700; font-size:clamp(16px,2.4vw,19px); }
-.awd-modal-close { background:var(--card); border:1px solid var(--border); color:var(--text); width:34px; height:34px; border-radius:50%; font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto; transition:border-color .2s; }
-.awd-modal-close:hover { border-color:var(--border-h); }
-.awd-modal-body { padding:clamp(18px,3vw,24px); display:flex; flex-direction:column; gap:22px; }
-.awd-section { display:flex; flex-direction:column; gap:6px; }
-.awd-section-title { font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
-.awd-detail { display:flex; justify-content:space-between; gap:12px; font-size:14px; padding:8px 0; border-bottom:1px solid var(--border); }
-.awd-detail:last-child { border-bottom:none; }
-.awd-detail-label { color:var(--muted); }
-.awd-detail-value { font-weight:500; text-align:right; overflow-wrap:anywhere; }
-.awd-detail-value.is-highlight { font-family:var(--font-h); color:var(--gold); font-weight:700; font-variant-numeric:tabular-nums; }
-.awd-transfer-note { color:var(--danger); background:var(--danger-dim); border:1px solid rgba(242,104,94,.25); border-radius:var(--r-sm); padding:11px 12px; font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
-.awd-modal-foot { padding:clamp(18px,3vw,24px); border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; position:sticky; bottom:0; background:var(--surface); }
-.awd-btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text); padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:600; font-size:13.5px; transition:border-color .2s; }
-.awd-btn-ghost:hover:not(:disabled) { border-color:var(--border-h); }
-.awd-btn-gold { background:#6320AE; border:none; color:#fff; padding:12px 22px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:transform .2s, box-shadow .2s; }
-.awd-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-.awd-btn-ghost:disabled, .awd-btn-gold:disabled { opacity:.5; cursor:not-allowed; }
-.awd-btn-danger { background:rgba(224,92,92,.14); border:1px solid rgba(224,92,92,.55); color:#ffaaa8; padding:11px 20px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px; transition:background .2s, border-color .2s; }
-.awd-btn-danger:hover:not(:disabled) { background:rgba(224,92,92,.24); border-color:var(--danger); }
-.awd-btn-danger:disabled { opacity:.55; cursor:not-allowed; }
-
-/* ── Loading / skeleton ── */
-.awd-loading { min-height:100svh; background:var(--bg); color:var(--text); padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:18px; max-width:1280px; margin:0 auto; font-family:var(--font-b); }
-.awd-loading-top { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:14px; }
-.awd-spinner { width:22px; height:22px; border:2.5px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:awd-spin .9s linear infinite; }
-.awd-skel { border:1px solid var(--border); border-radius:var(--r); background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 45%,rgba(255,255,255,.04) 65%); background-size:200% 100%; animation:awd-shimmer 1.3s linear infinite; }
-.awd-skel-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:16px; }
-.awd-skel-row-cards { grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); }
-
-/* ── Error ── */
-.awd-error { min-height:100svh; background:var(--bg); display:grid; place-items:center; padding:20px; font-family:var(--font-b); }
-.awd-error-card { width:min(100%,420px); background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,5vw,40px); text-align:center; animation:awd-fade .35s ease; }
-.awd-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
-.awd-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
-.awd-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width:1023px) {
-  .awd-page { flex-direction:column; }
-  .awd-sidebar { display:none; }
-  .awd-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-  .awd-topbar .awd-mark { padding:0; font-size:19px; }
-  .awd-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
-  .awd-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
-  .awd-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-  .awd-burger.is-open span:nth-child(2) { opacity:0; }
-  .awd-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .awd-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
-  .awd-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-  .awd-drawer .awd-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
-  .awd-drawer .awd-nav-item.is-active::before { left:0; }
-  .awd-drawer .awd-logout { margin-top:22px; }
-}
-@media (max-width:480px) {
-  .awd-modal { padding:10px; align-items:flex-end; }
-  .awd-modal-card { max-height:94svh; }
-  .awd-modal-foot { justify-content:stretch; }
-  .awd-modal-foot button { flex:1; }
-  .awd-filter-btn { flex:1 1 auto; text-align:center; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;

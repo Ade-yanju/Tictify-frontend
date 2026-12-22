@@ -1,66 +1,35 @@
 /* ═══════════════════════════════════════════════════════════
-   AdminSalesAnalytics.jsx — Tictify 2026 Admin
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   AdminSalesAnalytics.jsx — Analytics (admin)
+   Built on the shared design system (components/OrganizerDS).
+   Frame
+     head        kicker · title
+     statement   net platform revenue as a + / − statement (ink pass)
+     ledgers     money in · money out & held
+     charts      revenue by month · tickets by month (one series each)
+     rankings    top events · top organizers (share-of-leader bars)
+     flow        how the money moves, five steps
+   Analytics and finance loading logic is unchanged.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Icon from "../../components/Icon";
 import {
-  LineChart,
-  Line,
+  BarChart,
+  Bar,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { getToken, logout } from "../../services/authService";
+import AdminPage from "../../components/AdminPage";
+import Icon from "../../components/Icon";
+import { Empty, Panel, Skeleton } from "../../components/OrganizerDS";
+import { getToken } from "../../services/authService";
+import { compactNaira, naira, num } from "../../utils/organizerFormat";
+import "../../styles/admin-analytics.css";
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Icons (inline, dependency-free) ─────────────────────── */
-
-const NAV = [
-  { label: "Dashboard", path: "/admin/dashboard", icon: "grid" },
-  { label: "Events", path: "/admin/events", icon: "calendar" },
-  { label: "Organizers", path: "/admin/organizers", icon: "users" },
-  { label: "Withdrawals", path: "/admin/withdrawals", icon: "wallet" },
-  { label: "Installment plans", path: "/admin/installments", icon: "ticket" },
-  { label: "Analytics", path: "/admin/sales", icon: "bars" },
-  { label: "Daily reports", path: "/admin/daily-report", icon: "calendar" },
-  { label: "Paystack activity", path: "/admin/paystack-activity", icon: "wallet" },
-  {
-    label: "Ambassadors",
-    path: "/admin/ambassadors",
-    icon: (
-      <Icon name="graduation" />
-    ),
-  },
-  {
-    label: "Affiliates",
-    path: "/admin/affiliates",
-    icon: (
-      <Icon name="percent" />
-    ),
-  },
-  { label: "Feedback", path: "/admin/feedback", icon: "mail" },
-  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
-];
-
-const TOOLTIP_STYLE = {
-  background: "#150F22",
-  border: "1px solid rgba(255,255,255,0.08)",
-  borderRadius: 12,
-  color: "#F5F1FB",
-  fontSize: 13,
-};
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthLabel = (id) => MONTHS[Number(id) - 1] || String(id ?? "");
 
 const EMPTY_DATA = {
   revenueByMonth: [],
@@ -73,7 +42,6 @@ const EMPTY_DATA = {
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function AdminSalesAnalytics() {
-  injectStyles("tictify-admin-sales-css", CSS);
   const navigate = useNavigate();
 
   const [data, setData] = useState(EMPTY_DATA);
@@ -159,36 +127,16 @@ export default function AdminSalesAnalytics() {
     };
   }, [financeRetry]);
 
-  function handleLogout() {
-    logout();
-    navigate("/login", { replace: true });
-  }
-
-  /* ================= STATES ================= */
-  if (loading) return <LoadingModal />;
-
-  if (error) {
-    return (
-      <div className="asa-error">
-        <div className="asa-error-card">
-          <div className="asa-error-icon">!</div>
-          <h2>Something went wrong</h2>
-          <p>{error}</p>
-          <button className="asa-btn-gold" onClick={handleLogout}>
-            Login Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <Shell
+    <AdminPage
       active="/admin/sales"
-      title="Sales & Revenue Analytics"
-      subtitle="Insights across events & organizers"
-      navigate={navigate}
-      onLogout={handleLogout}
+      className="asa-page"
+      kicker="Finance & reports"
+      title="Analytics"
+      sub="Where the money comes from, where it goes, and what's selling."
+      loading={loading}
+      error={error}
+      skeleton={[220, [110, 110, 110], 320]}
     >
       {/* ================= PLATFORM FINANCE ================= */}
       <FinanceSection
@@ -199,179 +147,151 @@ export default function AdminSalesAnalytics() {
       />
 
       {/* ================= CHARTS ================= */}
-      <section className="asa-grid">
-        <Chart
-          title="Monthly Revenue"
+      <section className="asa-two" aria-label="Monthly trends">
+        <MonthChart
+          label="Trend"
+          title="Revenue by month"
+          meta="Successful payments, everything guests paid."
           data={data.revenueByMonth}
           dataKey="total"
+          money
         />
-        <Chart
-          title="Tickets Sold"
+        <MonthChart
+          label="Trend"
+          title="Tickets by month"
+          meta="Tickets issued in each month."
           data={data.ticketsByMonth}
           dataKey="count"
-          accent="#6BF0A0"
         />
       </section>
 
-      {/* ================= TABLES ================= */}
-      <section className="asa-grid">
-        <Table
-          title="Top Events"
+      {/* ================= RANKINGS ================= */}
+      <section className="asa-two" aria-label="Rankings">
+        <Ranking
+          title="Top events"
+          icon="calendar"
           rows={data.topEvents.map((e) => ({
             name: e.event?.title || "Unknown",
             sold: e.sold || 0,
-            revenue: `₦${(e.revenue || 0).toLocaleString()}`,
+            revenue: e.revenue || 0,
           }))}
         />
-
-        <Table
-          title="Top Organizers"
+        <Ranking
+          title="Top organizers"
+          icon="users"
           rows={data.topOrganizers.map((o) => ({
             name: o.organizer?.name || "Unknown",
             sold: o.sold || 0,
-            revenue: `₦${(o.revenue || 0).toLocaleString()}`,
+            revenue: o.revenue || 0,
           }))}
         />
       </section>
-    </Shell>
+    </AdminPage>
   );
 }
 
-/* ================= APP SHELL ================= */
+/* ================= CHART ================= */
 
-function Shell({ active, title, subtitle, navigate, onLogout, children }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+function ChartTip({ active, payload, label, money }) {
+  if (!active || !payload?.length) return null;
+  const v = payload[0].value;
+  return (
+    <div className="asa-tip">
+      <span>{label}</span>
+      <b>{money ? naira(v) : `${num(v)} tickets`}</b>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  const go = (path) => {
-    setMenuOpen(false);
-    navigate(path);
-  };
-
-  const navButtons = NAV.map((n) => (
-    <button
-      key={n.path}
-      className={`asa-nav-item ${active === n.path ? "is-active" : ""}`}
-      onClick={() => go(n.path)}
+function MonthChart({ label, title, meta, data, dataKey, money = false }) {
+  const rows = data.map((d) => ({ ...d, month: monthLabel(d._id) }));
+  const total = rows.reduce((s, r) => s + (Number(r[dataKey]) || 0), 0);
+  const tableId = `asa-tbl-${dataKey}`;
+  return (
+    <Panel
+      label={label}
+      title={title}
+      meta={meta}
+      className="asa-chart"
+      action={<strong className="asa-chart-total">{money ? compactNaira(total) : num(total)}</strong>}
     >
-      <Icon name={n.icon} />
-      <span>{n.label}</span>
-    </button>
-  ));
-
-  return (
-    <div className="asa-page">
-      <aside className="asa-sidebar">
-        <div className="asa-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-        <nav className="asa-nav">{navButtons}</nav>
-        <button className="asa-logout" onClick={onLogout}>
-          <Icon name="signOut" />
-          <span>Logout</span>
-        </button>
-      </aside>
-
-      <div className="asa-body">
-        <header className="asa-topbar">
-          <div className="asa-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-          <button
-            className={`asa-burger ${menuOpen ? "is-open" : ""}`}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </header>
-
-        <div className={`asa-drawer ${menuOpen ? "is-open" : ""}`}>
-          {navButtons}
-          <button className="asa-logout" onClick={onLogout}>
-            <Icon name="signOut" />
-            <span>Logout</span>
-          </button>
-        </div>
-
-        <div className="asa-content">
-          <header className="asa-phead">
-            <h1 className="asa-title">{title}</h1>
-            <p className="asa-subtitle">{subtitle}</p>
-          </header>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ================= COMPONENTS ================= */
-
-function Chart({ title, data, dataKey, accent = "#C9B2F7" }) {
-  return (
-    <div className="asa-card">
-      <h3 className="asa-card-title">{title}</h3>
-
-      {data.length === 0 ? (
-        <p className="asa-muted">No data available</p>
-      ) : (
-        <ResponsiveContainer width="100%" height={280}>
-          <LineChart data={data}>
-            <XAxis dataKey="_id" stroke="#B3A8C7" tick={{ fill: "#B3A8C7", fontSize: 12 }} />
-            <YAxis stroke="#B3A8C7" tick={{ fill: "#B3A8C7", fontSize: 12 }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Line
-              type="monotone"
-              dataKey={dataKey}
-              stroke={accent}
-              strokeWidth={2}
-              dot={{ fill: accent, r: 3 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      )}
-    </div>
-  );
-}
-
-function Table({ title, rows }) {
-  return (
-    <div className="asa-card">
-      <h3 className="asa-card-title">{title}</h3>
-
       {rows.length === 0 ? (
-        <p className="asa-muted">No records found</p>
+        <Empty icon="bars" title="No data yet">Figures appear once sales come in.</Empty>
       ) : (
-        rows.map((r, i) => (
-          <div key={i} className="asa-row">
-            <span className={`asa-row-rank ${i === 0 ? "is-first" : ""}`}>#{i + 1}</span>
-            <strong className="asa-row-name">{r.name}</strong>
-            <span className="asa-row-sold">{r.sold} sold</span>
-            <span className="asa-row-revenue">{r.revenue}</span>
+        <>
+          <div className="asa-chart-box" role="img" aria-label={`${title}, ${rows.length} months. Values in the table below.`}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
+                <CartesianGrid vertical={false} stroke="#EEE8F5" />
+                <XAxis dataKey="month" tickLine={false} axisLine={{ stroke: "#DCD3E8" }} tick={{ fill: "#6E6480", fontSize: 12 }} />
+                <YAxis
+                  width={money ? 56 : 44}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "#6E6480", fontSize: 12 }}
+                  tickFormatter={(v) => (money ? compactNaira(v) : num(v))}
+                />
+                <Tooltip cursor={{ fill: "rgba(99,32,174,.06)" }} content={<ChartTip money={money} />} />
+                <Bar dataKey={dataKey} fill="#6320AE" radius={[4, 4, 0, 0]} maxBarSize={36} activeBar={{ fill: "#7B3BCB" }} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        ))
+          <details className="asa-chart-data">
+            <summary>View as table</summary>
+            <table id={tableId} className="asa-mini-table">
+              <thead><tr><th>Month</th><th>{money ? "Revenue" : "Tickets"}</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r._id}><td>{r.month}</td><td>{money ? naira(r[dataKey]) : num(r[dataKey])}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </>
       )}
-    </div>
+    </Panel>
+  );
+}
+
+/* ================= RANKING ================= */
+
+function Ranking({ title, icon, rows }) {
+  const lead = rows[0]?.revenue || 0;
+  return (
+    <Panel label={<><Icon name={icon} size={13} /> Top 5</>} title={title} meta="By what guests paid." className="asa-rank">
+      {rows.length === 0 ? (
+        <Empty icon={icon} title="No records yet">Rankings appear once sales come in.</Empty>
+      ) : (
+        <ol className="asa-rank-list">
+          {rows.map((r, i) => (
+            <li key={i} className={i === 0 ? "is-first" : ""}>
+              <span className="asa-rank-no">{String(i + 1).padStart(2, "0")}</span>
+              <span className="asa-rank-main">
+                <span className="asa-rank-top">
+                  <strong>{r.name}</strong>
+                  <b>{naira(r.revenue)}</b>
+                </span>
+                <span className="ds-meter" aria-hidden="true"><i style={{ width: `${lead ? Math.max(3, (r.revenue / lead) * 100) : 0}%` }} /></span>
+                <span className="asa-rank-sub">{num(r.sold)} tickets sold</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Panel>
   );
 }
 
 /* ================= PLATFORM FINANCE ================= */
 
-const naira = (v) => `₦${Number(v || 0).toLocaleString()}`;
-const num = (v) => Number(v || 0).toLocaleString();
-
-function FinKpi({ label, value, sub, danger }) {
+function Line({ label, value, sub, tone }) {
   return (
-    <div className={`asa-fin-kpi ${danger ? "is-danger" : ""}`}>
-      <p className="asa-fin-kpi-label">{label}</p>
-      <h3 className="asa-fin-kpi-value">{value}</h3>
-      {sub && <p className="asa-fin-kpi-sub">{sub}</p>}
+    <div className={`asa-line ${tone ? `is-${tone}` : ""}`}>
+      <dt>
+        {label}
+        {sub && <small>{sub}</small>}
+      </dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -379,38 +299,17 @@ function FinKpi({ label, value, sub, danger }) {
 function FinanceSection({ finance, loading, error, onRetry }) {
   /* Loading skeleton (only when nothing has been loaded yet) */
   if (loading && !finance) {
-    return (
-      <section className="asa-fin">
-        <h2 className="asa-fin-heading">Platform Finance</h2>
-        <div className="asa-skel" style={{ height: 140 }} />
-        <div className="asa-fin-skel-grid">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="asa-skel" style={{ height: 100 }} />
-          ))}
-        </div>
-        <div className="asa-fin-skel-grid">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="asa-skel" style={{ height: 100 }} />
-          ))}
-        </div>
-      </section>
-    );
+    return <Skeleton blocks={[220, [260, 260]]} />;
   }
 
   /* Error with nothing to retain — just a small retry note */
   if (!finance) {
     return (
-      <section className="asa-fin">
-        <div className="asa-fin-head">
-          <h2 className="asa-fin-heading">Platform Finance</h2>
-          <span className="asa-fin-retry-note">
-            {error || "Couldn't load platform finance."}
-            <button className="asa-fin-retry-btn" onClick={onRetry}>
-              Retry
-            </button>
-          </span>
-        </div>
-      </section>
+      <p className="ds-alert is-warn asa-retry" role="status">
+        <Icon name="alertTriangle" size={16} />
+        <span>{error || "Couldn't load platform finance."}</span>
+        <button type="button" className="adm-mini" onClick={onRetry}>Retry</button>
+      </p>
     );
   }
 
@@ -420,252 +319,85 @@ function FinanceSection({ finance, loading, error, onRetry }) {
   const w = finance.withdrawals || {};
   const r = finance.refunds || {};
 
+  /* Statement parts — the same formula the server uses for the net figure. */
+  const parts = [
+    { label: "Platform fees", value: s.platformFees || 0, sign: "+" },
+    { label: "Affiliate memberships", value: m.affiliateJoinRevenue || 0, sign: "+" },
+    { label: "Transfer-fee margin", value: w.transferFeeMargin || 0, sign: "+" },
+    { label: "Ambassador commissions", value: c.ambassadorPaid || 0, sign: "−" },
+  ];
+  const plusTotal = parts.filter((p) => p.sign === "+").reduce((t, p) => t + p.value, 0) || 1;
+
   return (
-    <section className="asa-fin">
-      <div className="asa-fin-head">
-        <h2 className="asa-fin-heading">Platform Finance</h2>
-        {error && (
-          <span className="asa-fin-retry-note">
-            {error} Showing last loaded figures.
-            <button className="asa-fin-retry-btn" onClick={onRetry}>
-              Retry
-            </button>
-          </span>
-        )}
-      </div>
-
-      {/* Hero — net platform revenue */}
-      <div className="asa-fin-hero">
-        <p className="asa-fin-hero-label">Net platform revenue</p>
-        <h2 className="asa-fin-hero-value">{naira(finance.netPlatformRevenue)}</h2>
-        <p className="asa-fin-hero-sub">
-          Platform fees + affiliate memberships + transfer-fee margin − ambassador commissions
+    <>
+      {error && (
+        <p className="ds-alert is-warn asa-retry" role="status">
+          <Icon name="alertTriangle" size={16} />
+          <span>{error} Showing last loaded figures.</span>
+          <button type="button" className="adm-mini" onClick={onRetry}>Retry</button>
         </p>
-      </div>
+      )}
 
-      {/* Money in */}
-      <div>
-        <h3 className="asa-fin-group-title">Money in</h3>
-        <div className="asa-fin-grid">
-          <FinKpi
-            label="Gross volume"
-            value={naira(s.grossVolume)}
-            sub="everything guests paid"
-          />
-          <FinKpi
-            label="Platform fees"
-            value={naira(s.platformFees)}
-            sub="₦50 + 2% of paid order subtotal"
-          />
-          <FinKpi
-            label="Affiliate memberships"
-            value={naira(m.affiliateJoinRevenue)}
-            sub={`${num(m.affiliatesJoined)} joined`}
-          />
-          <FinKpi
-            label="Transfer-fee margin"
-            value={naira(w.transferFeeMargin)}
-            sub={`${num(w.processed)} payouts`}
-          />
-          <FinKpi
-            label="Processing fees"
-            value={naira(s.processingFees)}
-            sub="passed through to Paystack — not yours"
-          />
-          <FinKpi
-            label="Tickets sold"
-            value={num(s.ticketsSold)}
-            sub={`${num(s.orders)} orders`}
-          />
+      {/* Statement — net platform revenue */}
+      <section className="asa-statement" aria-label="Net platform revenue">
+        <div className="asa-net">
+          <span className="asa-kicker">Net platform revenue</span>
+          <strong className="asa-net-value">{naira(finance.netPlatformRevenue)}</strong>
+          <span className="asa-net-sub">What Tictify keeps after partner cuts, from {naira(s.grossVolume)} in gross volume.</span>
+          <div className="asa-mix" aria-hidden="true">
+            {parts.filter((p) => p.sign === "+").map((p, i) => (
+              <i key={p.label} className={`is-${i}`} style={{ flexGrow: Math.max(p.value, plusTotal * 0.01) }} />
+            ))}
+          </div>
         </div>
-      </div>
+        <dl className="asa-sum">
+          {parts.map((p, i) => (
+            <div key={p.label} className={p.sign === "−" ? "is-minus" : ""}>
+              <dt>
+                {p.sign === "+" && <i className={`asa-key is-${i}`} aria-hidden="true" />}
+                {p.label}
+              </dt>
+              <dd>{p.sign} {naira(p.value)}</dd>
+            </div>
+          ))}
+          <div className="is-total">
+            <dt>Net</dt>
+            <dd>{naira(finance.netPlatformRevenue)}</dd>
+          </div>
+        </dl>
+      </section>
 
-      {/* Money out & held */}
-      <div>
-        <h3 className="asa-fin-group-title">Money out &amp; held</h3>
-        <div className="asa-fin-grid">
-          <FinKpi
-            label="Organizer ticket revenue"
-            value={naira(s.ticketRevenue)}
-          />
-          <FinKpi
-            label="Affiliate commissions paid"
-            value={naira(c.affiliatePaid)}
-            sub={`${num(c.affiliatePayments)} payments · organizer-funded`}
-          />
-          <FinKpi
-            label="Ambassador commissions"
-            value={naira(c.ambassadorPaid)}
-            sub={`${num(c.ambassadorPayments)} payments · platform-funded`}
-            danger
-          />
-          <FinKpi
-            label="Withdrawals paid out"
-            value={naira(w.paidOut)}
-            sub={`${num(w.processed)} processed`}
-          />
-          <FinKpi
-            label="Refunds"
-            value={naira(r.amount)}
-            sub={`${num(r.count)} orders`}
-            danger
-          />
-          <FinKpi
-            label="Wallet liabilities"
-            value={naira(finance.walletLiabilities)}
-            sub="held in wallets — owed out"
-          />
-        </div>
-      </div>
+      <section className="asa-two" aria-label="Ledgers">
+        <Panel label="Ledger" title="Money in" className="asa-ledger">
+          <dl>
+            <Line label="Gross volume" value={naira(s.grossVolume)} sub="Everything guests paid" />
+            <Line label="Platform fees" value={naira(s.platformFees)} sub="₦50 + 2% of paid order subtotal" tone="good" />
+            <Line label="Affiliate memberships" value={naira(m.affiliateJoinRevenue)} sub={`${num(m.affiliatesJoined)} joined`} tone="good" />
+            <Line label="Transfer-fee margin" value={naira(w.transferFeeMargin)} sub={`${num(w.processed)} payouts`} tone="good" />
+            <Line label="Processing fees" value={naira(s.processingFees)} sub="Passed through to Paystack — not ours" tone="muted" />
+            <Line label="Tickets sold" value={num(s.ticketsSold)} sub={`${num(s.orders)} orders`} />
+          </dl>
+        </Panel>
+        <Panel label="Ledger" title="Money out & held" className="asa-ledger">
+          <dl>
+            <Line label="Organizer ticket revenue" value={naira(s.ticketRevenue)} sub="Owed to organizers" />
+            <Line label="Affiliate commissions paid" value={naira(c.affiliatePaid)} sub={`${num(c.affiliatePayments)} payments · organizer-funded`} />
+            <Line label="Ambassador commissions" value={naira(c.ambassadorPaid)} sub={`${num(c.ambassadorPayments)} payments · platform-funded`} tone="bad" />
+            <Line label="Withdrawals paid out" value={naira(w.paidOut)} sub={`${num(w.processed)} processed`} />
+            <Line label="Refunds" value={naira(r.amount)} sub={`${num(r.count)} orders`} tone="bad" />
+            <Line label="Wallet liabilities" value={naira(finance.walletLiabilities)} sub="Held in wallets — owed out" tone="warn" />
+          </dl>
+        </Panel>
+      </section>
 
       {/* How the money flows */}
-      <p className="asa-fin-flow">
-        Guest pays → organizer gets ticket price → Tictify keeps fees → partners earn cuts → wallets pay out.
-      </p>
-    </section>
+      <ol className="asa-flow" aria-label="How the money flows">
+        <li><span>01</span>Guest pays</li>
+        <li><span>02</span>Organizer gets ticket price</li>
+        <li><span>03</span>Tictify keeps fees</li>
+        <li><span>04</span>Partners earn cuts</li>
+        <li><span>05</span>Wallets pay out</li>
+      </ol>
+    </>
   );
 }
-
-function LoadingModal() {
-  injectStyles("tictify-admin-sales-css", CSS);
-  return (
-    <div className="asa-loading">
-      <div className="asa-loading-top">
-        <div className="asa-spinner" />
-        <p>Loading analytics…</p>
-      </div>
-      <div className="asa-skel-row">
-        <div className="asa-skel" style={{ height: 320 }} />
-        <div className="asa-skel" style={{ height: 320 }} />
-      </div>
-      <div className="asa-skel-row">
-        <div className="asa-skel" style={{ height: 240 }} />
-        <div className="asa-skel" style={{ height: 240 }} />
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button, input, select { font-family:var(--font-b); }
-
-@keyframes asa-spin { to { transform:rotate(360deg); } }
-@keyframes asa-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-@keyframes asa-fade { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-
-/* ── Shell ── */
-.asa-page { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.asa-sidebar { position:sticky; top:0; height:100svh; width:250px; flex:0 0 250px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:26px 14px 18px; overflow-y:auto; }
-.asa-mark { font-family:var(--font-h); font-weight:800; font-size:22px; letter-spacing:-.02em; color:var(--text); padding:0 12px 26px; }
-.asa-mark em { font-style:normal; color:var(--gold); }
-.asa-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
-.asa-nav-item { position:relative; display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; color:var(--muted); font-size:14px; font-weight:500; padding:11px 14px; border-radius:var(--r-sm); cursor:pointer; text-align:left; transition:color .2s, background .2s; }
-.asa-nav-item svg { width:18px; height:18px; flex:0 0 auto; }
-.asa-nav-item:hover { color:var(--text); background:var(--card); }
-.asa-nav-item.is-active { background:var(--gold-dim); color:var(--gold); font-weight:600; }
-.asa-nav-item.is-active::before { content:''; position:absolute; left:-14px; top:9px; bottom:9px; width:3px; border-radius:0 2px 2px 0; background:var(--gold); }
-.asa-logout { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; background:transparent; border:1px solid rgba(224,92,92,.4); color:var(--danger); font-size:14px; font-weight:600; padding:11px 14px; border-radius:999px; cursor:pointer; transition:background .2s, border-color .2s; }
-.asa-logout:hover { background:rgba(224,92,92,.1); border-color:var(--danger); }
-.asa-logout svg { width:16px; height:16px; }
-.asa-body { flex:1; min-width:0; display:flex; flex-direction:column; }
-.asa-topbar { display:none; }
-.asa-drawer { display:none; }
-.asa-content { width:100%; max-width:1280px; margin:0 auto; padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:clamp(20px,3vw,28px); }
-.asa-title { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,3.2vw,34px); letter-spacing:-.02em; line-height:1.1; }
-.asa-subtitle { color:var(--muted); font-size:14px; margin-top:6px; }
-.asa-muted { color:var(--muted); font-size:13.5px; }
-
-/* ── Cards ── */
-.asa-grid { display:grid; gap:clamp(12px,2vw,20px); grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); }
-.asa-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,2.6vw,26px); min-width:0; animation:asa-fade .4s ease both; }
-.asa-card-title { font-family:var(--font-h); font-weight:700; font-size:16px; margin-bottom:18px; }
-
-/* ── Ranked rows ── */
-.asa-row { display:grid; grid-template-columns:34px minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--border); font-size:14px; }
-.asa-row:last-child { border-bottom:none; }
-.asa-row-rank { font-family:var(--font-h); font-weight:800; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.asa-row-rank.is-first { color:var(--gold); }
-.asa-row-name { font-weight:600; overflow-wrap:anywhere; }
-.asa-row-sold { color:var(--muted); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.asa-row-revenue { font-family:var(--font-h); font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; }
-
-/* ── Platform Finance ── */
-.asa-fin { display:flex; flex-direction:column; gap:clamp(14px,2vw,20px); min-width:0; animation:asa-fade .4s ease both; }
-.asa-fin-head { display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap; }
-.asa-fin-heading { font-family:var(--font-h); font-weight:700; font-size:18px; letter-spacing:-.01em; }
-.asa-fin-retry-note { display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:12.5px; min-width:0; }
-.asa-fin-retry-btn { background:none; border:1px solid var(--border); color:var(--gold); font-size:12px; font-weight:600; padding:4px 12px; border-radius:999px; cursor:pointer; transition:border-color .2s, background .2s; }
-.asa-fin-retry-btn:hover { border-color:var(--gold); background:var(--gold-dim); }
-.asa-fin-hero { background:linear-gradient(135deg, rgba(201,178,247,.16) 0%, rgba(201,178,247,.05) 55%, rgba(255,255,255,.03) 100%); border:1px solid rgba(201,178,247,.28); border-radius:var(--r); padding:clamp(20px,3vw,32px); min-width:0; }
-.asa-fin-hero-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.asa-fin-hero-value { font-family:var(--font-h); font-weight:800; font-size:clamp(30px,5vw,46px); line-height:1.15; letter-spacing:-.02em; color:var(--gold); font-variant-numeric:tabular-nums; margin-top:8px; word-break:break-word; }
-.asa-fin-hero-sub { color:var(--muted); font-size:13px; line-height:1.6; margin-top:10px; max-width:640px; }
-.asa-fin-group-title { font-family:var(--font-h); font-weight:700; font-size:14px; margin-bottom:12px; }
-.asa-fin-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:clamp(10px,1.6vw,16px); }
-.asa-fin-kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(14px,2vw,20px); min-width:0; transition:transform .25s, border-color .25s; }
-.asa-fin-kpi:hover { transform:translateY(-2px); border-color:var(--border-h); }
-.asa-fin-kpi-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.asa-fin-kpi-value { font-family:var(--font-h); font-weight:700; font-size:clamp(17px,2vw,22px); font-variant-numeric:tabular-nums; margin-top:6px; word-break:break-word; }
-.asa-fin-kpi-sub { color:var(--muted); font-size:12px; line-height:1.5; margin-top:5px; overflow-wrap:anywhere; }
-.asa-fin-kpi.is-danger { border-color:rgba(224,92,92,.3); background:rgba(224,92,92,.06); }
-.asa-fin-kpi.is-danger .asa-fin-kpi-value { color:var(--danger); }
-.asa-fin-flow { color:var(--muted); font-size:12.5px; line-height:1.7; border:1px dashed var(--border); border-radius:var(--r-sm); padding:10px 14px; overflow-wrap:anywhere; }
-.asa-fin-skel-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:12px; }
-
-/* ── Loading / skeleton ── */
-.asa-loading { min-height:100svh; background:var(--bg); color:var(--text); padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:18px; max-width:1280px; margin:0 auto; font-family:var(--font-b); }
-.asa-loading-top { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:14px; }
-.asa-spinner { width:22px; height:22px; border:2.5px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:asa-spin .9s linear infinite; }
-.asa-skel { border:1px solid var(--border); border-radius:var(--r); background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 45%,rgba(255,255,255,.04) 65%); background-size:200% 100%; animation:asa-shimmer 1.3s linear infinite; }
-.asa-skel-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:16px; }
-
-/* ── Error ── */
-.asa-error { min-height:100svh; background:var(--bg); display:grid; place-items:center; padding:20px; font-family:var(--font-b); }
-.asa-error-card { width:min(100%,420px); background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,5vw,40px); text-align:center; animation:asa-fade .35s ease; }
-.asa-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
-.asa-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
-.asa-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-.asa-btn-gold { background:#6320AE; color:#fff; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
-.asa-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width:1023px) {
-  .asa-page { flex-direction:column; }
-  .asa-sidebar { display:none; }
-  .asa-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-  .asa-topbar .asa-mark { padding:0; font-size:19px; }
-  .asa-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
-  .asa-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
-  .asa-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-  .asa-burger.is-open span:nth-child(2) { opacity:0; }
-  .asa-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .asa-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
-  .asa-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-  .asa-drawer .asa-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
-  .asa-drawer .asa-nav-item.is-active::before { left:0; }
-  .asa-drawer .asa-logout { margin-top:22px; }
-}
-@media (max-width:480px) {
-  .asa-row { grid-template-columns:28px minmax(0,1fr) auto; }
-  .asa-row-sold { grid-column:2; font-size:12px; }
-  .asa-row-rank { grid-row:span 2; }
-  .asa-row-revenue { grid-row:span 2; align-self:center; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;

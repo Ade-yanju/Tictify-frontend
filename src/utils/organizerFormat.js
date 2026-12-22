@@ -13,7 +13,7 @@ export const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100
 export function statusTone(status) {
   const s = String(status || "").toUpperCase();
   if (["LIVE", "PAID", "SUCCESS", "SUCCESSFUL", "COMPLETED", "ACTIVE", "ACCEPTED", "CHECKED_IN", "SCANNED", "APPROVED"].includes(s)) return "is-live";
-  if (["ENDED", "FAILED", "EXPIRED", "CANCELLED", "CANCELED", "REJECTED", "REVERSED", "DECLINED"].includes(s)) return "is-ended";
+  if (["ENDED", "FAILED", "EXPIRED", "CANCELLED", "CANCELED", "REJECTED", "REVERSED", "DECLINED", "REVOKED", "DELETED"].includes(s)) return "is-ended";
   if (["DRAFT", "INACTIVE", "ARCHIVED"].includes(s)) return "is-draft";
   return "is-pending";
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import RowSkeleton from "./RowSkeleton";
 import { useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import {
@@ -95,7 +96,7 @@ export default function OrganizerNotificationBell() {
           </div>
 
           {loading ? (
-            <div className="orgx-notification-empty">Loading your latest updates…</div>
+            <RowSkeleton rows={4} compact label="Loading your latest updates…" />
           ) : error ? (
             <div className="orgx-notification-error">
               {error}

@@ -320,7 +320,7 @@
 .ds-skel-row { display: grid; gap: 16px; }
 
 /* ── Data table (table ≥ 721px, cards below) ──────────────── */
-.ds-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--ds-line); border-radius: var(--ds-r-panel); background: var(--ds-surface); }
+.ds-table-wrap { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--ds-line); border-radius: var(--ds-r-panel); background: var(--ds-surface); }
 .ds-page .ds-table { display: table; width: 100%; border-collapse: collapse; font: 500 14px/1.4 var(--ds-sans); }
 .ds-table thead th {
   padding: 12px 20px;

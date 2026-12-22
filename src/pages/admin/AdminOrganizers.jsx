@@ -1,57 +1,39 @@
 /* ═══════════════════════════════════════════════════════════
-   AdminOrganizers.jsx — Tictify 2026 Admin
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   AdminOrganizers.jsx — Organizers (admin)
+   Built on the shared design system (components/OrganizerDS).
+   Frame
+     head        kicker · title · "Email all organizers"
+     stats       organizers · active · tickets · organizer earnings
+     podium      top five by earnings, share-of-leader bars
+     directory   search · table (organizer · events · tickets · gross · earnings)
+     dialogs     organizer detail · broadcast composer
+   Load and broadcast logic is unchanged.
 ═══════════════════════════════════════════════════════════ */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AdminPage from "../../components/AdminPage";
 import Icon from "../../components/Icon";
 import Pagination, { usePagination } from "../../components/Pagination";
-import { getToken, logout } from "../../services/authService";
+import { Empty, Panel, Stat } from "../../components/OrganizerDS";
+import { getToken } from "../../services/authService";
+import { compactNaira, naira, num, pct } from "../../utils/organizerFormat";
+import "../../styles/admin-organizers.css";
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
+function initials(name) {
+  return (
+    String(name || "?")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w.charAt(0).toUpperCase())
+      .join("") || "?"
+  );
 }
-
-/* ── Icons (inline, dependency-free) ─────────────────────── */
-
-const NAV = [
-  { label: "Dashboard", path: "/admin/dashboard", icon: "grid" },
-  { label: "Events", path: "/admin/events", icon: "calendar" },
-  { label: "Organizers", path: "/admin/organizers", icon: "users" },
-  { label: "Withdrawals", path: "/admin/withdrawals", icon: "wallet" },
-  { label: "Installment plans", path: "/admin/installments", icon: "ticket" },
-  { label: "Analytics", path: "/admin/sales", icon: "bars" },
-  { label: "Daily reports", path: "/admin/daily-report", icon: "calendar" },
-  { label: "Paystack activity", path: "/admin/paystack-activity", icon: "wallet" },
-  {
-    label: "Ambassadors",
-    path: "/admin/ambassadors",
-    icon: (
-      <Icon name="graduation" />
-    ),
-  },
-  {
-    label: "Affiliates",
-    path: "/admin/affiliates",
-    icon: (
-      <Icon name="percent" />
-    ),
-  },
-  { label: "Feedback", path: "/admin/feedback", icon: "mail" },
-  { label: "Ads (pop-ups)", path: "/admin/ads", icon: "image" },
-];
 
 /* ══════════════════════════════════════════════════════════
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function AdminOrganizers() {
-  injectStyles("tictify-admin-organizers-css", CSS);
   const navigate = useNavigate();
 
   const [organizers, setOrganizers] = useState([]);
@@ -59,7 +41,19 @@ export default function AdminOrganizers() {
   const [error, setError] = useState("");
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
-  const { pageItems: pagedOrganizers, pagerProps } = usePagination(organizers, 12);
+  const [query, setQuery] = useState("");
+
+  /* Directory search (name or email); the podium always uses the full list. */
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return organizers;
+    return organizers.filter(
+      (o) =>
+        String(o.name || "").toLowerCase().includes(q) ||
+        String(o.email || "").toLowerCase().includes(q),
+    );
+  }, [organizers, query]);
+  const { pageItems: pagedOrganizers, pagerProps } = usePagination(visible, 12);
 
   /* ================= LOAD ORGANIZERS ================= */
   useEffect(() => {
@@ -92,141 +86,159 @@ export default function AdminOrganizers() {
     load();
   }, [navigate]);
 
-  function handleLogout() {
-    logout();
-    navigate("/login", { replace: true });
-  }
-
-  /* ================= STATES ================= */
-  if (loading) return <LoadingModal />;
-
-  if (error) {
-    return (
-      <div className="aor-error">
-        <div className="aor-error-card">
-          <div className="aor-error-icon">!</div>
-          <h2>Something went wrong</h2>
-          <p>{error}</p>
-          <button className="aor-btn-gold" onClick={handleLogout}>
-            Login Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   const topOrganizers = organizers.slice(0, 5);
+  const leaderRevenue = topOrganizers[0]?.revenue || 0;
+  const totals = organizers.reduce(
+    (t, o) => ({
+      active: t.active + ((o.events || 0) > 0 ? 1 : 0),
+      tickets: t.tickets + (o.ticketsSold || 0),
+      earnings: t.earnings + (o.revenue || 0),
+      gross: t.gross + (o.grossRevenue || 0),
+    }),
+    { active: 0, tickets: 0, earnings: 0, gross: 0 },
+  );
 
   return (
-    <Shell
+    <AdminPage
       active="/admin/organizers"
+      className="aor-page"
+      kicker="Operations"
       title="Organizers"
-      subtitle="Top performers & platform contributors"
-      navigate={navigate}
-      onLogout={handleLogout}
-    >
-      {/* ================= HEADER ACTIONS ================= */}
-      <div className="aor-actions">
-        <button
-          className="aor-btn-broadcast"
-          onClick={() => setBroadcastOpen(true)}
-        >
-          <Icon name="mail" /> Email all organizers
+      sub="Everyone selling on Tictify, ranked by what they've earned."
+      loading={loading}
+      error={error}
+      actions={
+        <button type="button" className="ds-btn is-primary" onClick={() => setBroadcastOpen(true)} disabled={loading}>
+          <Icon name="mail" size={16} /> Email all organizers
         </button>
+      }
+    >
+      <section className="ds-stats is-4" aria-label="Summary">
+        <Stat icon="users" label="Organizers" value={num(organizers.length)} meta="Signed up as organizer" />
+        <Stat icon="calendar" label="Active" value={num(totals.active)} meta={`${pct(totals.active, organizers.length)}% have created an event`} tone="good" />
+        <Stat icon="ticket" label="Tickets sold" value={num(totals.tickets)} meta="Across all organizers" />
+        <Stat icon="wallet" label="Organizer earnings" value={compactNaira(totals.earnings)} title={naira(totals.earnings)} meta={`From ${compactNaira(totals.gross)} paid by guests`} />
+      </section>
+
+      {/* ================= PODIUM ================= */}
+      <Panel label={<><Icon name="trophy" size={13} /> Leaderboard</>} title="Top performing organizers" meta="Ranked by the organizer's own take after fees." className="aor-podium">
+        {topOrganizers.length === 0 ? (
+          <Empty icon="trophy" title="No organizers yet">Organizers appear here once they sign up.</Empty>
+        ) : (
+          <ol className="aor-rank-list">
+            {topOrganizers.map((o, i) => (
+              <li key={o._id}>
+                <button type="button" className={`aor-rank-row ${i === 0 ? "is-first" : ""}`} onClick={() => setSelectedOrg(o)}>
+                  <span className="aor-rank-no">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="adm-avatar" aria-hidden="true">{initials(o.name)}</span>
+                  <span className="aor-rank-who">
+                    <strong>{o.name || "Unnamed organizer"}</strong>
+                    <span>{num(o.events ?? 0)} events · {num(o.ticketsSold ?? 0)} tickets</span>
+                  </span>
+                  <span className="aor-rank-bar" aria-hidden="true">
+                    <i style={{ width: `${leaderRevenue ? Math.max(4, ((o.revenue || 0) / leaderRevenue) * 100) : 0}%` }} />
+                  </span>
+                  <strong className="aor-rank-amt">{naira(o.revenue || 0)}</strong>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Panel>
+
+      {/* ================= DIRECTORY ================= */}
+      <div className="adm-toolbar">
+        <h2 className="aor-dir-title">
+          Directory <small>{num(visible.length)}</small>
+        </h2>
+        <div className="adm-toolbar-right">
+          <label className="adm-search">
+            <Icon name="search" size={16} />
+            <input type="text" placeholder="Search name or email" aria-label="Search organizers by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+        </div>
       </div>
 
-      {/* ================= LEADERBOARD ================= */}
-      <section className="aor-card">
-        <div className="aor-card-head">
-          <span className="aor-card-head-icon"><Icon name="trophy" /></span>
-          <h3 className="aor-card-title">Top Performing Organizers</h3>
-        </div>
-
-        {topOrganizers.length === 0 ? (
-          <p className="aor-muted">No organizers yet.</p>
+      <Panel className="adm-table-panel">
+        {pagedOrganizers.length === 0 ? (
+          <Empty icon="users" title={query ? "No organizers match" : "No organizers yet"}>
+            {query ? "Try a different name or email." : "Organizers appear here once they sign up."}
+          </Empty>
         ) : (
-          topOrganizers.map((o, i) => (
-            <div
-              key={o._id}
-              className="aor-leader-row"
-              onClick={() => setSelectedOrg(o)}
-            >
-              <span className={`aor-rank ${i === 0 ? "is-first" : ""}`}>#{i + 1}</span>
-
-              <div className="aor-leader-info">
-                <strong className="aor-name">{o.name}</strong>
-                <span className="aor-muted">{o.email}</span>
-              </div>
-
-              <strong className="aor-leader-revenue">
-                ₦{(o.revenue || 0).toLocaleString()}
-              </strong>
-            </div>
-          ))
-        )}
-      </section>
-
-      {/* ================= FULL LIST ================= */}
-      <section className="aor-list">
-        {pagedOrganizers.map((o) => (
-          <div
-            key={o._id}
-            className="aor-org-card"
-            onClick={() => setSelectedOrg(o)}
-          >
-            <div className="aor-org-info">
-              <strong className="aor-name">{o.name}</strong>
-              <p className="aor-muted">{o.email}</p>
-            </div>
-
-            <Stat label="Events" value={o.events ?? 0} />
-            <Stat label="Tickets Sold" value={o.ticketsSold ?? 0} />
-            <Stat
-              label="Revenue"
-              value={`₦${(o.revenue || 0).toLocaleString()}`}
-            />
+          <div className="ds-table-wrap">
+            <table className="ds-table aor-table">
+              <thead>
+                <tr>
+                  <th>Organizer</th>
+                  <th className="is-end">Events</th>
+                  <th className="is-end">Tickets</th>
+                  <th className="is-end">Paid by guests</th>
+                  <th className="is-end">Earnings</th>
+                  <th className="is-end"><span className="ds-sr">Open</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {pagedOrganizers.map((o) => (
+                  <tr key={o._id} className="aor-row" onClick={() => setSelectedOrg(o)}>
+                    <td data-label="Organizer" className="is-primary">
+                      <span className="aor-who">
+                        <span className="adm-avatar" aria-hidden="true">{initials(o.name)}</span>
+                        <span>
+                          {o.name || "Unnamed organizer"}
+                          <span className="ds-cell-sub">{o.email}</span>
+                        </span>
+                      </span>
+                    </td>
+                    <td data-label="Events" className="is-end">{num(o.events ?? 0)}</td>
+                    <td data-label="Tickets" className="is-end">{num(o.ticketsSold ?? 0)}</td>
+                    <td data-label="Paid by guests" className="is-end">{naira(o.grossRevenue || 0)}</td>
+                    <td data-label="Earnings" className="is-end"><strong>{naira(o.revenue || 0)}</strong></td>
+                    <td data-label="Actions" className="is-end">
+                      <div className="adm-row-actions">
+                        <button
+                          type="button"
+                          className="adm-mini"
+                          aria-label={`View ${o.name || "organizer"}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedOrg(o);
+                          }}
+                        >
+                          <Icon name="eye" size={14} /> View
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ))}
-      </section>
-      <Pagination {...pagerProps} perPageOptions={[12, 24, 48]} label="organizers" />
+        )}
+        <Pagination light {...pagerProps} perPageOptions={[12, 24, 48]} label="organizers" />
+      </Panel>
 
       {/* ================= ORGANIZER DETAIL ================= */}
       {selectedOrg && (
-        <div
-          className="aor-modal-overlay"
-          onClick={() => setSelectedOrg(null)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="aor-modal" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="aor-modal-close"
-              onClick={() => setSelectedOrg(null)}
-              aria-label="Close"
-            >
-              ×
+        <div className="ds-overlay" onClick={() => setSelectedOrg(null)} role="dialog" aria-modal="true" aria-labelledby="aor-detail-title">
+          <div className="ds-modal adm-dialog aor-detail" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="adm-dialog-close" onClick={() => setSelectedOrg(null)} aria-label="Close">
+              <Icon name="x" size={18} />
             </button>
-            <div className="aor-modal-avatar">
-              {(selectedOrg.name || "?").charAt(0).toUpperCase()}
+            <span className="adm-avatar is-lg" aria-hidden="true">{initials(selectedOrg.name)}</span>
+            <div>
+              <h3 id="aor-detail-title">{selectedOrg.name || "Unnamed organizer"}</h3>
+              <a className="aor-detail-email" href={`mailto:${selectedOrg.email}`}>{selectedOrg.email}</a>
             </div>
-            <h3 className="aor-modal-name">{selectedOrg.name}</h3>
-            <a className="aor-modal-email" href={`mailto:${selectedOrg.email}`}>
-              {selectedOrg.email}
+            <dl className="adm-kv">
+              <div><dt>Events</dt><dd>{num(selectedOrg.events ?? 0)}</dd></div>
+              <div><dt>Tickets sold</dt><dd>{num(selectedOrg.ticketsSold ?? 0)}</dd></div>
+              <div><dt>Paid by guests</dt><dd>{naira(selectedOrg.grossRevenue || 0)}</dd></div>
+              <div><dt>Platform fees</dt><dd>{naira(selectedOrg.platformFees || 0)}</dd></div>
+              <div className="is-wide"><dt>Organizer earnings</dt><dd>{naira(selectedOrg.revenue || 0)}</dd></div>
+            </dl>
+            <a className="ds-btn is-secondary is-block" href={`mailto:${selectedOrg.email}`}>
+              <Icon name="mail" size={16} /> Email organizer
             </a>
-            <div className="aor-modal-stats">
-              <div className="aor-modal-stat">
-                <span className="aor-modal-stat-label">Events</span>
-                <strong>{selectedOrg.events ?? 0}</strong>
-              </div>
-              <div className="aor-modal-stat">
-                <span className="aor-modal-stat-label">Tickets Sold</span>
-                <strong>{selectedOrg.ticketsSold ?? 0}</strong>
-              </div>
-              <div className="aor-modal-stat">
-                <span className="aor-modal-stat-label">Revenue</span>
-                <strong>₦{(selectedOrg.revenue || 0).toLocaleString()}</strong>
-              </div>
-            </div>
           </div>
         </div>
       )}
@@ -235,7 +247,7 @@ export default function AdminOrganizers() {
       {broadcastOpen && (
         <BroadcastModal onClose={() => setBroadcastOpen(false)} />
       )}
-    </Shell>
+    </AdminPage>
   );
 }
 
@@ -376,423 +388,155 @@ function BroadcastModal({ onClose }) {
   const preview = recipients.slice(0, 8);
 
   return (
-    <div
-      className="aor-modal-overlay"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="aor-bc-title"
-    >
-      <div
-        className="aor-bc-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button className="aor-modal-close" onClick={onClose} aria-label="Close">
-          ×
+    <div className="ds-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="aor-bc-title">
+      <div className="ds-modal adm-dialog is-wide aor-bc" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="adm-dialog-close" onClick={onClose} aria-label="Close">
+          <Icon name="x" size={18} />
         </button>
 
-        <h3 className="aor-bc-title" id="aor-bc-title">
-          <Icon name="mail" /> Email all organizers
-        </h3>
+        <div className="aor-bc-head">
+          <span className="adm-dialog-icon" aria-hidden="true"><Icon name="mail" size={22} /></span>
+          <div>
+            <span className="ds-label">Broadcast</span>
+            <h3 id="aor-bc-title">Email all organizers</h3>
+          </div>
+        </div>
 
         {/* recipients summary */}
-        <div className="aor-bc-recipients">
+        <section className="aor-bc-to" aria-label="Recipients">
           {loadingRecipients ? (
-            <p className="aor-muted">Loading recipients…</p>
+            <p className="aor-bc-muted">Loading recipients…</p>
           ) : recipientsError ? (
-            <p className="aor-bc-inline-error">{recipientsError}</p>
+            <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{recipientsError}</span></p>
           ) : (
             <>
               <p className="aor-bc-count">
-                This will send to <strong>{count}</strong> organizer
-                {count === 1 ? "" : "s"}.
+                <span>To</span>
+                <strong>{num(count)}</strong> organizer{count === 1 ? "" : "s"}
               </p>
               {preview.length > 0 && (
-                <div className="aor-bc-preview">
+                <ul className="aor-bc-chips">
                   {preview.map((r, i) => (
-                    <div key={i} className="aor-bc-preview-row">
-                      <span className="aor-bc-preview-name">{r.name || "—"}</span>
-                      <span className="aor-bc-preview-email">{r.email}</span>
-                    </div>
+                    <li key={i} title={r.email}>
+                      <span className="adm-avatar is-sm" aria-hidden="true">{initials(r.name || r.email)}</span>
+                      <span className="aor-bc-chip-text">
+                        <b>{r.name || "—"}</b>
+                        <span>{r.email}</span>
+                      </span>
+                    </li>
                   ))}
                   {count > preview.length && (
-                    <p className="aor-muted aor-bc-more">
-                      + {count - preview.length} more
-                    </p>
+                    <li className="is-more">+ {num(count - preview.length)} more</li>
                   )}
-                </div>
+                </ul>
               )}
             </>
           )}
-        </div>
+        </section>
 
         {/* subject */}
-        <label className="aor-bc-label" htmlFor="aor-bc-subject">
-          Subject
+        <label className="ds-field" htmlFor="aor-bc-subject">
+          <span className="ds-field-label">Subject</span>
+          <input
+            id="aor-bc-subject"
+            type="text"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            disabled={sending}
+          />
         </label>
-        <input
-          id="aor-bc-subject"
-          className="aor-bc-input"
-          type="text"
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          disabled={sending}
-        />
 
         {/* body */}
-        <label className="aor-bc-label" htmlFor="aor-bc-body">
-          Message
+        <label className="ds-field" htmlFor="aor-bc-body">
+          <span className="ds-field-label">Message</span>
+          <textarea
+            id="aor-bc-body"
+            className="aor-bc-body"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            disabled={sending}
+            rows={14}
+          />
+          <span className="ds-hint">
+            <code>[First Name]</code> is filled in for each organizer. Replace <code>[Your Name]</code> before sending.
+          </span>
         </label>
-        <textarea
-          id="aor-bc-body"
-          className="aor-bc-textarea"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          disabled={sending}
-          rows={16}
-        />
-        <p className="aor-bc-caption">
-          Tip: [First Name] is filled in automatically for each organizer.
-          Replace [Your Name] with your name before sending.
-        </p>
 
         {/* messages */}
-        {testMsg && <p className="aor-bc-ok">{testMsg}</p>}
+        {testMsg && <p className="ds-alert is-good" role="status"><Icon name="checkCircle" size={16} /><span>{testMsg}</span></p>}
         {resultMsg && (
-          <div className="aor-bc-ok">
-            <p>{resultMsg}</p>
-            {failedList.length > 0 && (
-              <ul className="aor-bc-failed">
-                {failedList.map((f, i) => (
-                  <li key={i}>
-                    {f.email} — {f.error}
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="ds-alert is-good" role="status">
+            <Icon name="checkCircle" size={16} />
+            <div>
+              <p>{resultMsg}</p>
+              {failedList.length > 0 && (
+                <ul className="aor-bc-failed">
+                  {failedList.map((f, i) => (
+                    <li key={i}>
+                      {f.email} — {f.error}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
-        {inlineError && <p className="aor-bc-inline-error">{inlineError}</p>}
+        {inlineError && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{inlineError}</span></p>}
 
         {/* actions */}
         {confirming ? (
           <div className="aor-bc-confirm">
-            <p className="aor-bc-confirm-text">
-              This emails {count} organizer{count === 1 ? "" : "s"}. Send now?
+            <p>
+              <Icon name="alertTriangle" size={16} />
+              This emails {num(count)} organizer{count === 1 ? "" : "s"}. Send now?
             </p>
-            <div className="aor-bc-btn-row">
+            <div className="adm-dialog-actions">
               <button
-                className="aor-btn-gold aor-bc-btn"
-                onClick={handleSendAll}
-                disabled={sending}
-              >
-                {sending ? <span className="aor-spinner aor-bc-spin" /> : null}
-                {sending ? "Sending…" : "Yes, send"}
-              </button>
-              <button
-                className="aor-bc-btn-ghost"
+                type="button"
+                className="ds-btn is-secondary"
                 onClick={() => setConfirming(false)}
                 disabled={sending}
               >
                 Cancel
               </button>
+              <button
+                type="button"
+                className="ds-btn is-primary"
+                onClick={handleSendAll}
+                disabled={sending}
+              >
+                {sending ? "Sending…" : "Yes, send"}
+              </button>
             </div>
           </div>
         ) : (
-          <div className="aor-bc-btn-row">
+          <div className="adm-dialog-actions">
             <button
-              className="aor-bc-btn-ghost"
+              type="button"
+              className="ds-btn is-secondary"
               onClick={handleTest}
               disabled={sending || loadingRecipients}
             >
               {sending ? "Working…" : "Send test to me"}
             </button>
             <button
-              className="aor-btn-gold aor-bc-btn"
+              type="button"
+              className="ds-btn is-primary"
               onClick={() => {
                 resetMessages();
                 setConfirming(true);
               }}
               disabled={sending || loadingRecipients || !count}
             >
-              Send to all {count ?? ""}
+              <Icon name="mail" size={16} /> Send to all {count ?? ""}
             </button>
           </div>
         )}
 
         <p className="aor-bc-note">
-          Free email tier sends a limited number per day — if you have many
-          organizers, some may queue for tomorrow.
+          The free email tier sends a limited number per day. With many organizers, some may go out tomorrow.
         </p>
       </div>
     </div>
   );
 }
-
-/* ================= APP SHELL ================= */
-
-function Shell({ active, title, subtitle, navigate, onLogout, children }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  const go = (path) => {
-    setMenuOpen(false);
-    navigate(path);
-  };
-
-  const navButtons = NAV.map((n) => (
-    <button
-      key={n.path}
-      className={`aor-nav-item ${active === n.path ? "is-active" : ""}`}
-      onClick={() => go(n.path)}
-    >
-      <Icon name={n.icon} />
-      <span>{n.label}</span>
-    </button>
-  ));
-
-  return (
-    <div className="aor-page">
-      <aside className="aor-sidebar">
-        <div className="aor-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-        <nav className="aor-nav">{navButtons}</nav>
-        <button className="aor-logout" onClick={onLogout}>
-          <Icon name="signOut" />
-          <span>Logout</span>
-        </button>
-      </aside>
-
-      <div className="aor-body">
-        <header className="aor-topbar">
-          <div className="aor-mark"><img src="/logo.png" alt="Tictify" className="brand-logo" /></div>
-          <button
-            className={`aor-burger ${menuOpen ? "is-open" : ""}`}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </header>
-
-        <div className={`aor-drawer ${menuOpen ? "is-open" : ""}`}>
-          {navButtons}
-          <button className="aor-logout" onClick={onLogout}>
-            <Icon name="signOut" />
-            <span>Logout</span>
-          </button>
-        </div>
-
-        <div className="aor-content">
-          <header className="aor-phead">
-            <h1 className="aor-title">{title}</h1>
-            <p className="aor-subtitle">{subtitle}</p>
-          </header>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ================= SUB COMPONENTS ================= */
-
-function Stat({ label, value }) {
-  return (
-    <div className="aor-stat">
-      <span className="aor-stat-label">{label}</span>
-      <strong className="aor-stat-value">{value}</strong>
-    </div>
-  );
-}
-
-function LoadingModal() {
-  injectStyles("tictify-admin-organizers-css", CSS);
-  return (
-    <div className="aor-loading">
-      <div className="aor-loading-top">
-        <div className="aor-spinner" />
-        <p>Loading organizers…</p>
-      </div>
-      <div className="aor-skel" style={{ height: 280 }} />
-      <div className="aor-skel-row">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="aor-skel" style={{ height: 88 }} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button, input, select { font-family:var(--font-b); }
-
-@keyframes aor-spin { to { transform:rotate(360deg); } }
-@keyframes aor-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-@keyframes aor-fade { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-
-/* ── Shell ── */
-.aor-page { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.aor-sidebar { position:sticky; top:0; height:100svh; width:250px; flex:0 0 250px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:26px 14px 18px; overflow-y:auto; }
-.aor-mark { font-family:var(--font-h); font-weight:800; font-size:22px; letter-spacing:-.02em; color:var(--text); padding:0 12px 26px; }
-.aor-mark em { font-style:normal; color:var(--gold); }
-.aor-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
-.aor-nav-item { position:relative; display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; color:var(--muted); font-size:14px; font-weight:500; padding:11px 14px; border-radius:var(--r-sm); cursor:pointer; text-align:left; transition:color .2s, background .2s; }
-.aor-nav-item svg { width:18px; height:18px; flex:0 0 auto; }
-.aor-nav-item:hover { color:var(--text); background:var(--card); }
-.aor-nav-item.is-active { background:var(--gold-dim); color:var(--gold); font-weight:600; }
-.aor-nav-item.is-active::before { content:''; position:absolute; left:-14px; top:9px; bottom:9px; width:3px; border-radius:0 2px 2px 0; background:var(--gold); }
-.aor-logout { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; background:transparent; border:1px solid rgba(224,92,92,.4); color:var(--danger); font-size:14px; font-weight:600; padding:11px 14px; border-radius:999px; cursor:pointer; transition:background .2s, border-color .2s; }
-.aor-logout:hover { background:rgba(224,92,92,.1); border-color:var(--danger); }
-.aor-logout svg { width:16px; height:16px; }
-.aor-body { flex:1; min-width:0; display:flex; flex-direction:column; }
-.aor-topbar { display:none; }
-.aor-drawer { display:none; }
-.aor-content { width:100%; max-width:1280px; margin:0 auto; padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:clamp(20px,3vw,28px); }
-.aor-title { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,3.2vw,34px); letter-spacing:-.02em; line-height:1.1; }
-.aor-subtitle { color:var(--muted); font-size:14px; margin-top:6px; }
-.aor-muted { color:var(--muted); font-size:13.5px; overflow-wrap:anywhere; }
-.aor-name { font-weight:600; font-size:14.5px; overflow-wrap:anywhere; }
-
-/* ── Leaderboard ── */
-.aor-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(18px,2.6vw,26px); animation:aor-fade .4s ease both; }
-.aor-card-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
-.aor-card-head-icon { width:38px; height:38px; border-radius:12px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; flex:0 0 auto; }
-.aor-card-head-icon svg { width:18px; height:18px; }
-.aor-card-title { font-family:var(--font-h); font-weight:700; font-size:16px; }
-.aor-leader-row { display:grid; grid-template-columns:44px 1fr auto; gap:14px; align-items:center; padding:14px 4px; border-bottom:1px solid var(--border); cursor:pointer; border-radius:var(--r-sm); transition:background .2s; }
-.aor-leader-row:last-child { border-bottom:none; }
-.aor-leader-row:hover { background:rgba(255,255,255,0.03); }
-.aor-rank { font-family:var(--font-h); font-weight:800; font-size:14px; color:var(--muted); display:grid; place-items:center; width:36px; height:36px; border-radius:50%; border:1px dashed var(--border-h); font-variant-numeric:tabular-nums; }
-.aor-rank.is-first { color:var(--gold); border-color:rgba(201,178,247,.5); background:var(--gold-dim); }
-.aor-leader-info { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.aor-leader-revenue { font-family:var(--font-h); font-weight:700; font-size:15px; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; }
-
-/* ── Full list ── */
-.aor-list { display:grid; gap:clamp(10px,1.6vw,14px); }
-.aor-org-card { display:grid; grid-template-columns:1fr; gap:14px; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.4vw,22px); cursor:pointer; transition:transform .25s, border-color .25s; animation:aor-fade .4s ease both; }
-.aor-org-card:hover { transform:translateY(-2px); border-color:rgba(201,178,247,.4); }
-.aor-org-info { min-width:0; display:flex; flex-direction:column; gap:2px; }
-.aor-stat { display:flex; flex-direction:column; gap:2px; }
-.aor-stat-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.aor-stat-value { font-family:var(--font-h); font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; }
-
-/* ── Loading / skeleton ── */
-.aor-loading { min-height:100svh; background:var(--bg); color:var(--text); padding:clamp(16px,3vw,40px); display:flex; flex-direction:column; gap:18px; max-width:1280px; margin:0 auto; font-family:var(--font-b); }
-.aor-loading-top { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:14px; }
-.aor-spinner { width:22px; height:22px; border:2.5px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:aor-spin .9s linear infinite; }
-.aor-skel { border:1px solid var(--border); border-radius:var(--r); background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 45%,rgba(255,255,255,.04) 65%); background-size:200% 100%; animation:aor-shimmer 1.3s linear infinite; }
-.aor-skel-row { display:grid; gap:14px; }
-
-/* ── Error ── */
-.aor-error { min-height:100svh; background:var(--bg); display:grid; place-items:center; padding:20px; font-family:var(--font-b); }
-.aor-error-card { width:min(100%,420px); background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(26px,5vw,40px); text-align:center; animation:aor-fade .35s ease; }
-
-/* ── Organizer detail modal ── */
-.aor-modal-overlay { position:fixed; inset:0; background:rgba(15,10,24,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:200; animation:aor-fade .2s ease; }
-.aor-modal { position:relative; width:min(100%,440px); background:var(--surface); border:1px solid var(--border-h); border-radius:var(--r); padding:clamp(26px,5vw,38px); text-align:center; animation:aor-fade .3s ease; }
-.aor-modal-close { position:absolute; top:14px; right:16px; background:none; border:none; color:var(--muted); font-size:26px; line-height:1; cursor:pointer; }
-.aor-modal-close:hover { color:var(--text); }
-.aor-modal-avatar { width:64px; height:64px; border-radius:50%; margin:0 auto 14px; background:var(--gold-dim); border:1px solid var(--gold); color:var(--gold); font-family:var(--font-h); font-size:26px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-.aor-modal-name { font-family:var(--font-h); font-size:20px; margin-bottom:4px; }
-.aor-modal-email { display:block; color:var(--muted); font-size:13px; text-decoration:none; margin-bottom:22px; word-break:break-all; }
-.aor-modal-email:hover { color:var(--gold); }
-.aor-modal-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-.aor-modal-stat { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px 8px; display:flex; flex-direction:column; gap:6px; }
-.aor-modal-stat-label { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.aor-modal-stat strong { font-size:15px; }
-@media (max-width:380px) { .aor-modal-stats { grid-template-columns:1fr; } }
-.aor-error-icon { width:46px; height:46px; border-radius:50%; background:rgba(224,92,92,.12); color:var(--danger); display:grid; place-items:center; margin:0 auto 16px; font-family:var(--font-h); font-weight:800; font-size:20px; }
-.aor-error-card h2 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
-.aor-error-card p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:22px; }
-.aor-btn-gold { background:#6320AE; color:#fff; border:none; border-radius:999px; font-weight:700; font-size:14px; padding:13px 26px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
-.aor-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-
-/* ── Header actions / broadcast button ── */
-.aor-actions { display:flex; justify-content:flex-end; }
-.aor-btn-broadcast { display:inline-flex; align-items:center; gap:8px; background:#6320AE; color:#fff; border:none; border-radius:999px; font-family:var(--font-b); font-weight:700; font-size:14px; padding:12px 20px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
-.aor-btn-broadcast:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-
-/* ── Broadcast compose modal ── */
-.aor-bc-modal { position:relative; width:min(100%,620px); max-height:90svh; overflow-y:auto; background:var(--surface); border:1px solid var(--border-h); border-radius:var(--r); padding:clamp(22px,4vw,34px); animation:aor-fade .3s ease; }
-.aor-bc-title { font-family:var(--font-h); font-weight:800; font-size:20px; margin-bottom:16px; padding-right:30px; }
-.aor-bc-recipients { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px 16px; margin-bottom:18px; }
-.aor-bc-count { font-size:14px; margin-bottom:10px; }
-.aor-bc-count strong { color:var(--gold); }
-.aor-bc-preview { max-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:10px; }
-.aor-bc-preview-row { display:flex; flex-direction:column; gap:1px; font-size:12.5px; }
-.aor-bc-preview-name { font-weight:600; overflow-wrap:anywhere; }
-.aor-bc-preview-email { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
-.aor-bc-more { margin-top:6px; }
-.aor-bc-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
-.aor-bc-input { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; padding:12px 14px; outline:none; transition:border-color .2s; }
-.aor-bc-input:focus { border-color:var(--gold); }
-.aor-bc-textarea { width:100%; min-height:260px; resize:vertical; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace; font-size:13px; line-height:1.6; padding:14px; outline:none; transition:border-color .2s; }
-.aor-bc-textarea:focus { border-color:var(--gold); }
-.aor-bc-caption { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
-.aor-bc-ok { margin-top:14px; padding:12px 14px; border-radius:var(--r-sm); background:rgba(107,240,160,.1); border:1px solid rgba(107,240,160,.35); color:var(--live); font-size:13.5px; line-height:1.5; }
-.aor-bc-failed { margin:8px 0 0; padding-left:18px; font-size:12.5px; color:var(--text); }
-.aor-bc-failed li { margin-bottom:3px; overflow-wrap:anywhere; }
-.aor-bc-inline-error { margin-top:14px; padding:12px 14px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.35); color:var(--danger); font-size:13.5px; line-height:1.5; }
-.aor-bc-btn-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
-.aor-bc-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-.aor-bc-btn-ghost { background:transparent; border:1px solid var(--border-h); color:var(--text); border-radius:999px; font-family:var(--font-b); font-weight:600; font-size:14px; padding:12px 22px; cursor:pointer; transition:background .2s, border-color .2s; }
-.aor-bc-btn-ghost:hover:not(:disabled) { background:var(--card); border-color:var(--gold); }
-.aor-bc-btn-ghost:disabled, .aor-bc-btn:disabled { opacity:.55; cursor:not-allowed; }
-.aor-bc-confirm { margin-top:20px; padding:16px; border-radius:var(--r-sm); background:var(--gold-dim); border:1px solid rgba(201,178,247,.35); }
-.aor-bc-confirm-text { font-size:14px; font-weight:600; margin-bottom:12px; }
-.aor-bc-confirm .aor-bc-btn-row { margin-top:0; }
-.aor-bc-spin { width:16px; height:16px; border-width:2px; }
-.aor-bc-note { font-size:12px; color:var(--muted); margin-top:16px; line-height:1.5; }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (min-width:768px) {
-  .aor-org-card { grid-template-columns:minmax(0,1.6fr) repeat(3, minmax(100px, 1fr)); align-items:center; }
-}
-@media (max-width:1023px) {
-  .aor-page { flex-direction:column; }
-  .aor-sidebar { display:none; }
-  .aor-topbar { position:sticky; top:0; z-index:950; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 clamp(14px,3vw,20px); background:rgba(15,10,24,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-  .aor-topbar .aor-mark { padding:0; font-size:19px; }
-  .aor-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); cursor:pointer; }
-  .aor-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .25s, opacity .25s; }
-  .aor-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-  .aor-burger.is-open span:nth-child(2) { opacity:0; }
-  .aor-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-  .aor-drawer { display:flex; flex-direction:column; gap:4px; position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(14px,4vw,24px); opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
-  .aor-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-  .aor-drawer .aor-nav-item { font-size:16px; padding:16px 14px; border-radius:var(--r-sm); }
-  .aor-drawer .aor-nav-item.is-active::before { left:0; }
-  .aor-drawer .aor-logout { margin-top:22px; }
-}
-@media (max-width:480px) {
-  .aor-leader-row { grid-template-columns:36px 1fr; }
-  .aor-leader-revenue { grid-column:2; justify-self:start; }
-  .aor-rank { grid-row:span 2; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;

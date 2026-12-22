@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import RowSkeleton from "./RowSkeleton";
 import { getToken } from "../services/authService";
 import {
   createGateStaff,
@@ -89,7 +90,7 @@ export default function GateStaffModal({ event, onClose }) {
 
         <div className="gate-staff-list-head"><span>Accounts</span><span>{staff.length}</span></div>
         <div className="gate-staff-list">
-          {loading ? <p className="gate-staff-empty">Loading…</p> : null}
+          {loading ? <RowSkeleton rows={2} label="Loading scanner accounts…" /> : null}
           {!loading && !staff.length ? <p className="gate-staff-empty">No scanner accounts yet.</p> : null}
           {staff.map((person) => <article className="gate-staff-row" key={person._id}><div><strong>{person.name}</strong><small>{person.email}</small></div><span className={person.isActive ? "is-active" : "is-revoked"}>{person.isActive ? "Active" : "Revoked"}</span>{person.isActive && <button onClick={() => revoke(person)} disabled={busy}>Revoke</button>}</article>)}
         </div>

@@ -1,0 +1,16 @@
+/* GateLogin — door staff scanner login */
+.glx-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 460px); align-items: center; gap: clamp(28px, 6vw, 80px); min-height: min(76vh, 760px); }
+.glx-intro { display: grid; gap: 16px; min-width: 0; }
+.glx-title { font-size: clamp(64px, 10vw, 140px); }
+.glx-form { min-width: 0; }
+.glx-event { display: grid; gap: 6px; padding-bottom: 18px; border-bottom: 2px dashed #D9CEE8; }
+.glx-event > .tk-mono { color: var(--tk-on-paper-2); font-size: 11px; }
+.glx-event strong { font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+.glx-event strong.is-muted { color: var(--tk-on-paper-2); font-weight: 600; }
+.glx-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 18px !important; color: var(--tk-on-paper-2); font-size: 14px; line-height: 1.5; }
+.glx-note svg { flex: 0 0 auto; margin-top: 3px; }
+
+@media (max-width: 860px) {
+  .glx-wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .glx-title { font-size: clamp(56px, 16vw, 96px); }
+}

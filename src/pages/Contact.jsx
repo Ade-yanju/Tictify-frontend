@@ -1,30 +1,21 @@
 /* ═══════════════════════════════════════════════════════════
    Contact.jsx — Contact Tictify
    Route: /contact. Support contact: tictify@gmail.com
-   Class prefix: ct2-  (mirrors Legal.jsx lg2- conventions)
    The form builds a mailto: link from the fields and opens the
    user's email client — no backend required.
+   Layout: display headline · message form ticket · email stub +
+   what-we-help-with list. Styles: styles/info-pages.css (ctx-)
 ═══════════════════════════════════════════════════════════ */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { SiteHeader as Header, SiteFooter as Footer } from "../components/SiteChrome";
+import { Link } from "react-router-dom";
+import Icon from "../components/Icon";
+import { PubHead, PubPage } from "../components/PublicDS";
+import "../styles/info-pages.css";
 
 const SUPPORT_EMAIL = "tictify@gmail.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
 export default function Contact() {
-  injectStyles("tictify-contact-css", CSS);
-  const navigate = useNavigate();
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -46,144 +37,123 @@ export default function Contact() {
       `&body=${encodeURIComponent(body)}`;
   };
 
+  const emailBad = email.length > 0 && !emailValid;
+  const messageBad = message.length > 0 && !messageValid;
+
   return (
-    <div className="ct2-page">
-      <Header />
+    <PubPage className="ctx-page">
+      <PubHead
+        kicker="Contact"
+        title="Talk to a"
+        accent="real human"
+        lead={
+          <>
+            Whether you&apos;re a guest who needs help with a ticket, an organizer with a question,
+            or a brand looking to partner with us, we&apos;d love to hear from you. Send us a note
+            below or email us directly — we typically respond within 24–48 hours.
+          </>
+        }
+      />
 
-      <main className="ct2-main ct2-container">
-        <p className="ct2-eyebrow">Contact</p>
-        <h1 className="ct2-h1">Talk to a real human</h1>
-        <p className="ct2-intro">
-          Whether you&apos;re a guest who needs help with a ticket, an organizer with a question,
-          or a brand looking to partner with us, we&apos;d love to hear from you. Send us a note
-          below or email us directly — we typically respond within 24–48 hours.
-        </p>
+      <div className="ctx-grid">
+        <div className="tk-form-ticket ctx-form">
+          <div className="tk-form-ticket__head">
+            <span className="tk-mono">Send a message</span>
+            <Icon name="chat" size={20} />
+          </div>
+          <div className="tk-form-ticket__body">
+            <form className="ctx-fields" onSubmit={handleSubmit} noValidate>
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="ctx-name">Your name</label>
+                <input
+                  id="ctx-name"
+                  className="tk-input"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ada Okafor"
+                  autoComplete="name"
+                />
+              </div>
 
-        <a className="ct2-mailcard" href={`mailto:${SUPPORT_EMAIL}`}>
-          <span className="ct2-mailcard-label">Email us</span>
-          <span className="ct2-mailcard-addr">{SUPPORT_EMAIL}</span>
-        </a>
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="ctx-email">Your email</label>
+                <input
+                  id="ctx-email"
+                  className={`tk-input ${emailBad ? "is-bad" : ""}`}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  aria-invalid={emailBad || undefined}
+                  aria-describedby={emailBad ? "ctx-email-err" : undefined}
+                />
+                {emailBad && (
+                  <p className="tk-hint is-err" id="ctx-email-err"><Icon name="alert" size={14} /> Please enter a valid email address.</p>
+                )}
+              </div>
 
-        <section className="ct2-section">
-          <h2>Send a message</h2>
-          <form className="ct2-form" onSubmit={handleSubmit} noValidate>
-            <label className="ct2-field">
-              <span className="ct2-label">Your name</span>
-              <input
-                className="ct2-input"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ada Okafor"
-                autoComplete="name"
-              />
-            </label>
+              <div className="tk-field">
+                <label className="tk-field__label" htmlFor="ctx-msg">Message</label>
+                <textarea
+                  id="ctx-msg"
+                  className={`tk-input ctx-textarea ${messageBad ? "is-bad" : ""}`}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="How can we help?"
+                  rows={5}
+                  aria-invalid={messageBad || undefined}
+                />
+                {messageBad && (
+                  <p className="tk-hint is-err"><Icon name="alert" size={14} /> Please add a short message.</p>
+                )}
+              </div>
 
-            <label className="ct2-field">
-              <span className="ct2-label">Your email</span>
-              <input
-                className="ct2-input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-              />
-              {email.length > 0 && !emailValid && (
-                <span className="ct2-hint">Please enter a valid email address.</span>
+              <button className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block" type="submit" disabled={!canSend}>
+                Send message <Icon name="arrowRight" />
+              </button>
+              {!canSend && (
+                <p className="tk-hint">
+                  Enter a valid email and a message to enable sending. Submitting opens your email
+                  app with the message ready to go.
+                </p>
               )}
-            </label>
+            </form>
+          </div>
+        </div>
 
-            <label className="ct2-field">
-              <span className="ct2-label">Message</span>
-              <textarea
-                className="ct2-input ct2-textarea"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="How can we help?"
-                rows={5}
-              />
-              {message.length > 0 && !messageValid && (
-                <span className="ct2-hint">Please add a short message.</span>
-              )}
-            </label>
+        <aside className="ctx-side">
+          <a className="ctx-mail" href={`mailto:${SUPPORT_EMAIL}`}>
+            <span className="tk-mono">Email us</span>
+            <strong>{SUPPORT_EMAIL}</strong>
+            <span className="ctx-mail-go" aria-hidden="true"><Icon name="arrowRight" size={20} /></span>
+          </a>
 
-            <button className="ct2-submit" type="submit" disabled={!canSend}>
-              Send message
-            </button>
-            {!canSend && (
-              <p className="ct2-formnote">
-                Enter a valid email and a message to enable sending. Submitting opens your email
-                app with the message ready to go.
-              </p>
-            )}
-          </form>
-        </section>
+          <section className="ctx-help" aria-labelledby="ctx-help">
+            <h2 className="tk-mono ctx-help-title" id="ctx-help">What we can help with</h2>
+            <ul>
+              <li>
+                <span className="ctx-help-ic" aria-hidden="true"><Icon name="ticket" size={18} /></span>
+                <span><strong>Buyer support</strong> — trouble paying, a ticket that didn&apos;t arrive, or a refund question.</span>
+              </li>
+              <li>
+                <span className="ctx-help-ic" aria-hidden="true"><Icon name="briefcase" size={18} /></span>
+                <span><strong>Organizer help</strong> — setting up events, ticket types, scanning at the gate or withdrawing earnings.</span>
+              </li>
+              <li>
+                <span className="ctx-help-ic" aria-hidden="true"><Icon name="users" size={18} /></span>
+                <span><strong>Partnerships</strong> — promoters, affiliates, venues and brands who want to work with us.</span>
+              </li>
+            </ul>
+          </section>
 
-        <section className="ct2-section">
-          <h2>What we can help with</h2>
-          <ul className="ct2-list">
-            <li><strong>Buyer support</strong> — trouble paying, a ticket that didn&apos;t arrive, or a refund question.</li>
-            <li><strong>Organizer help</strong> — setting up events, ticket types, scanning at the gate or withdrawing earnings.</li>
-            <li><strong>Partnerships</strong> — promoters, affiliates, venues and brands who want to work with us.</li>
-          </ul>
-        </section>
-
-        <section className="ct2-section ct2-links-out">
-          <p>
-            New here? Learn more <a onClick={() => navigate("/about")}>about Tictify</a>, or{" "}
-            <a onClick={() => navigate("/events")}>browse live events</a>.
+          <p className="ctx-out">
+            New here? Learn more <Link to="/about">about Tictify</Link>, or{" "}
+            <Link to="/events">browse live events</Link>.
           </p>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+        </aside>
+      </div>
+    </PubPage>
   );
 }
-
-const CSS = `
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0F0A18;--surface:#150F22;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--gold:#C9B2F7;--gold-dim:rgba(201,178,247,0.12);--text:#F5F1FB;--muted:#B3A8C7;--font-h:'Inter Tight',sans-serif;--font-b:'Inter Tight',sans-serif}
-body{background:var(--bg);color:var(--text);font-family:var(--font-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
-.ct2-page{min-height:100svh;display:flex;flex-direction:column}
-.ct2-container{max-width:820px;margin:0 auto;padding:0 clamp(18px,5vw,32px);width:100%}
-.ct2-header{position:sticky;top:0;z-index:100;background:rgba(15,10,24,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
-.ct2-nav{height:64px;display:flex;align-items:center;justify-content:space-between}
-.ct2-logo{height:30px;cursor:pointer}
-.ct2-links{display:flex;gap:8px;align-items:center}
-.ct2-link{background:none;border:none;color:var(--muted);font-family:var(--font-b);font-size:14px;padding:8px 12px;cursor:pointer}
-.ct2-link:hover{color:var(--text)}
-.ct2-btn{background:transparent;border:1px solid var(--border);color:var(--text);font-family:var(--font-b);font-size:13.5px;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer}
-.ct2-main{flex:1;padding:clamp(40px,7vw,72px) 0 64px}
-.ct2-eyebrow{color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
-.ct2-h1{font-family:var(--font-h);font-weight:800;font-size:clamp(26px,5.4vw,42px);letter-spacing:-.01em;line-height:1.1;max-width:100%}
-.ct2-intro{color:var(--muted);font-size:14.5px;line-height:1.8;max-width:68ch;margin-top:16px}
-.ct2-mailcard{display:flex;flex-direction:column;gap:4px;margin-top:26px;background:var(--gold-dim);border:1px solid rgba(201,178,247,.3);border-radius:16px;padding:clamp(18px,4vw,26px);text-decoration:none;text-align:center}
-.ct2-mailcard-label{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-.ct2-mailcard-addr{font-family:var(--font-h);font-weight:700;font-size:clamp(18px,4vw,26px);color:var(--gold);word-break:break-all}
-.ct2-section{margin-top:clamp(36px,6vw,56px)}
-.ct2-section h2{font-family:var(--font-h);font-weight:700;font-size:clamp(21px,3.6vw,28px);padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:20px}
-.ct2-form{display:flex;flex-direction:column;gap:18px;max-width:560px}
-.ct2-field{display:flex;flex-direction:column;gap:8px}
-.ct2-label{color:var(--text);font-size:13.5px;font-weight:600}
-.ct2-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font-b);font-size:14.5px;padding:12px 14px;outline:none;transition:border-color .25s}
-.ct2-input::placeholder{color:var(--muted)}
-.ct2-input:focus{border-color:rgba(201,178,247,.55)}
-.ct2-textarea{resize:vertical;min-height:120px;line-height:1.6}
-.ct2-hint{color:#e88a8a;font-size:12.5px}
-.ct2-submit{align-self:flex-start;background:#6320AE;border:none;color:#fff;font-family:var(--font-b);font-size:14.5px;font-weight:700;padding:12px 26px;border-radius:999px;cursor:pointer;transition:opacity .25s}
-.ct2-submit:disabled{opacity:.4;cursor:not-allowed}
-.ct2-formnote{color:var(--muted);font-size:12.5px;line-height:1.6;max-width:52ch}
-.ct2-list{list-style:none;margin:0;max-width:68ch}
-.ct2-list li{position:relative;color:var(--muted);font-size:14.5px;line-height:1.7;padding:0 0 10px 22px}
-.ct2-list li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:2px;background:var(--gold)}
-.ct2-list li strong{color:var(--text)}
-.ct2-links-out p{color:var(--muted);font-size:14.5px;line-height:1.8}
-.ct2-links-out a{color:var(--gold);text-decoration:none;cursor:pointer}
-.ct2-links-out a:hover{text-decoration:underline}
-.ct2-footer{border-top:1px solid var(--border);background:var(--surface);padding:22px 0}
-.ct2-footer p{color:var(--muted);font-size:13px;text-align:center}
-.ct2-footer a{color:var(--gold);text-decoration:none}
-@media (max-width:480px){.ct2-links .ct2-link{display:none}}
-`;

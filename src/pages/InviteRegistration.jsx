@@ -1,10 +1,44 @@
+/* ═══════════════════════════════════════════════════════════
+   InviteRegistration.jsx — a personal invitation, as a ticket.
+   Left: the invitation stub (event photo, invite kind, when/where).
+   Right: the single-use registration form ticket.
+   Load / register logic is unchanged. Styles: styles/invite-registration.css
+═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import Icon from "../components/Icon";
+import { PubLoading, PubPage, PubStatus, Skel } from "../components/PublicDS";
+import "../styles/invite-registration.css";
 
 const API = import.meta.env.VITE_API_URL || "";
 
 const fmtDate = (value) =>
   value ? new Date(value).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
+function InviteSkeleton() {
+  return (
+    <PubLoading label="Loading your invitation…" className="ivx-grid">
+      <div className="ivx-invite">
+        <div className="ivx-photo"><Skel w="100%" h="100%" r={0} style={{ position: "absolute", inset: 0 }} /></div>
+        <div className="ivx-invite-body">
+          <Skel paper w={120} h={24} r={6} />
+          <Skel paper w="90%" h={40} style={{ marginTop: 16 }} />
+          <Skel paper w="60%" h={40} style={{ marginTop: 6 }} />
+          <Skel paper w="70%" h={14} style={{ marginTop: 18 }} />
+        </div>
+      </div>
+      <div className="tk-form-ticket">
+        <div className="tk-form-ticket__head"><Skel w={140} h={12} style={{ opacity: .5 }} /></div>
+        <div className="tk-form-ticket__body ivx-form-body">
+          {[0, 1, 2].map((i) => (
+            <div key={i}><Skel paper w={160} h={14} /><Skel paper w="100%" h={56} r={12} style={{ marginTop: 8 }} /></div>
+          ))}
+          <Skel paper w="100%" h={58} r={14} />
+        </div>
+      </div>
+    </PubLoading>
+  );
+}
 
 /* Private, single-use registration page for an invited guest. */
 export default function InviteRegistration() {
@@ -69,72 +103,133 @@ export default function InviteRegistration() {
     }
   };
 
+  if (loading) return <PubPage className="ivx-page"><InviteSkeleton /></PubPage>;
+
+  if (loadError) {
+    return (
+      <PubPage className="ivx-page">
+        <div className="ivx-center">
+          <PubStatus
+            tone="bad"
+            kicker="Invitation"
+            title="Invitation unavailable"
+            actions={<Link className="tk-btn tk-btn--ink" to="/events">Browse public events</Link>}
+          >
+            {loadError} If you think this is a mistake, contact the event organizer for a new link.
+          </PubStatus>
+        </div>
+      </PubPage>
+    );
+  }
+
+  if (done || invite.status === "REGISTERED") {
+    return (
+      <PubPage className="ivx-page">
+        <div className="ivx-center">
+          <PubStatus
+            tone="good"
+            icon="checkCircle"
+            kicker="Registered"
+            title="You're registered"
+            actions={
+              (done?.reference || invite.reference) && (
+                <button type="button" className="tk-btn tk-btn--purple" onClick={() => navigate(`/success/${done?.reference || invite.reference}`)}>
+                  View my ticket <Icon name="arrowRight" />
+                </button>
+              )
+            }
+          >
+            {done?.message || "This invitation has already been used to register. Your QR ticket was sent to your email."}
+          </PubStatus>
+        </div>
+      </PubPage>
+    );
+  }
+
+  const field = (key) => ({
+    className: "tk-input",
+    value: form[key],
+    onChange: (e) => setForm({ ...form, [key]: e.target.value }),
+  });
+
   return (
-    <main className="ivr">
-      <style>{CSS}</style>
-      <div className="ivr-card">
-        <Link to="/" className="ivr-brand"><img src="/logo.png" alt="Tictify" className="brand-logo" /></Link>
-
-        {loading ? (
-          <p className="ivr-muted">Loading your invitation…</p>
-        ) : loadError ? (
-          <div className="ivr-state">
-            <h1>Invitation unavailable</h1>
-            <p>{loadError}</p>
-            <p className="ivr-muted">If you think this is a mistake, contact the event organizer for a new link.</p>
-          </div>
-        ) : done || invite.status === "REGISTERED" ? (
-          <div className="ivr-state">
-            <span className="ivr-tick" aria-hidden="true">✓</span>
-            <h1>You're registered</h1>
-            <p>{done?.message || "This invitation has already been used to register. Your QR ticket was sent to your email."}</p>
-            {(done?.reference || invite.reference) && (
-              <button className="ivr-primary" onClick={() => navigate(`/success/${done?.reference || invite.reference}`)}>View my ticket</button>
-            )}
-          </div>
-        ) : (
-          <>
-            {invite.event.banner && (
-              <div className="ivr-banner">
-                <img src={invite.event.banner} alt="" style={{ objectFit: invite.event.bannerFit === "contain" ? "contain" : "cover" }} />
-              </div>
-            )}
-            <span className="ivr-badge">{invite.kindLabel}</span>
-            <h1>{invite.event.title}</h1>
-            <p className="ivr-meta">{fmtDate(invite.event.date)}<br />{invite.event.location}</p>
-
-            {invite.event.ended ? (
-              <div className="ivr-alert">This event is no longer accepting registrations.</div>
+    <PubPage className="ivx-page">
+      <div className="ivx-grid">
+        <article className="ivx-invite">
+          <div className="ivx-photo">
+            {invite.event.banner ? (
+              <img
+                src={invite.event.banner}
+                alt=""
+                style={{ objectFit: invite.event.bannerFit === "contain" ? "contain" : "cover" }}
+              />
             ) : (
-              <form className="ivr-form" onSubmit={submit} noValidate>
-                <p className="ivr-note">This link is personal to you and can be used once. Your QR ticket will be emailed to you right after you register.</p>
+              <span className="ivx-photo-empty" aria-hidden="true"><Icon name="ticket" size={40} /></span>
+            )}
+            <span className="ivx-kind tk-mono">{invite.kindLabel}</span>
+          </div>
+          <div className="ivx-invite-body">
+            <p className="tk-mono ivx-overline">You&apos;re invited to</p>
+            <h1 className="ivx-title tk-display">{invite.event.title}</h1>
+            <dl className="ivx-facts">
+              <div>
+                <dt className="tk-mono">When</dt>
+                <dd>{fmtDate(invite.event.date) || "To be announced"}</dd>
+              </div>
+              <div>
+                <dt className="tk-mono">Where</dt>
+                <dd>{invite.event.location || "—"}</dd>
+              </div>
+            </dl>
+            <p className="ivx-private"><Icon name="lock" size={14} /> Personal link · single use</p>
+          </div>
+        </article>
 
-                <label className="ivr-field">
-                  <span>Full name (as it appears on a valid government-issued ID) *</span>
-                  <input value={form.fullName} autoComplete="name" onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
-                </label>
-                <label className="ivr-field">
-                  <span>Email address *</span>
+        <div className="tk-form-ticket ivx-form">
+          <div className="tk-form-ticket__head">
+            <span className="tk-mono">Claim your spot</span>
+            <Icon name="ticket" size={20} />
+          </div>
+          <div className="tk-form-ticket__body ivx-form-body">
+            {invite.event.ended ? (
+              <p className="tk-alert tk-alert--err">This event is no longer accepting registrations.</p>
+            ) : (
+              <form className="ivx-fields" onSubmit={submit} noValidate>
+                <p className="tk-alert tk-alert--info">This link is personal to you and can be used once. Your QR ticket will be emailed to you right after you register.</p>
+
+                <div className="tk-field">
+                  <label className="tk-field__label" htmlFor="ivx-name">Full name</label>
+                  <input id="ivx-name" {...field("fullName")} autoComplete="name" required aria-describedby="ivx-name-hint" />
+                  <p className="tk-hint" id="ivx-name-hint">As it appears on a valid government-issued ID.</p>
+                </div>
+                <div className="tk-field">
+                  <label className="tk-field__label" htmlFor="ivx-email">Email address</label>
                   <input
+                    id="ivx-email"
                     type="email"
-                    value={form.email}
+                    {...field("email")}
                     autoComplete="email"
                     readOnly={invite.guest.emailLocked}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
                     required
+                    aria-describedby={invite.guest.emailLocked ? "ivx-email-hint" : undefined}
                   />
-                  {invite.guest.emailLocked && <small>This invitation is linked to this email.</small>}
-                </label>
-                <label className="ivr-field">
-                  <span>Active phone / WhatsApp number *</span>
-                  <input type="tel" value={form.phone} autoComplete="tel" placeholder="+234 803 000 0000" onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
-                </label>
+                  {invite.guest.emailLocked && (
+                    <p className="tk-hint" id="ivx-email-hint"><Icon name="lock" size={14} /> This invitation is linked to this email.</p>
+                  )}
+                </div>
+                <div className="tk-field">
+                  <label className="tk-field__label" htmlFor="ivx-phone">Phone / WhatsApp number</label>
+                  <input id="ivx-phone" type="tel" {...field("phone")} autoComplete="tel" placeholder="+234 803 000 0000" required />
+                </div>
 
                 {questions.map((q) => (
-                  <div className="ivr-field" key={q.key}>
-                    <span>{q.label}{q.required ? " *" : " (optional)"}</span>
+                  <div className="tk-field" key={q.key}>
+                    <span className="tk-field__label" id={`ivx-q-${q.key}`}>
+                      <span>{q.label}</span>
+                      <span className="ivx-req tk-mono">{q.required ? "Required" : "Optional"}</span>
+                    </span>
                     {q.type === "select" ? (
-                      <div className="ivr-choices" role="radiogroup" aria-label={q.label}>
+                      <div className="ivx-choices" role="radiogroup" aria-labelledby={`ivx-q-${q.key}`}>
                         {q.options.map((option) => (
                           <button
                             type="button"
@@ -149,54 +244,22 @@ export default function InviteRegistration() {
                         ))}
                       </div>
                     ) : q.type === "textarea" ? (
-                      <textarea rows={3} maxLength={1000} value={answers[q.key] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))} />
+                      <textarea className="tk-input ivx-textarea" aria-labelledby={`ivx-q-${q.key}`} rows={3} maxLength={1000} value={answers[q.key] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))} />
                     ) : (
-                      <input maxLength={200} value={answers[q.key] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))} />
+                      <input className="tk-input" aria-labelledby={`ivx-q-${q.key}`} maxLength={200} value={answers[q.key] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))} />
                     )}
                   </div>
                 ))}
 
-                {error && <div className="ivr-alert" role="alert">{error}</div>}
-                <button type="submit" className="ivr-primary" disabled={submitting}>
-                  {submitting ? "Registering…" : "Complete registration"}
+                {error && <p className="tk-alert tk-alert--err" role="alert">{error}</p>}
+                <button type="submit" className="tk-btn tk-btn--purple tk-btn--lg tk-btn--block" disabled={submitting}>
+                  {submitting ? "Registering…" : <>Complete registration <Icon name="arrowRight" /></>}
                 </button>
               </form>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </div>
-    </main>
+    </PubPage>
   );
 }
-
-const CSS = `
-.ivr { min-height:100vh; display:grid; place-items:start center; padding:32px 16px 60px; background:radial-gradient(circle at 50% -20%, rgba(201,178,247,.16), transparent 55%), #0F0A18; color:#F5F1FB; font-family:'Inter Tight', sans-serif; }
-.ivr-card { width:min(560px,100%); padding:26px; border:1px solid rgba(255,255,255,.14); border-radius:22px; background:#150F22; box-shadow:0 30px 80px rgba(0,0,0,.45); }
-.ivr-brand { display:inline-block; margin-bottom:18px; color:#C9B2F7; font:800 24px 'Inter Tight', sans-serif; text-decoration:none; }
-.ivr-brand em { font-style:normal; color:#F5F1FB; }
-.ivr-banner { margin:0 -26px 18px; aspect-ratio:16/9; background:#0F0A18; overflow:hidden; }
-.ivr-banner img { width:100%; height:100%; display:block; }
-.ivr-badge { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(201,178,247,.16); color:#DCCBFA; font-size:13px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
-.ivr h1 { margin:10px 0 8px; font:800 clamp(24px,6vw,32px)/1.15 'Inter Tight', sans-serif; color:#F5F1FB; }
-.ivr-meta { margin:0 0 18px; color:#DDD5EA; font-size:15px; line-height:1.6; }
-.ivr-note { margin:0; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.05); color:#E6DFF0; font-size:14px; line-height:1.55; }
-.ivr-form { display:flex; flex-direction:column; gap:16px; }
-.ivr-field { display:flex; flex-direction:column; gap:7px; color:#ECE6F5; font-size:15px; font-weight:700; }
-.ivr-field small { color:#D3CAE3; font-weight:500; font-size:13px; }
-.ivr-field input, .ivr-field textarea { width:100%; min-height:48px; padding:12px 14px; border:1px solid rgba(255,255,255,.22); border-radius:12px; background:#0F0A18; color:#F5F1FB; font:500 16px 'Inter Tight', sans-serif; }
-.ivr-field textarea { resize:vertical; }
-.ivr-field input[readonly] { opacity:.85; background:#19122A; }
-.ivr-field input:focus, .ivr-field textarea:focus { outline:2px solid #C9B2F7; outline-offset:1px; }
-.ivr-choices { display:flex; flex-wrap:wrap; gap:8px; }
-.ivr-choices button { min-height:46px; padding:10px 18px; border:1px solid rgba(255,255,255,.25); border-radius:999px; background:transparent; color:#F5F1FB; font:600 15px 'Inter Tight', sans-serif; cursor:pointer; }
-.ivr-choices button:hover { border-color:#C9B2F7; }
-.ivr-choices button.is-selected { background:#6320AE; border-color:#6320AE; color:#fff; }
-.ivr-primary { min-height:52px; padding:14px 22px; border:0; border-radius:14px; background:#6320AE; color:#fff; font:800 16px 'Inter Tight', sans-serif; cursor:pointer; }
-.ivr-primary:disabled { opacity:.6; cursor:wait; }
-.ivr-alert { padding:12px 14px; border:1px solid rgba(255,120,110,.5); border-radius:12px; background:rgba(224,92,92,.12); color:#ffc2bf; font-size:15px; }
-.ivr-state { display:flex; flex-direction:column; gap:12px; text-align:center; align-items:center; padding:10px 0; }
-.ivr-state p { margin:0; color:#E6DFF0; font-size:16px; line-height:1.6; }
-.ivr-muted { color:#D3CAE3 !important; font-size:14px !important; }
-.ivr-tick { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; background:rgba(107,240,160,.16); color:#7df5b0; font-size:32px; font-weight:800; }
-@media (max-width:480px) { .ivr-card { padding:20px; } .ivr-banner { margin:0 -20px 16px; } }
-`;

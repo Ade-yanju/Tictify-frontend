@@ -1,0 +1,93 @@
+/* TicketSuccess — the issued admit-one ticket */
+.tsx-hero { display: grid; justify-items: start; gap: 14px; margin-top: clamp(8px, 2vw, 20px); }
+.tsx-stamp { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 2px solid var(--tk-mint); border-radius: 8px; color: var(--tk-mint); font-size: 12px; transform: rotate(-2deg); }
+.tsx-stamp.is-wait { border-color: var(--tk-lilac); color: var(--tk-lilac); }
+.tsx-mini-spin { width: 14px; height: 14px; margin: 0; border-width: 2px; }
+.tsx-title { font-size: clamp(64px, 12vw, 150px); }
+.tsx-lead { max-width: 52ch; color: var(--tk-muted); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.55; }
+
+/* Ticket */
+@keyframes tsxIn { from { opacity: 0; transform: translateY(24px) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
+.tsx-ticket { display: flex; margin-top: clamp(28px, 4vw, 44px); animation: tsxIn .6s cubic-bezier(.22, 1, .36, 1) both; filter: drop-shadow(0 34px 50px rgba(0, 0, 0, .5)); }
+.tsx-body { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: clamp(24px, 4vw, 48px); border-radius: 24px; background: var(--tk-paper); color: var(--tk-on-paper); container-type: inline-size; }
+.tsx-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; color: var(--tk-on-paper-2); font-size: 12.5px; }
+.tsx-event { margin-top: 18px !important; font-size: clamp(40px, 8cqi, 92px); overflow-wrap: anywhere; }
+.tsx-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin: 26px 0 0; border-top: 2px solid var(--tk-on-paper); }
+.tsx-facts > div { min-width: 0; padding: 14px 0; border-bottom: 2px dashed #D9CEE8; }
+.tsx-facts > div.is-wide { grid-column: 1 / -1; }
+.tsx-facts dt { color: var(--tk-on-paper-2); font-size: 11px; }
+.tsx-facts dd { margin: 6px 0 0; font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.tsx-facts dd.tsx-ref { font: 700 15px var(--tk-mono); letter-spacing: .04em; }
+
+.tsx-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: var(--tk-on-paper); color: #fff; }
+.tsx-count-label { color: var(--tk-lilac); font-size: 11.5px; }
+.tsx-count-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; }
+.tsx-count-seg { display: grid; justify-items: center; min-width: 58px; padding: 8px 6px 6px; border-radius: 10px; background: rgba(255, 255, 255, .08); }
+.tsx-count-seg b { font: 900 32px/1 var(--tk-display); font-variant-numeric: tabular-nums; }
+.tsx-count-seg span { margin-top: 3px; color: var(--tk-muted); font-size: 9.5px; }
+.tsx-count.is-now { justify-content: flex-start; }
+.tsx-count.is-now p { color: var(--tk-mint); font-size: 13px; }
+.tsx-live { width: 10px; height: 10px; border-radius: 50%; background: var(--tk-mint); animation: tsxBlink 1.4s ease infinite; }
+@keyframes tsxBlink { 50% { opacity: .3; } }
+
+.tsx-stub { position: relative; display: flex; flex: 0 0 clamp(280px, 34%, 380px); flex-direction: column; align-items: center; justify-content: center; padding: 32px 26px; border-left: 3px dashed var(--tk-ink); border-radius: 24px; background: var(--tk-purple); color: #fff; }
+.tsx-qr { width: min(100%, 260px); aspect-ratio: 1; padding: 14px; border-radius: 18px; background: #fff; }
+.tsx-qr img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.tsx-qr.is-skel { padding: 14px; }
+.tsx-qr.is-skel .pub-skel { height: 100% !important; }
+.tsx-scan { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px !important; font-size: 12px; }
+
+/* Below the ticket */
+.tsx-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 48px); margin-top: clamp(36px, 5vw, 60px); }
+.tsx-keep { display: grid; justify-items: start; gap: 18px; min-width: 0; }
+.tsx-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.tsx-more { margin-top: -4px; }
+.tsx-note { display: flex; align-items: flex-start; gap: 10px; max-width: 60ch; padding: 14px 16px; border-radius: 14px; font-size: 15px; line-height: 1.5; }
+.tsx-note svg { flex: 0 0 auto; margin-top: 2px; }
+.tsx-note.is-ok { background: #DCF2E7; color: #0E4D33; }
+.tsx-note.is-warn { background: #FFE6DA; color: #6A230F; }
+@keyframes tsxPulse { 0% { box-shadow: 0 0 0 0 rgba(201, 178, 247, .55); } 100% { box-shadow: 0 0 0 14px rgba(201, 178, 247, 0); } }
+.tsx-pulse { animation: tsxPulse 1.6s ease-out infinite; }
+
+.tsx-side { display: grid; gap: 18px; min-width: 0; }
+.tsx-card { position: relative; display: grid; justify-items: start; gap: 10px; padding: 24px; border: 1px solid var(--tk-line); border-radius: 20px; background: var(--tk-ink-2); }
+.tsx-card h3 { font-size: clamp(30px, 3vw, 38px); }
+.tsx-card p:not(.tsx-card-kicker) { color: var(--tk-muted); font-size: 15.5px; line-height: 1.5; }
+.tsx-card-kicker { color: var(--tk-lilac); font-size: 11px; }
+.tsx-card .tk-btn { margin-top: 6px; }
+.tsx-card.is-group { border-color: transparent; background: var(--tk-paper); color: var(--tk-on-paper); }
+.tsx-card.is-group p:not(.tsx-card-kicker) { color: var(--tk-on-paper-2); }
+.tsx-card.is-group .tsx-card-kicker { color: var(--tk-purple); }
+.tsx-wa { background: #1FAF54; color: #fff; }
+.tsx-wa:hover:not(:disabled) { background: #19944A; }
+.tsx-dismiss { position: absolute; top: 12px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--tk-line); border-radius: 10px; background: none; color: var(--tk-muted); cursor: pointer; }
+.tsx-dismiss:hover { border-color: var(--tk-lilac); color: var(--tk-text); }
+
+/* Modal */
+.tsx-modal { display: grid; gap: 0; text-align: left; }
+.tsx-modal-ic { margin-left: 0 !important; background: var(--tk-purple); }
+.tsx-modal .tk-input { margin-top: -6px; }
+.tsx-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.tsx-ghost-paper { border-color: #CFC4DF; color: var(--tk-on-paper); }
+.tsx-center { display: grid; min-height: 46vh; place-items: center; }
+.tsx-center .pub-status { width: min(100%, 560px); }
+.tsx-center .pub-status a { color: var(--tk-purple); font-weight: 700; }
+
+@media (max-width: 900px) {
+  .tsx-ticket { flex-direction: column-reverse; }
+  .tsx-stub { flex: none; padding: 28px 22px 34px; border-bottom: 3px dashed var(--tk-ink); border-left: 0; }
+  .tsx-stub .tk-notch--t { top: auto; bottom: -19px; left: -17px; }
+  .tsx-stub .tk-notch--b { right: -17px; bottom: -19px; left: auto; }
+  .tsx-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .tsx-actions, .tsx-actions .tk-btn { width: 100%; }
+  .tsx-count-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tsx-count-seg { min-width: 0; }
+  .tsx-count-seg b { font-size: 28px; }
+  .tsx-facts { grid-template-columns: minmax(0, 1fr); }
+  .tsx-modal-actions .tk-btn { flex: 1 1 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsx-ticket, .tsx-pulse, .tsx-live { animation: none; }
+}

@@ -1,0 +1,16 @@
+/* Installment plans (admin) */
+.ain-page .ain-loading { padding: 16px; }
+.ain-page .ain-ref { display: block; margin-top: 4px; color: var(--ds-text-3); font-size: 11.5px; font-weight: 500; overflow-wrap: anywhere; }
+.ain-page .ain-table td.is-primary { max-width: 300px; overflow-wrap: anywhere; }
+.ain-page .ain-due { white-space: nowrap; }
+.ain-page .ain-due.is-overdue { color: var(--ds-bad); font-weight: 700; }
+.ain-page .ain-due.is-overdue .ds-cell-sub { color: var(--ds-bad); }
+.ain-page .ain-progress { display: grid; gap: 6px; min-width: 130px; }
+.ain-page .ain-progress-text { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ain-page .ain-progress-text small { color: var(--ds-text-3); font-weight: 600; }
+.ain-page .ain-bal { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .ain-page .ain-loading { padding: 0; }
+  .ain-page .ain-table td.is-primary { max-width: none; }
+  .ain-page .ain-progress { min-width: 0; width: 100%; }
+}

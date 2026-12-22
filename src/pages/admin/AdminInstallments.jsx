@@ -1,7 +1,23 @@
+/* ═══════════════════════════════════════════════════════════
+   AdminInstallments.jsx — Installment plans (admin)
+   Built on the shared design system (components/OrganizerDS).
+   Frame
+     head      kicker · title · refresh
+     stats     all · active · completed · outstanding
+     toolbar   status tabs with counts · search
+     table     event · guest · organizer · due · progress · balance · status
+   Load and filter logic is unchanged.
+═══════════════════════════════════════════════════════════ */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import AdminShell from "../../components/AdminShell";
+import AdminChrome from "../../components/AdminChrome";
+import Icon from "../../components/Icon";
 import { Paged } from "../../components/Pagination";
+import { Empty, PageHead, Panel, Skeleton, Stamp, Stat } from "../../components/OrganizerDS";
 import { getToken, logout } from "../../services/authService";
+import { compactNaira, num, pct } from "../../utils/organizerFormat";
+import "../../styles/admin-installments.css";
+
+const pretty = (s) => String(s || "").toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
 const API = `${import.meta.env.VITE_API_URL || ""}/api/installments/admin/list`;
 const STATUS_FILTERS = ["ALL", "RESERVED", "PARTIALLY_PAID", "PAID", "EXPIRED", "CANCELLED", "REFUNDED"];
@@ -73,127 +89,98 @@ export default function AdminInstallments() {
       .reduce((sum, plan) => sum + Number(plan.amountRemaining || 0), 0),
   }), [plans]);
 
-  return (
-    <AdminShell active="/admin/installments">
-      <style>{CSS}</style>
-      <div className="ain-page">
-        <header className="ain-head">
-          <div>
-            <p className="ain-eyebrow">OPERATIONS</p>
-            <h1>Installment plans</h1>
-            <p className="ain-subtitle">Review reserved tickets, guest balances and completed payment plans in one focused view.</p>
-          </div>
-          <button className="ain-refresh" type="button" onClick={loadPlans} disabled={loading}>
-            {loading ? "Refreshing…" : "Refresh plans"}
-          </button>
-        </header>
 
-        <section className="ain-stats" aria-label="Installment summary">
-          <Metric label="All plans" value={totals.all} />
-          <Metric label="Active reservations" value={totals.active} tone="gold" />
-          <Metric label="Completed" value={totals.paid} tone="live" />
-          <Metric label="Outstanding balance" value={money(totals.outstanding)} tone="danger" />
+  const counts = plans.reduce((c, p) => ({ ...c, [p.status]: (c[p.status] || 0) + 1 }), { ALL: plans.length });
+  const [now] = useState(() => Date.now());
+
+  return (
+    <AdminChrome active="/admin/installments">
+      <div className="ds-page adm-page ain-page">
+        <PageHead kicker="Operations" title="Installment plans" sub="Reserved tickets, guest balances and completed payment plans in one view.">
+          <button className="ds-btn is-secondary" type="button" onClick={loadPlans} disabled={loading}>
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
+        </PageHead>
+
+        <section className="ds-stats is-4" aria-label="Installment summary">
+          <Stat icon="ticket" label="All plans" value={num(totals.all)} meta="Since installments launched" />
+          <Stat icon="clock" label="Active" value={num(totals.active)} meta="Reserved or part-paid" tone={totals.active ? "accent" : undefined} />
+          <Stat icon="checkCircle" label="Completed" value={num(totals.paid)} meta={`${pct(totals.paid, totals.all)}% of plans`} tone="good" />
+          <Stat icon="wallet" label="Outstanding" value={compactNaira(totals.outstanding)} title={money(totals.outstanding)} meta="Still owed on active plans" />
         </section>
 
-        {error && <div className="ain-alert" role="alert">{error}</div>}
+        {error && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{error}</span></p>}
 
-        <section className="ain-card">
-          <div className="ain-toolbar">
-            <label className="ain-search">
-              <span>Search plans</span>
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Event, guest or reference" />
-            </label>
-            <label className="ain-filter">
-              <span>Status</span>
-              <select value={status} onChange={(event) => setStatus(event.target.value)}>
-                {STATUS_FILTERS.map((item) => <option key={item} value={item}>{item === "ALL" ? "All statuses" : item.replace(/_/g, " ")}</option>)}
-              </select>
+        <div className="adm-toolbar">
+          <div className="adm-tabs" role="tablist" aria-label="Filter by status">
+            {STATUS_FILTERS.map((item) => (
+              <button type="button" role="tab" key={item} aria-selected={status === item} className={status === item ? "is-active" : ""} onClick={() => setStatus(item)}>
+                {item === "ALL" ? "All" : pretty(item)}
+                <small>{num(counts[item] || 0)}</small>
+              </button>
+            ))}
+          </div>
+          <div className="adm-toolbar-right">
+            <label className="adm-search">
+              <Icon name="search" size={16} />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Event, guest or reference" aria-label="Search plans" />
             </label>
           </div>
+        </div>
 
+        <Panel className="adm-table-panel">
           {loading ? (
-            <div className="ain-loading">Loading installment plans…</div>
+            <div className="ain-loading"><Skeleton blocks={[52, 52, 52, 52]} /></div>
           ) : visiblePlans.length === 0 ? (
-            <div className="ain-empty">
-              <strong>{plans.length ? "No plans match these filters" : "No installment plans yet"}</strong>
-              <span>{plans.length ? "Try a different status or search term." : "New installment reservations will appear here."}</span>
-            </div>
+            <Empty icon="ticket" title={plans.length ? "No plans match these filters" : "No installment plans yet"}>
+              {plans.length ? "Try a different status or search term." : "New installment reservations will appear here."}
+            </Empty>
           ) : (
-            <Paged items={visiblePlans} perPage={20} label="plans">{(rows) => (
-            <div className="ain-table-wrap">
-              <table className="ain-table">
-                <thead>
-                  <tr><th>Event</th><th>Guest</th><th>Organizer</th><th>Due</th><th className="ain-number">Paid</th><th className="ain-number">Balance</th><th>Status</th></tr>
-                </thead>
-                <tbody>
-                  {rows.map((plan) => (
-                    <tr key={plan._id || plan.reference}>
-                      <td data-label="Event"><strong>{plan.event?.title || plan.eventTitle || "Untitled event"}</strong><small>{plan.reference}</small></td>
-                      <td data-label="Guest"><strong>{plan.name || "Guest"}</strong><small>{plan.email || "—"}</small></td>
-                      <td data-label="Organizer">{plan.organizer?.name || plan.organizer?.email || "—"}</td>
-                      <td data-label="Due">{date(plan.dueAt)}</td>
-                      <td data-label="Paid" className="ain-number ain-gold">{money(plan.amountPaid)}</td>
-                      <td data-label="Balance" className="ain-number">{money(plan.amountRemaining)}</td>
-                      <td data-label="Status"><span className={`ain-status is-${String(plan.status || "unknown").toLowerCase()}`}>{String(plan.status || "UNKNOWN").replace(/_/g, " ")}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Paged items={visiblePlans} perPage={20} label="plans" light>{(rows) => (
+              <div className="ds-table-wrap">
+                <table className="ds-table ain-table">
+                  <thead>
+                    <tr><th>Event</th><th>Guest</th><th>Organizer</th><th>Due</th><th>Progress</th><th className="is-end">Balance</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((plan) => {
+                      const paid = Number(plan.amountPaid || 0);
+                      const left = Number(plan.amountRemaining || 0);
+                      const active = ["RESERVED", "PARTIALLY_PAID"].includes(plan.status);
+                      const overdue = active && plan.dueAt && new Date(plan.dueAt).getTime() < now;
+                      return (
+                        <tr key={plan._id || plan.reference}>
+                          <td data-label="Event" className="is-primary">
+                            {plan.event?.title || plan.eventTitle || "Untitled event"}
+                            <code className="ain-ref">{plan.reference}</code>
+                          </td>
+                          <td data-label="Guest">
+                            {plan.name || "Guest"}
+                            <span className="ds-cell-sub">{plan.email || "—"}</span>
+                          </td>
+                          <td data-label="Organizer">{plan.organizer?.name || plan.organizer?.email || "—"}</td>
+                          <td data-label="Due" className={`ain-due ${overdue ? "is-overdue" : ""}`}>
+                            {date(plan.dueAt)}
+                            {overdue && <span className="ds-cell-sub">Overdue</span>}
+                          </td>
+                          <td data-label="Progress">
+                            <span className="ain-progress">
+                              <span className="ds-meter" aria-hidden="true"><i style={{ width: `${pct(paid, paid + left)}%` }} /></span>
+                              <span className="ain-progress-text">{money(paid)} <small>· {pct(paid, paid + left)}%</small></span>
+                            </span>
+                          </td>
+                          <td data-label="Balance" className="is-end ain-bal"><strong>{money(left)}</strong></td>
+                          <td data-label="Status"><Stamp status={plan.status === "REFUNDED" ? "REVERSED" : plan.status}>{pretty(plan.status || "unknown").toLowerCase()}</Stamp></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}</Paged>
           )}
-        </section>
+        </Panel>
       </div>
-    </AdminShell>
+    </AdminChrome>
   );
 }
-
-function Metric({ label, value, tone = "" }) {
-  return <div className={`ain-metric ${tone ? `is-${tone}` : ""}`}><span>{label}</span><strong>{value}</strong></div>;
-}
-
-const CSS = `
-.ain-page { max-width:1440px; margin:0 auto; }
-.ain-head { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:32px; }
-.ain-eyebrow { color:var(--gold,#C9B2F7); font-size:13px !important; font-weight:800; letter-spacing:.14em; margin:0 0 8px; }
-.ain-head h1 { margin:0; font-size:clamp(30px,4vw,46px); line-height:1.1; }
-.ain-subtitle { max-width:680px; color:var(--text-2,#D3CAE3); margin:12px 0 0; }
-.ain-refresh { min-height:46px; padding:11px 18px; border:1px solid var(--border-h,#ffffff22); border-radius:999px; background:var(--gold-dim,#ffffff10); color:var(--gold,#C9B2F7); font-weight:700; cursor:pointer; white-space:nowrap; }
-.ain-refresh:disabled { opacity:.6; cursor:wait; }
-.ain-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:28px; }
-.ain-metric { min-width:0; padding:20px; border:1px solid var(--border,#ffffff12); border-radius:16px; background:var(--card,#ffffff08); }
-.ain-metric span { display:block; color:var(--muted,#C2B8D4); font-size:14px; font-weight:700; }
-.ain-metric strong { display:block; margin-top:8px; color:var(--text,#F5F1FB); font:700 clamp(22px,3vw,30px)/1.15 var(--font-h,'Inter Tight',sans-serif); overflow-wrap:anywhere; }
-.ain-metric.is-gold strong { color:var(--gold,#C9B2F7); }
-.ain-metric.is-live strong { color:var(--live,#5be39a); }
-.ain-metric.is-danger strong { color:var(--danger,#f2685e); }
-.ain-alert { margin-bottom:18px; padding:14px 16px; border:1px solid rgba(242,104,94,.35); border-radius:12px; color:#ffb4ad; background:rgba(242,104,94,.1); }
-.ain-card { overflow:hidden; border:1px solid var(--border,#ffffff12); border-radius:18px; background:var(--card,#ffffff08); }
-.ain-toolbar { display:flex; align-items:flex-end; gap:16px; padding:20px; border-bottom:1px solid var(--border,#ffffff12); }
-.ain-toolbar label { display:flex; flex-direction:column; gap:7px; color:var(--text-2,#D3CAE3); font-weight:700; }
-.ain-search { flex:1; max-width:520px; }
-.ain-toolbar input,.ain-toolbar select { width:100%; min-height:46px; padding:10px 13px; border:1px solid var(--border-h,#ffffff22); border-radius:10px; background:var(--ink-600,#231A38); color:var(--text,#F5F1FB); }
-.ain-loading,.ain-empty { padding:56px 20px; color:var(--text-2,#D3CAE3); text-align:center; }
-.ain-empty { display:flex; flex-direction:column; gap:8px; }
-.ain-empty strong { color:var(--text,#F5F1FB); font-size:18px; }
-.ain-table-wrap { overflow-x:auto; }
-.ain-table { width:100%; min-width:880px; border-collapse:collapse; }
-.ain-table th { padding:15px 18px; border-bottom:1px solid var(--border,#ffffff12); color:var(--muted,#C2B8D4); font-size:13px !important; letter-spacing:.06em; text-align:left; text-transform:uppercase; white-space:nowrap; }
-.ain-table td { padding:16px 18px; border-bottom:1px solid var(--border,#ffffff12); color:var(--text-2,#D3CAE3); vertical-align:middle; }
-.ain-table tbody tr:last-child td { border-bottom:0; }
-.ain-table td strong { display:block; color:var(--text,#F5F1FB); }
-.ain-table td small { display:block; margin-top:4px; color:var(--muted,#C2B8D4); font-size:13px !important; overflow-wrap:anywhere; }
-.ain-number { text-align:right !important; white-space:nowrap; }
-.ain-gold { color:var(--gold,#C9B2F7) !important; font-weight:700; }
-.ain-status { display:inline-flex; padding:6px 10px; border:1px solid var(--border,#ffffff12); border-radius:999px; color:var(--text-2,#D3CAE3); font-size:13px !important; font-weight:800; letter-spacing:.04em; white-space:nowrap; }
-.ain-status.is-paid { color:var(--live,#5be39a); border-color:rgba(91,227,154,.35); background:rgba(91,227,154,.1); }
-.ain-status.is-reserved,.ain-status.is-partially_paid { color:var(--gold,#C9B2F7); border-color:rgba(201,178,247,.35); background:var(--gold-dim,#ffffff10); }
-.ain-status.is-expired,.ain-status.is-cancelled,.ain-status.is-refunded { color:var(--danger,#f2685e); border-color:rgba(242,104,94,.35); background:rgba(242,104,94,.1); }
-@media(max-width:700px) {
-  .ain-head { flex-direction:column; }
-  .ain-refresh { width:100%; }
-  .ain-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .ain-toolbar { align-items:stretch; flex-direction:column; }
-  .ain-search { max-width:none; }
-}
-`;

@@ -1,0 +1,24 @@
+/* Payouts (admin) — queue table and payout slip dialog */
+.awd-page .awd-table .awd-num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.awd-page .awd-table .awd-date { white-space: nowrap; color: var(--ds-text-2); }
+.awd-page .awd-acct { display: grid; min-width: 0; }
+.awd-page .awd-acct .ds-cell-sub { overflow-wrap: anywhere; }
+
+/* Dialog */
+.awd-page .awd-modal { gap: 16px; }
+.awd-page .awd-modal-head { display: grid; gap: 8px; padding-right: 44px; }
+.awd-page .awd-modal-head h3 { overflow-wrap: anywhere; }
+.awd-page .awd-modal-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--ds-text-2); font-size: 13px; }
+
+.awd-page .awd-slip { display: grid; gap: 0; padding: 6px 18px; border-radius: 18px; background: var(--ds-ink); color: #fff; }
+.awd-page .awd-slip > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgba(255, 255, 255, .16); }
+.awd-page .awd-slip > div:last-child { border-bottom: 0; }
+.awd-page .awd-slip span { color: rgba(255, 255, 255, .6); font: 700 10.5px/1 var(--ds-mono); letter-spacing: .14em; text-transform: uppercase; }
+.awd-page .awd-slip b { font: 800 16px/1 var(--ds-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.awd-page .awd-slip .is-total span { color: var(--ds-lilac); }
+.awd-page .awd-slip .is-total b { color: var(--ds-lilac); font: 900 clamp(28px, 6vw, 38px)/1 var(--ds-display); }
+
+
+@media (max-width: 480px) {
+  .awd-page .awd-slip { padding: 4px 14px; }
+}

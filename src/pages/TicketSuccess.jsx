@@ -1,26 +1,18 @@
 /* ═══════════════════════════════════════════════════════════
-   TicketSuccess.jsx — Tictify 2026
-   Boarding-pass ticket · Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   All responsive behavior lives in real CSS (@media) below.
+   TicketSuccess.jsx — "You're in."
+   The issued ticket itself: paper body with the event facts and a
+   live countdown, a QR stub for the gate (first on phones), then
+   the ways to keep it (PDF / email) and a group-invite nudge.
+   Loading is the same ticket, sketched, while it's minted.
+   Ticket polling, email and PDF logic are unchanged.
+   Styles: styles/ticket-success.css on top of PublicDS / tk- tokens.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Icon from "../components/Icon";
 import jsPDF from "jspdf";
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── WhatsApp glyph (inline, dependency-free) ── */
-const WhatsAppIcon = (
-  <Icon name="whatsapp" />
-);
+import { PubLoading, PubPage, PubStatus, Skel } from "../components/PublicDS";
+import "../styles/ticket-success.css";
 
 /* ── Live countdown to event start ── */
 function Countdown({ date }) {
@@ -37,8 +29,9 @@ function Countdown({ date }) {
   const diff = target - now;
   if (diff <= 0) {
     return (
-      <section className="ts-count">
-        <p className="ts-count-now">Happening now 🎉</p>
+      <section className="tsx-count is-now">
+        <span className="tsx-live" aria-hidden="true" />
+        <p className="tk-mono">Happening now</p>
       </section>
     );
   }
@@ -52,13 +45,13 @@ function Countdown({ date }) {
   ];
 
   return (
-    <section className="ts-count">
-      <p className="ts-count-label">Party starts in</p>
-      <div className="ts-count-grid">
+    <section className="tsx-count" aria-label="Time until the event starts">
+      <p className="tk-mono tsx-count-label">Doors in</p>
+      <div className="tsx-count-grid">
         {segs.map(([value, unit]) => (
-          <div className="ts-count-seg" key={unit}>
-            <span className="ts-count-num">{pad(value)}</span>
-            <span className="ts-count-unit">{unit}</span>
+          <div className="tsx-count-seg" key={unit}>
+            <b>{pad(value)}</b>
+            <span className="tk-mono">{unit}</span>
           </div>
         ))}
       </div>
@@ -66,9 +59,38 @@ function Countdown({ date }) {
   );
 }
 
-export default function TicketSuccess() {
-  injectStyles("tictify-ticket-success-css", CSS);
+/* ── Loading: the ticket, being minted ── */
+function LoadingScreen({ message }) {
+  return (
+    <PubPage className="tsx-page">
+      <PubLoading label={`Generating your ticket… ${message}`}>
+        <div className="tsx-hero">
+          <span className="tsx-stamp is-wait tk-mono" aria-hidden="true"><span className="tk-spinner tsx-mini-spin" /> Minting</span>
+          <h1 className="tsx-title tk-display">Generating<br /><span className="tk-accent">your ticket</span></h1>
+          <p className="tsx-lead">{message}</p>
+        </div>
+        <div className="tsx-ticket" aria-hidden="true">
+          <div className="tsx-body">
+            <Skel paper w="40%" h={12} />
+            <Skel paper w="82%" h={44} style={{ marginTop: 18 }} />
+            <Skel paper w="56%" h={44} style={{ marginTop: 8 }} />
+            <div className="tsx-facts">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i}><Skel paper w={56} h={10} /><Skel paper w="80%" h={18} style={{ marginTop: 8 }} /></div>
+              ))}
+            </div>
+          </div>
+          <div className="tsx-stub">
+            <div className="tsx-qr is-skel"><Skel paper w="100%" h="100%" r={8} /></div>
+            <Skel w={150} h={12} style={{ margin: "16px auto 0" }} />
+          </div>
+        </div>
+      </PubLoading>
+    </PubPage>
+  );
+}
 
+export default function TicketSuccess() {
   const { reference } = useParams();
   const navigate = useNavigate();
   const touchStartX = useRef(0);
@@ -344,19 +366,28 @@ export default function TicketSuccess() {
   /* ── ERROR ── */
   if (status === "ERROR") {
     return (
-      <main className="ts-page">
-        <Glows />
-        <div className="ts-error-card">
-          <div className="ts-error-icon" aria-hidden="true">
-            <Icon name="alertTriangle" />
-          </div>
-          <h2 className="ts-h1 ts-h1-danger">Something went wrong</h2>
-          <p className="ts-body">{message}</p>
-          <button className="ts-btn ts-btn-gold ts-w100" onClick={() => navigate("/")}>
-            Return Home
-          </button>
+      <PubPage className="tsx-page">
+        <div className="tsx-center">
+          <PubStatus
+            tone="bad"
+            kicker="Your ticket"
+            title="Something went wrong"
+            actions={
+              <>
+                <button type="button" className="tk-btn tk-btn--ink" onClick={() => window.location.reload()}>
+                  Refresh
+                </button>
+                <button type="button" className="tk-btn tk-btn--ghost tsx-ghost-paper" onClick={() => navigate("/")}>
+                  Return home
+                </button>
+              </>
+            }
+          >
+            {message} If you were charged, your ticket is safe — it&apos;s also in{" "}
+            <a href="/my-tickets">My tickets</a>.
+          </PubStatus>
         </div>
-      </main>
+      </PubPage>
     );
   }
 
@@ -375,457 +406,185 @@ export default function TicketSuccess() {
     );
   };
 
+  const when = new Date(event.date);
+  const whenOk = !Number.isNaN(when.getTime());
+  const admits = ticket.groupSize || 1;
+  const emailTrouble = emailStatus === "unavailable" || emailStatus === "error";
+
   return (
-    <main className="ts-page">
-      <Glows />
+    <PubPage className="tsx-page">
+      <div className="tsx-hero">
+        <span className="tsx-stamp tk-mono"><Icon name="check" size={16} /> Payment confirmed</span>
+        <h1 className="tsx-title tk-display">You&rsquo;re in.</h1>
+        <p className="tsx-lead">Your official entry ticket is ready. Show the QR code at the door.</p>
+      </div>
 
-      <article className="ts-pass">
-        {/* ── success header ── */}
-        <header className="ts-pass-head">
-          <div className="ts-check" aria-hidden="true">
-            <svg viewBox="0 0 64 64">
-              <circle className="ts-check-ring" cx="32" cy="32" r="29" />
-              <path className="ts-check-mark" d="M20 33.5l8.5 8.5L44 25" />
-            </svg>
-          </div>
-          <p className="ts-overline">Payment confirmed</p>
-          <h1 className="ts-h1">You&rsquo;re in.</h1>
-          <p className="ts-sub">Your official entry ticket is ready.</p>
-        </header>
-
-        {/* ── event details ── */}
-        <section className="ts-details">
-          <div className="ts-details-row">
-            <h2 className="ts-event-title">{event.title}</h2>
-            <span className="ts-badge">{ticket.ticketType}</span>
-          </div>
-          <div className="ts-meta-grid">
-            <div className="ts-meta">
-              <span className="ts-meta-label">Date</span>
-              <span className="ts-meta-value">
-                {new Date(event.date).toDateString()}
-              </span>
+      <article className="tsx-ticket" aria-label={`Ticket for ${event.title}`}>
+        <div className="tsx-body">
+          <p className="tsx-meta tk-mono">
+            <span>Admit {admits}</span>
+            <span>{ticket.ticketType}</span>
+          </p>
+          <h2 className="tsx-event tk-display">{event.title}</h2>
+          <dl className="tsx-facts">
+            <div>
+              <dt className="tk-mono">Date</dt>
+              <dd>{whenOk ? when.toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "To be announced"}</dd>
             </div>
-            <div className="ts-meta">
-              <span className="ts-meta-label">Location</span>
-              <span className="ts-meta-value">{event.location}</span>
+            <div>
+              <dt className="tk-mono">Time</dt>
+              <dd>{event.time || (whenOk ? when.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" }) : "—")}</dd>
             </div>
-          </div>
-        </section>
-
-        {/* ── live countdown ── */}
-        <Countdown date={event.date} />
-
-        {/* ── perforation ── */}
-        <div className="ts-perf" aria-hidden="true">
-          <span className="ts-perf-line" />
+            <div className="is-wide">
+              <dt className="tk-mono">Venue</dt>
+              <dd>{event.location || "—"}</dd>
+            </div>
+            <div className="is-wide">
+              <dt className="tk-mono">Reference</dt>
+              <dd className="tsx-ref">{reference}</dd>
+            </div>
+          </dl>
+          <Countdown date={event.date} />
         </div>
 
-        {/* ── QR panel ── */}
-        <section className="ts-qr-panel">
-          <div className="ts-qr-frame">
-            <img src={ticket.qrImage} alt="Entry QR Code" className="ts-qr-img" />
+        <div className="tsx-stub">
+          <span className="tk-notch tk-notch--t" aria-hidden="true" />
+          <span className="tk-notch tk-notch--b" aria-hidden="true" />
+          <div className="tsx-qr">
+            <img src={ticket.qrImage} alt={`Entry QR code for ${event.title}, reference ${reference}`} />
           </div>
-          <p className="ts-qr-hint">Scan at the entrance</p>
-          <p className="ts-ref">Ref: {reference}</p>
-        </section>
+          <p className="tsx-scan tk-mono"><Icon name="qr" size={14} /> Scan at the entrance</p>
+        </div>
+      </article>
 
-        {/* ── group invite nudge ── */}
-        {(ticket.groupSize || 1) > 1 && (
-          <section className="ts-group">
-            <p className="ts-group-title">
-              You&rsquo;ve got {ticket.groupSize} spots on this ticket 🎉
-            </p>
-            <p className="ts-group-sub">
-              Invite your friends — one QR code covers everyone.
-            </p>
-            <button
-              className="ts-btn ts-btn-gold ts-group-btn"
-              onClick={shareGroupInvite}
-            >
-              <span className="ts-group-ic">{WhatsAppIcon}</span> Invite your
-              friends
-            </button>
-          </section>
-        )}
+      <div className="tsx-grid">
+        <section className="tsx-keep" aria-labelledby="tsx-keep-title">
+          <h2 className="pub-h2" id="tsx-keep-title">Keep it safe</h2>
 
-        {/* ── email delivery status ── */}
-        {emailStatus === "sent" && (
-          <div className="ts-mailnote is-ok" role="status">
-            <span className="ts-mailnote-ic"><Icon name="check" /></span>
-            <p>
-              <strong>Ticket sent!</strong> Check your inbox — and your spam
-              folder, just in case.
+          {/* ── email delivery status ── */}
+          {emailStatus === "sent" && (
+            <p className="tsx-note is-ok" role="status">
+              <Icon name="checkCircle" size={18} />
+              <span>
+                <strong>Ticket sent!</strong> Check your inbox — and your spam
+                folder, just in case.
+              </span>
             </p>
-          </div>
-        )}
-        {emailStatus === "unavailable" && (
-          <div className="ts-mailnote is-warn" role="alert">
-            <span className="ts-mailnote-ic"><Icon name="mail" /></span>
-            <p>
-              <strong>Email delivery is a little unstable right now.</strong>{" "}
-              Don&rsquo;t worry — download your PDF ticket below instead. It
-              works exactly the same at the gate.
+          )}
+          {emailStatus === "unavailable" && (
+            <p className="tsx-note is-warn" role="alert">
+              <Icon name="mail" size={18} />
+              <span>
+                <strong>Email delivery is a little unstable right now.</strong>{" "}
+                Don&rsquo;t worry — download your PDF ticket below instead. It
+                works exactly the same at the gate.
+              </span>
             </p>
-          </div>
-        )}
-        {emailStatus === "error" && (
-          <div className="ts-mailnote is-warn" role="alert">
-            <span className="ts-mailnote-ic"><Icon name="wifi" /></span>
-            <p>
-              <strong>Couldn&rsquo;t reach the email service.</strong> Please
-              download your PDF ticket below — it&rsquo;s the safest copy.
+          )}
+          {emailStatus === "error" && (
+            <p className="tsx-note is-warn" role="alert">
+              <Icon name="wifi" size={18} />
+              <span>
+                <strong>Couldn&rsquo;t reach the email service.</strong> Please
+                download your PDF ticket below — it&rsquo;s the safest copy.
+              </span>
             </p>
-          </div>
-        )}
+          )}
 
-        {/* ── actions ── */}
-        <footer className="ts-actions">
-          <button
-            className={`ts-btn ts-btn-gold ts-w100 ${
-              emailStatus === "unavailable" || emailStatus === "error"
-                ? "ts-btn-pulse"
-                : ""
-            }`}
-            disabled={downloading}
-            onClick={downloadPDF}
-          >
-            {downloading ? "Generating PDF…" : "Download PDF Ticket"}
-          </button>
-          <button
-            className="ts-btn ts-btn-outline ts-w100"
-            onClick={() => setShowEmailModal(true)}
-          >
-            {emailStatus === "unavailable" ? "Try email again" : "Send to my Email"}
-          </button>
-          <button className="ts-btn-ghost" onClick={() => navigate("/")}>
-            Browse more events <Icon name="arrowRight" />
-          </button>
-        </footer>
-        {showFeedback && (
-          <section style={{ position: "relative", marginTop: 24, padding: 18, paddingRight: 52, borderRadius: 14, background: "rgba(201,178,247,.08)", textAlign: "center" }} aria-label="Feedback invitation">
+          <div className="tsx-actions">
             <button
               type="button"
-              onClick={() => setShowFeedback(false)}
-              aria-label="Dismiss feedback invitation"
-              title="Dismiss"
-              style={{ position: "absolute", top: 10, right: 10, width: 32, height: 32, borderRadius: "50%", border: "1px solid rgba(255,255,255,.2)", background: "rgba(0,0,0,.16)", color: "inherit", fontSize: 22, lineHeight: 1, cursor: "pointer" }}
-            >×</button>
-            <strong>How was your booking experience?</strong>
-            <p style={{ margin: "8px 0 12px", opacity: .75 }}>Your feedback helps us improve. It only takes a minute and is optional.</p>
-            <button className="ts-btn ts-btn-outline" onClick={() => navigate("/feedback")}>Share feedback</button>
-          </section>
-        )}
-      </article>
+              className={`tk-btn tk-btn--purple tk-btn--lg ${emailTrouble ? "tsx-pulse" : ""}`}
+              disabled={downloading}
+              onClick={downloadPDF}
+            >
+              {downloading ? <><span className="tk-spinner tsx-mini-spin" aria-hidden="true" /> Generating PDF…</> : <><Icon name="ticket" /> Download PDF ticket</>}
+            </button>
+            <button type="button" className="tk-btn tk-btn--paper tk-btn--lg" onClick={() => setShowEmailModal(true)}>
+              <Icon name="mail" /> {emailStatus === "unavailable" ? "Try email again" : "Send to my email"}
+            </button>
+          </div>
+          <button type="button" className="pub-back tsx-more" onClick={() => navigate("/")}>
+            Browse more events <Icon name="arrowRight" />
+          </button>
+        </section>
+
+        <div className="tsx-side">
+          {/* ── group invite nudge ── */}
+          {admits > 1 && (
+            <section className="tsx-card is-group">
+              <p className="tk-mono tsx-card-kicker">Group ticket</p>
+              <h3 className="tk-display">{ticket.groupSize} spots on this ticket</h3>
+              <p>Invite your friends — one QR code covers everyone.</p>
+              <button type="button" className="tk-btn tsx-wa" onClick={shareGroupInvite}>
+                <Icon name="whatsapp" /> Invite your friends
+              </button>
+            </section>
+          )}
+
+          {showFeedback && (
+            <section className="tsx-card" aria-label="Feedback invitation">
+              <button
+                type="button"
+                className="tsx-dismiss"
+                onClick={() => setShowFeedback(false)}
+                aria-label="Dismiss feedback invitation"
+                title="Dismiss"
+              >
+                <Icon name="close" size={16} />
+              </button>
+              <p className="tk-mono tsx-card-kicker">Optional · 1 minute</p>
+              <h3 className="tk-display">How was booking?</h3>
+              <p>Your feedback helps us improve. It only takes a minute and is optional.</p>
+              <button type="button" className="tk-btn tk-btn--ghost" onClick={() => navigate("/feedback")}>
+                Share feedback
+              </button>
+            </section>
+          )}
+        </div>
+      </div>
 
       {/* ── email modal ── */}
       {showEmailModal && (
         <div
-          className="ts-modal-overlay"
+          className="tk-overlay tk-scope"
           onClick={(e) =>
             e.target === e.currentTarget && setShowEmailModal(false)
           }
         >
-          <div className="ts-modal" role="dialog" aria-modal="true" aria-label="Email Ticket">
-            <div className="ts-modal-icon" aria-hidden="true">
+          <div className="tk-modal tsx-modal" role="dialog" aria-modal="true" aria-labelledby="tsx-mail-title">
+            <div className="tk-modal__icon tsx-modal-ic" aria-hidden="true">
               <Icon name="mail" />
             </div>
-            <h3 className="ts-modal-title">Email Ticket</h3>
-            <p className="ts-modal-sub">Where should we send your ticket?</p>
+            <h3 id="tsx-mail-title">Email ticket</h3>
+            <p>Where should we send your ticket?</p>
+            <label className="tk-sr" htmlFor="tsx-mail">Email address</label>
             <input
-              className="ts-input"
+              id="tsx-mail"
+              className="tk-input"
               type="email"
               placeholder="e.g. hello@tictify.ng"
               value={emailInput}
+              autoFocus
               onChange={(e) => setEmailInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSendEmail()}
             />
-            <div className="ts-modal-actions">
-              <button
-                className="ts-btn-ghost"
-                onClick={() => setShowEmailModal(false)}
-              >
+            <div className="tsx-modal-actions">
+              <button type="button" className="tk-btn tk-btn--ghost tsx-ghost-paper" onClick={() => setShowEmailModal(false)}>
                 Cancel
               </button>
               <button
-                className="ts-btn ts-btn-gold"
+                type="button"
+                className="tk-btn tk-btn--purple"
                 onClick={handleSendEmail}
                 disabled={sendingEmail}
               >
-                {sendingEmail ? "Sending…" : "Confirm & Send"}
+                {sendingEmail ? "Sending…" : "Confirm & send"}
               </button>
             </div>
           </div>
         </div>
       )}
-    </main>
+    </PubPage>
   );
 }
-
-/* ── Celebratory background glows ── */
-function Glows() {
-  return (
-    <>
-      <div className="ts-glow ts-glow-a" aria-hidden="true" />
-      <div className="ts-glow ts-glow-b" aria-hidden="true" />
-      <div className="ts-glow ts-glow-c" aria-hidden="true" />
-    </>
-  );
-}
-
-/* ── Loading screen ── */
-function LoadingScreen({ message }) {
-  injectStyles("tictify-ticket-success-css", CSS);
-  return (
-    <main className="ts-page">
-      <Glows />
-      <div className="ts-loading">
-        <div className="ts-spinner" aria-hidden="true" />
-        <p className="ts-loading-title">Generating your ticket…</p>
-        <p className="ts-loading-sub">{message}</p>
-      </div>
-    </main>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-html { font-size:16px; }
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button { font-family:var(--font-b); cursor:pointer; }
-
-/* ── Page ── */
-.ts-page {
-  min-height:100svh; background:var(--bg);
-  display:grid; place-items:center;
-  padding:clamp(20px,5vw,56px) clamp(14px,4vw,28px);
-  position:relative; isolation:isolate; overflow-x:clip;
-}
-
-/* ── Celebratory glows ── */
-.ts-glow { position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; z-index:0; }
-.ts-glow-a { top:-140px; left:50%; transform:translateX(-50%); width:min(640px,85vw); height:380px; background:radial-gradient(ellipse at center, var(--gold-dim), transparent 65%); animation:ts-breathe 7s ease-in-out infinite; }
-.ts-glow-b { bottom:-100px; left:-120px; width:360px; height:360px; background:radial-gradient(circle at center, rgba(201,178,247,0.08), transparent 65%); animation:ts-breathe 9s ease-in-out infinite 1.2s; }
-.ts-glow-c { top:35%; right:-140px; width:340px; height:340px; background:radial-gradient(circle at center, rgba(201,178,247,0.06), transparent 65%); animation:ts-breathe 8s ease-in-out infinite 2.4s; }
-@keyframes ts-breathe { 0%,100%{opacity:.55} 50%{opacity:1} }
-
-/* ── Boarding-pass card ── */
-.ts-pass {
-  position:relative; z-index:1; width:min(100%,520px);
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:var(--r); overflow:hidden;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.06), 0 40px 90px rgba(0,0,0,.65);
-  animation:ts-rise .5s cubic-bezier(.22,1,.36,1) both;
-}
-@keyframes ts-rise { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
-
-/* ── Success header ── */
-.ts-pass-head {
-  text-align:center;
-  padding:clamp(30px,7vw,44px) clamp(20px,5vw,40px) clamp(20px,5vw,28px);
-  background:linear-gradient(180deg, var(--gold-dim), transparent 90%);
-}
-.ts-check { display:inline-block; width:clamp(58px,14vw,72px); height:clamp(58px,14vw,72px); margin-bottom:clamp(14px,3vw,18px); }
-.ts-check svg { width:100%; height:100%; display:block; }
-.ts-check-ring {
-  fill:none; stroke:var(--gold); stroke-width:2.5; stroke-linecap:round;
-  stroke-dasharray:183; stroke-dashoffset:183;
-  transform:rotate(-90deg); transform-origin:center;
-  animation:ts-draw .7s cubic-bezier(.4,0,.2,1) forwards .2s;
-  filter:drop-shadow(0 0 10px var(--gold-glo));
-}
-.ts-check-mark {
-  fill:none; stroke:var(--gold); stroke-width:4; stroke-linecap:round; stroke-linejoin:round;
-  stroke-dasharray:40; stroke-dashoffset:40;
-  animation:ts-draw .45s cubic-bezier(.4,0,.2,1) forwards .8s;
-}
-@keyframes ts-draw { to { stroke-dashoffset:0; } }
-
-.ts-overline { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:8px; }
-.ts-h1 { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,6vw,32px); letter-spacing:-.02em; line-height:1.1; margin-bottom:8px; }
-.ts-h1-danger { color:var(--danger); }
-.ts-sub { color:var(--muted); font-size:clamp(13px,3vw,14.5px); }
-
-/* ── Event details ── */
-.ts-details { padding:clamp(18px,4.5vw,26px) clamp(20px,5vw,36px) clamp(22px,5vw,30px); }
-.ts-details-row { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:clamp(14px,3.5vw,18px); }
-.ts-event-title { font-family:var(--font-h); font-weight:700; font-size:clamp(17px,4.2vw,20px); letter-spacing:-.01em; line-height:1.25; }
-.ts-badge {
-  flex-shrink:0; padding:5px 13px; border-radius:999px;
-  background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold);
-  font-family:var(--font-h); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap;
-}
-.ts-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,3vw,18px); }
-.ts-meta { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.ts-meta-label { color:var(--muted); font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
-.ts-meta-value { color:var(--text); font-size:clamp(13px,3vw,14.5px); font-weight:500; line-height:1.45; overflow-wrap:anywhere; }
-
-/* ── Countdown ── */
-.ts-count { text-align:center; padding:0 clamp(20px,5vw,36px) clamp(18px,4.5vw,24px); }
-.ts-count-label { color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-bottom:10px; }
-.ts-count-grid { display:flex; justify-content:center; gap:clamp(8px,2.6vw,18px); flex-wrap:wrap; }
-.ts-count-seg { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:clamp(44px,12vw,56px); }
-.ts-count-num { font-family:var(--font-h); font-weight:800; font-size:clamp(20px,5.5vw,28px); color:var(--gold); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
-.ts-count-unit { font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-.ts-count-now { font-family:var(--font-h); font-weight:800; font-size:clamp(18px,4.6vw,22px); color:var(--gold); }
-
-/* ── Group invite nudge ── */
-.ts-group { margin:clamp(14px,3.5vw,20px) clamp(14px,3.5vw,20px) 0; padding:clamp(18px,4.5vw,24px) clamp(16px,4vw,24px); text-align:center; background:var(--gold-dim); border:1px solid rgba(201,178,247,.32); border-radius:var(--r-sm); }
-.ts-group-title { font-family:var(--font-h); font-weight:700; font-size:clamp(15px,3.6vw,17px); letter-spacing:-.01em; margin-bottom:6px; }
-.ts-group-sub { color:var(--muted); font-size:clamp(12px,2.8vw,13px); line-height:1.6; margin-bottom:14px; }
-.ts-group-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; width:100%; }
-.ts-group-ic { display:inline-grid; place-items:center; flex-shrink:0; }
-.ts-group-ic svg { width:16px; height:16px; }
-
-/* ── Perforated divider ── */
-.ts-perf { position:relative; height:24px; }
-.ts-perf-line { position:absolute; left:24px; right:24px; top:50%; border-top:2px dashed var(--border-h); }
-.ts-perf::before, .ts-perf::after {
-  content:''; position:absolute; top:0; width:24px; height:24px;
-  background:radial-gradient(circle at center, var(--bg) 0 11px, transparent 12px);
-}
-.ts-perf::before { left:-12px; }
-.ts-perf::after { right:-12px; }
-
-/* ── QR panel ── */
-.ts-qr-panel {
-  text-align:center; margin:0 clamp(14px,3.5vw,20px);
-  padding:clamp(20px,5vw,28px) clamp(16px,4vw,24px);
-  background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm);
-}
-.ts-qr-frame {
-  display:inline-block; background:#fff; padding:clamp(10px,2.5vw,14px);
-  border-radius:var(--r-sm); box-shadow:0 10px 40px var(--gold-glo);
-}
-.ts-qr-img { display:block; width:clamp(140px,42vw,190px); height:auto; image-rendering:crisp-edges; }
-.ts-qr-hint { margin-top:clamp(10px,2.5vw,12px); color:var(--muted); font-size:clamp(11.5px,2.6vw,12.5px); }
-.ts-ref { margin-top:6px; color:var(--muted); opacity:.6; font-size:clamp(10px,2.2vw,11px); word-break:break-all; font-variant-numeric:tabular-nums; }
-
-/* ── Actions ── */
-.ts-mailnote { display:flex; align-items:flex-start; gap:12px; border-radius:14px; padding:14px 16px; margin:0 clamp(18px,4vw,28px) 16px; font-size:13.5px; line-height:1.6; text-align:left; }
-.ts-mailnote p { margin:0; color:var(--muted); }
-.ts-mailnote strong { color:var(--text); }
-.ts-mailnote-ic { font-size:18px; line-height:1.4; display:inline-flex; flex:none; }
-.ts-mailnote.is-ok .ts-mailnote-ic { color:#6BF0A0; }
-.ts-mailnote.is-warn .ts-mailnote-ic { color:var(--gold); }
-.ts-mailnote.is-ok { background:rgba(107,240,160,.08); border:1px solid rgba(107,240,160,.3); }
-.ts-mailnote.is-warn { background:rgba(201,178,247,.08); border:1px solid rgba(201,178,247,.35); }
-@keyframes tsPulse { 0%,100% { box-shadow:0 0 0 0 rgba(201,178,247,.45); } 50% { box-shadow:0 0 0 10px rgba(201,178,247,0); } }
-.ts-btn-pulse { animation:tsPulse 1.6s ease-in-out infinite; }
-
-.ts-actions {
-  display:flex; flex-direction:column; align-items:center; gap:clamp(9px,2.2vw,12px);
-  padding:clamp(18px,4.5vw,24px) clamp(20px,5vw,36px) clamp(22px,5vw,30px);
-}
-.ts-w100 { width:100%; }
-.ts-btn {
-  border-radius:999px; border:1px solid transparent;
-  font-family:var(--font-h); font-weight:700; font-size:clamp(13.5px,3.2vw,15px); letter-spacing:-.01em;
-  padding:clamp(13px,3.2vw,15px) 26px;
-  transition:transform .25s, box-shadow .25s, background .25s, border-color .25s, opacity .25s;
-}
-.ts-btn:disabled { opacity:.6; cursor:not-allowed; }
-.ts-btn-gold { background:#6320AE; color:#fff; }
-.ts-btn-gold:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 34px var(--gold-glo); }
-.ts-btn-outline { background:transparent; color:var(--text); border-color:var(--border); }
-.ts-btn-outline:hover { border-color:var(--border-h); background:var(--card); transform:translateY(-2px); }
-.ts-btn-ghost {
-  background:none; border:none; color:var(--muted);
-  font-family:var(--font-b); font-size:clamp(12.5px,2.8vw,13.5px); font-weight:500;
-  padding:8px 6px; transition:color .25s;
-}
-.ts-btn-ghost:hover { color:var(--gold); }
-
-/* ── Error card ── */
-.ts-error-card {
-  position:relative; z-index:1; width:min(100%,420px); text-align:center;
-  background:var(--surface); border:1px solid var(--border); border-radius:var(--r);
-  padding:clamp(30px,7vw,44px) clamp(22px,5vw,36px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.06), 0 40px 90px rgba(0,0,0,.65);
-  animation:ts-rise .5s cubic-bezier(.22,1,.36,1) both;
-}
-.ts-error-icon {
-  width:56px; height:56px; margin:0 auto clamp(14px,3vw,18px); border-radius:16px;
-  background:rgba(224,92,92,0.1); border:1px solid rgba(224,92,92,0.3); color:var(--danger);
-  display:grid; place-items:center;
-}
-.ts-error-icon svg { width:26px; height:26px; }
-.ts-body { color:var(--muted); font-size:clamp(13px,3vw,14.5px); line-height:1.7; max-width:36ch; margin:0 auto clamp(20px,5vw,26px); }
-
-/* ── Loading ── */
-.ts-loading { position:relative; z-index:1; text-align:center; }
-.ts-spinner {
-  width:clamp(44px,10vw,52px); height:clamp(44px,10vw,52px);
-  border:2.5px solid var(--border-h); border-top-color:var(--gold); border-radius:50%;
-  margin:0 auto clamp(16px,4vw,20px);
-  animation:ts-spin 1s linear infinite;
-}
-@keyframes ts-spin { to { transform:rotate(360deg); } }
-.ts-loading-title { font-family:var(--font-h); font-weight:700; font-size:clamp(14.5px,3.2vw,16px); margin-bottom:6px; }
-.ts-loading-sub { color:var(--muted); font-size:clamp(12px,2.8vw,13px); }
-
-/* ── Email modal ── */
-.ts-modal-overlay {
-  position:fixed; inset:0; z-index:1000;
-  background:rgba(15,10,24,0.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  display:grid; place-items:center; padding:clamp(16px,4vw,24px);
-}
-.ts-modal {
-  width:min(100%,400px); text-align:center;
-  background:var(--surface); border:1px solid var(--border-h); border-radius:var(--r);
-  padding:clamp(24px,6vw,36px) clamp(20px,5vw,32px);
-  box-shadow:0 32px 70px rgba(0,0,0,.65);
-  animation:ts-rise .3s ease both;
-}
-.ts-modal-icon {
-  width:52px; height:52px; margin:0 auto 14px; border-radius:16px;
-  background:var(--gold-dim); border:1px solid rgba(201,178,247,.3); color:var(--gold);
-  display:grid; place-items:center;
-}
-.ts-modal-icon svg { width:24px; height:24px; }
-.ts-modal-title { font-family:var(--font-h); font-weight:700; font-size:clamp(17px,4vw,19px); letter-spacing:-.01em; margin-bottom:6px; }
-.ts-modal-sub { color:var(--muted); font-size:clamp(12.5px,3vw,14px); margin-bottom:clamp(16px,4vw,20px); }
-.ts-input {
-  width:100%; padding:clamp(12px,3vw,14px) 16px;
-  border-radius:var(--r-sm); border:1px solid var(--border-h);
-  background:var(--card); color:var(--text);
-  font-family:var(--font-b); font-size:clamp(14px,3.2vw,15px);
-  margin-bottom:clamp(16px,4vw,20px); outline:none; transition:border-color .25s, box-shadow .25s;
-}
-.ts-input::placeholder { color:var(--muted); }
-.ts-input:focus { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-dim); }
-.ts-modal-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.ts-modal-actions .ts-btn { flex-shrink:0; padding:clamp(11px,2.6vw,13px) clamp(20px,4.5vw,24px); font-size:clamp(13px,3vw,14px); }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width: 1024px) {
-  .ts-glow-b, .ts-glow-c { width:280px; height:280px; }
-}
-@media (max-width: 768px) {
-  .ts-glow-c { display:none; }
-}
-@media (max-width: 480px) {
-  .ts-details-row { flex-direction:column; align-items:flex-start; gap:10px; }
-  .ts-meta-grid { grid-template-columns:1fr; }
-  .ts-glow-b { display:none; }
-  .ts-modal-actions { flex-direction:column-reverse; }
-  .ts-modal-actions .ts-btn { width:100%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-  .ts-check-ring, .ts-check-mark { stroke-dashoffset:0; }
-}
-`;
