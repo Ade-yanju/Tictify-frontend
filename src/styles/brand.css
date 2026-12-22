@@ -30,6 +30,23 @@ body {
   background: #0F0A18;
 }
 
+/* ── No sideways scroll, on any device ──────────────────────
+   clip (not hidden) on both html and body: html's value goes to
+   the viewport, so phones cannot pan sideways, and neither element
+   becomes a scroll container, so sticky headers keep working. */
+html, body { max-width: 100%; overflow-x: clip; }
+@supports not (overflow: clip) {
+  html, body { overflow-x: hidden; }
+}
+
+/* Light workspaces (organizer) paint the canvas paper, not ink, so
+   overscroll and safe-area edges never flash the dark site colour. */
+html.surface-light,
+html.surface-light body {
+  background: #F6F2FB !important;
+  color-scheme: light;
+}
+
 ::selection { background: var(--brand); color: #fff; }
 
 /* ── Page titles ─────────────────────────────────────────── */

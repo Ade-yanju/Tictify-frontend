@@ -1,0 +1,216 @@
+/* ═══════════════════════════════════════════════════════════
+   Organizer workspace content — "The Ticket"
+   Loaded after brand.css. Organizer pages inject their own CSS
+   at runtime (later in the cascade), so rules that must win are
+   scoped under .orgx-shell and use !important where needed.
+
+   1. Overflow guards: nothing in the workspace may widen the page
+   2. Page intro: mono kicker, display title, perforated rule
+   3. Ticket cards: KPI/stat tiles with side notches
+   4. Panels, badges, inputs, tables in one language
+═══════════════════════════════════════════════════════════ */
+
+/* ── 1. Overflow guards ───────────────────────────────────── */
+.orgx-main { overflow-wrap: anywhere; }
+.orgx-main :is(table, thead, tbody, tr, th, td, button, [class*="badge"], [class*="status"], [class*="pill"], kbd) {
+  overflow-wrap: normal;
+}
+.orgx-main :is(img, video, canvas, iframe, svg:not([width])) { max-width: 100%; }
+.orgx-shell :is(.mev-banner, .oes-banner-wrap, .odb-event-banner) { position: relative; overflow: hidden; }
+.orgx-main :is([class*="-grid"], [class*="-kpis"], [class*="-row"], [class*="-head"], [class*="-cols"]) > * { min-width: 0; }
+.orgx-main :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.orgx-main pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
+.orgx-main :is([class*="table-wrap"], [class*="table-scroll"], [class*="-scroll"]) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── 2. Page intro ────────────────────────────────────────── */
+.orgx-shell .orgx-page-intro {
+  position: relative;
+  margin-bottom: 28px !important;
+  padding-bottom: 22px !important;
+  border-bottom: 0 !important;
+}
+.orgx-shell .orgx-page-intro::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #D9CCEB 0 8px, transparent 8px 14px);
+}
+.orgx-shell .orgx-page-kicker {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  color: var(--ox-purple) !important;
+  font: 700 11px/1 var(--ox-mono) !important;
+  letter-spacing: .18em !important;
+}
+.orgx-shell .orgx-page-kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ox-purple);
+  box-shadow: 0 0 0 4px rgba(99, 32, 174, .14);
+}
+.orgx-shell .orgx-page-title { color: var(--ox-text) !important; margin: 12px 0 0 !important; }
+.orgx-shell .orgx-page-subtitle { color: var(--ox-muted) !important; max-width: 62ch; }
+
+/* Page-level titles rendered by the pages themselves */
+.orgx-shell :is(.odb-title, .mev-title, .tks-title, .cev-title, .ogs-title, .oes-title, .wdr-title, .sct-title, .ses-title) {
+  color: var(--ox-text) !important;
+}
+
+/* ── 3. Ticket tiles (KPIs and stats) ─────────────────────── */
+.orgx-shell :is(.odb-kpi, .tks-kpi, .oes-stat, .ref-stat, .ogs-kpi, .ogs-kpis > *) {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between;
+  gap: 12px !important;
+  min-width: 0;
+  padding: 16px 18px !important;
+  border: 1px solid var(--ox-line) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  -webkit-mask:
+    radial-gradient(circle 6px at 0 43px, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 43px, #0000 97%, #000) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle 6px at 0 43px, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 43px, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.orgx-shell :is(.odb-kpi, .tks-kpi, .oes-stat).is-highlight,
+.orgx-shell :is(.odb-kpi, .tks-kpi, .oes-stat).is-accent {
+  border-color: #D3BEF2 !important;
+  background: linear-gradient(160deg, #F1E8FF, #fff 70%) !important;
+}
+/* label = the stub: one line, perforated underline level with the notches */
+.orgx-shell :is(.odb-kpi-label, .tks-kpi-label, .oes-stat-label) {
+  display: block !important;
+  margin: 0 -18px !important;
+  padding: 0 18px 12px;
+  border-bottom: 1px dashed #E2D7EF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ox-muted) !important;
+  font: 700 10.5px/1.3 var(--ox-mono) !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase;
+}
+.orgx-shell :is(.odb-kpi-value, .tks-kpi-value, .oes-stat-value) {
+  display: block !important;
+  margin: 0 !important;
+  color: var(--ox-text) !important;
+  font: 800 clamp(24px, 2.6vw, 32px)/1 var(--ox-display) !important;
+  letter-spacing: .01em !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orgx-shell .odb-kpi-value.is-accent { color: #12805C !important; }
+
+/* ── 4. Panels, badges, inputs ────────────────────────────── */
+.orgx-shell :is(.orgx-panel, .odb-card, .odb-event, .mev-card, .tks-card, .tks-table-scroll, .wdr-card, .wdr-status-card, .oes-card, .cev-block, .ogs-card, .ses-card) {
+  border-color: var(--ox-line) !important;
+  border-radius: 16px !important;
+}
+.orgx-shell :is(.orgx-panel-kicker) {
+  color: var(--ox-purple) !important;
+  font: 700 10.5px/1 var(--ox-mono) !important;
+  letter-spacing: .16em !important;
+}
+.orgx-shell .orgx-panel h2 { font: 800 16px/1.25 var(--font-b) !important; letter-spacing: -.01em !important; }
+
+/* Status badges read like ticket stamps */
+.orgx-shell :is([class$="-badge"], [class*="-badge "], [class$="-status"], [class*="-status "], [class*="-pill"]):not([class*="-status-card"]):not([class*="-status-label"]):not([class*="-status-topline"]) {
+  font-family: var(--ox-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: .1em !important;
+  text-transform: uppercase;
+}
+
+.orgx-shell .orgx-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
+  border-radius: 12px;
+}
+.orgx-shell .orgx-main :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--ox-purple) !important;
+  box-shadow: 0 0 0 3px rgba(99, 32, 174, .16) !important;
+}
+
+/* Tables: mono column heads, calm rows */
+.orgx-shell .orgx-main th {
+  font-family: var(--ox-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase;
+  color: var(--ox-muted) !important;
+}
+
+/* Section headings inside the workspace */
+.orgx-shell .orgx-main > section > h2,
+.orgx-shell .orgx-main :is([class$="-section-title"], [class*="-section-title "]) {
+  font-family: var(--font-b);
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+@media (max-width: 500px) {
+  .orgx-shell :is(.odb-kpi-value, .tks-kpi-value, .oes-stat-value) { font-size: 26px !important; }
+}
+
+/* ── 5. Ticket sales: table on wide screens, stamped cards on phones ── */
+.orgx-shell .tks-section { margin-bottom: 32px; }
+.orgx-shell .tks-section-title { margin: 0 0 12px; color: var(--ox-text); font: 800 18px/1.2 var(--font-b); }
+.orgx-shell .tks-cards { display: flex; flex-direction: column; gap: 10px; }
+.orgx-shell .tks-card { padding: 16px 18px !important; }
+.orgx-shell .tks-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #E2D7EF; }
+.orgx-shell .tks-card-title { min-width: 0; color: var(--ox-text); font: 700 15px/1.35 var(--font-b); overflow-wrap: anywhere; }
+.orgx-shell .tks-card-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--ox-muted); font: 600 12px/1.3 var(--ox-mono); }
+.orgx-shell .tks-card-revenue { color: var(--ox-purple) !important; font: 800 20px/1 var(--ox-display) !important; white-space: nowrap; }
+.orgx-shell .tks-badge { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 4px 9px; border: 1px solid currentColor; border-radius: 6px; font-size: 10.5px; white-space: nowrap; }
+.orgx-shell .tks-badge.is-live { color: #12805C; background: #E9F8F1; }
+.orgx-shell .tks-badge.is-draft { color: var(--ox-muted); background: #F4F0F8; }
+.orgx-shell .tks-badge.is-ended { color: #B4234B; background: #FDECF1; }
+.orgx-shell .tks-badge.is-pending { color: var(--ox-purple); background: #F1E8FF; }
+.orgx-shell .tks-table { width: 100%; border-collapse: collapse; }
+.orgx-shell .tks-table :is(th, td) { padding: 14px 18px; border-bottom: 1px solid #EFE8F6; text-align: left; vertical-align: middle; }
+.orgx-shell .tks-table tbody tr:last-child td { border-bottom: 0; }
+.orgx-shell .tks-cell-title { min-width: 180px; font-weight: 700; color: var(--ox-text); }
+.orgx-shell .tks-cell-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.orgx-shell .tks-empty { padding: 36px 20px; border: 1px dashed #D9CCEB !important; border-radius: 16px; text-align: center; color: var(--ox-muted) !important; }
+.orgx-shell .tks-empty-icon { margin: 0 0 8px; color: var(--ox-purple); }
+@media (max-width: 767px) {
+  .orgx-shell .tks-table-wrap:has(+ .tks-cards) { display: none; }
+}
+@media (min-width: 768px) {
+  .orgx-shell .tks-cards { display: none; }
+}
+
+/* Back links: quiet mono chips, not grey boxes */
+.orgx-shell :is(.tks-back, .cev-back) {
+  display: inline-flex !important;
+  width: auto !important;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px !important;
+  border: 1px solid var(--ox-line) !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: var(--ox-purple) !important;
+  font: 700 11px/1 var(--ox-mono) !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.orgx-shell :is(.tks-back, .cev-back):hover { border-color: var(--ox-purple) !important; }
