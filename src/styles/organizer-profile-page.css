@@ -1,0 +1,52 @@
+/* Profile — layout only (components: organizer-ds.css).
+   Selectors go through .pf-page so layout wins over ds-* defaults. */
+.pf-page .pf-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+.pf-form { min-width: 0; }
+
+.pf-avatar-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 18px; padding-bottom: 20px; border-bottom: 1px dashed var(--ds-line); }
+.pf-avatar { display: grid; width: 88px; height: 88px; place-items: center; overflow: hidden; border: 4px solid var(--ds-lilac-50); border-radius: 50%; background: var(--ds-lilac); color: var(--ds-ink); font: 900 30px/1 var(--ds-display); }
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-avatar-text { display: grid; gap: 6px; }
+.pf-avatar-text strong { font: 700 14px/1.3 var(--ds-sans); }
+.pf-avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pf-upload { position: relative; min-height: 40px; overflow: hidden; }
+.pf-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pf-page .pf-remove { min-height: 40px; color: var(--ds-bad); }
+.pf-page .pf-remove:hover { border-color: var(--ds-bad); color: var(--ds-bad); }
+
+/* Live preview */
+.pf-preview { position: sticky; top: 98px; display: grid; gap: 12px; }
+.pf-ticket { overflow: clip; border: 1px solid var(--ds-line); border-radius: var(--ds-r-hero); background: var(--ds-surface); box-shadow: var(--ds-lift); }
+.pf-ticket-art {
+  position: relative;
+  height: 150px;
+  padding: 14px;
+  border-bottom: 2px dashed var(--ds-line);
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(201, 178, 247, .55), transparent 60%),
+    linear-gradient(135deg, var(--ds-purple), var(--ds-purple-deep));
+}
+.pf-ticket-art .ds-stamp { background: #fff; }
+.pf-ticket-body { display: grid; gap: 10px; padding: 18px 20px 20px; }
+.pf-ticket-kicker { color: var(--ds-purple); font: 700 10.5px/1 var(--ds-mono); letter-spacing: .14em; text-transform: uppercase; }
+.pf-ticket-title { color: var(--ds-text); font: 900 30px/.95 var(--ds-display); text-transform: uppercase; }
+.pf-host { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--ds-line); }
+.pf-host-avatar { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 50%; background: var(--ds-lilac); color: var(--ds-ink); font: 900 14px/1 var(--ds-display); }
+.pf-host-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-host > span:last-child { display: grid; min-width: 0; gap: 2px; }
+.pf-host small { color: var(--ds-text-2); font: 700 10px/1 var(--ds-mono); letter-spacing: .12em; text-transform: uppercase; }
+.pf-host b { overflow: hidden; color: var(--ds-text); font: 700 14px/1.3 var(--ds-sans); text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1024px) {
+  .pf-page .pf-grid { grid-template-columns: minmax(0, 1fr); }
+  .pf-preview { position: static; order: -1; }
+  .pf-ticket { display: grid; grid-template-columns: 140px minmax(0, 1fr); }
+  .pf-ticket-art { height: auto; min-height: 140px; border-right: 2px dashed var(--ds-line); border-bottom: 0; }
+}
+@media (max-width: 480px) {
+  .pf-avatar-row { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
+  .pf-avatar { width: 64px; height: 64px; font-size: 22px; }
+  .pf-ticket { grid-template-columns: 96px minmax(0, 1fr); }
+  .pf-ticket-title { font-size: 24px; }
+  .pf-ticket-art .ds-stamp { display: none; }
+}

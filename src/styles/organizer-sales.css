@@ -1,0 +1,24 @@
+/* Ticket sales — layout only (components: organizer-ds.css) */
+.ds-page.sl-page { gap: 28px; }
+/* Selectors go through .sl-page so layout wins over ds-* defaults whatever order the sheets load in. */
+.sl-page .sl-money { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.sl-door-bar { display: flex; height: 14px; gap: 2px; overflow: hidden; border-radius: 4px; background: var(--ds-surface); }
+.sl-door-bar i { display: block; min-width: 4px; }
+.sl-door .is-in { background: var(--ds-purple); }
+.sl-door .is-out { background: var(--ds-line-soft); }
+.sl-door-key { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--ds-text-2); font: 700 10.5px/1 var(--ds-mono); letter-spacing: .1em; text-transform: uppercase; }
+.sl-door-key span { display: inline-flex; align-items: center; gap: 8px; }
+.sl-door-key i { width: 10px; height: 10px; border-radius: 3px; }
+.sl-door-key i.is-out { box-shadow: inset 0 0 0 1px var(--ds-line); }
+.sl-door-key b { color: var(--ds-text); font: 800 16px/1 var(--ds-display); letter-spacing: 0; }
+
+.sl-section { display: grid; gap: 12px; }
+.sl-section-head { display: grid; gap: 6px; }
+.sl-share { display: grid; grid-template-columns: minmax(80px, 1fr) 40px; align-items: center; gap: 10px; min-width: 140px; }
+.sl-share small { color: var(--ds-text-2); font: 600 12px/1 var(--ds-mono); text-align: right; }
+.sl-email { display: inline-block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+
+@media (max-width: 1024px) { .sl-page .sl-money { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .sl-email { max-width: 62vw; } }
+@media (max-width: 380px) { .sl-page .sl-money { grid-template-columns: minmax(0, 1fr); } }

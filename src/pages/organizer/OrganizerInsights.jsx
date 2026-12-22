@@ -1,15 +1,94 @@
-import {useEffect,useState} from "react";import{getToken}from"../../services/authService";import OrganizerShell from"../../components/OrganizerShell";
+/* OrganizerInsights.jsx — What's working, at a glance.
+   Built on the organizer design system. Data loading unchanged
+   (events stats + referrals, fetched together). */
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getToken } from "../../services/authService";
+import OrganizerShell from "../../components/OrganizerShell";
 import TictifyLoader from "../../components/TictifyLoader";
-export default function OrganizerInsights(){const[e,setE]=useState([]),[r,setR]=useState(null);useEffect(()=>{const h={Authorization:`Bearer ${getToken()}`};Promise.all([fetch(`${import.meta.env.VITE_API_URL}/api/organizer/events/stats`,{headers:h}).then(x=>x.json()),fetch(`${import.meta.env.VITE_API_URL}/api/organizer/referrals`,{headers:h}).then(x=>x.json())]).then(([a,b])=>{setE(Array.isArray(a)?a:[]);setR(b)})},[]);const sold=e.reduce((n,x)=>n+(x.ticketsSold||0),0),scan=e.reduce((n,x)=>n+(x.ticketsScanned||0),0),rev=e.reduce((n,x)=>n+(x.revenue||0),0),rate=sold?Math.round(scan/sold*100):0;return <OrganizerShell active="/organizer/insights" title="Organizer insights" subtitle="See what is working and make your next event even better."><style>{`.ins-wrap{max-width:1120px}
-.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:0 0 34px}
-.ins-card{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px 18px;border:1px solid #E6DDF2;border-radius:14px;background:#fff;-webkit-mask:radial-gradient(circle 6px at 0 43px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 43px,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 6px at 0 43px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 43px,#0000 97%,#000) right/51% 100% no-repeat}
-.ins-card small{display:block;margin:0 -18px;padding:0 18px 12px;border-bottom:1px dashed #E2D7EF;color:#6B5E7B;font:700 10.5px/1.3 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ins-card h2{margin:0;color:#1A1226;font:800 clamp(24px,2.6vw,32px)/1 'Big Shoulders Display',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ins-wrap>h2{margin:0 0 12px;color:#1A1226;font:800 18px/1.2 'Inter Tight',sans-serif}
-.ins-list{overflow:hidden;border:1px solid #E6DDF2;border-radius:16px;background:#fff}
-.ins-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px dashed #E6DDF2;color:#6B5E7B;font:600 12px/1.4 'JetBrains Mono',monospace}
-.ins-row:last-child{border-bottom:0}
-.ins-row strong{min-width:0;color:#1A1226;font:700 15px/1.35 'Inter Tight',sans-serif;overflow-wrap:anywhere}
-.ins-row span{flex:0 0 auto;text-align:right}
-.ins-empty{padding:28px;border:1px dashed #D9CCEB;border-radius:16px;background:#fff;color:#6B5E7B;text-align:center}
-@media(max-width:600px){.ins-row{display:block}.ins-row span{display:block;margin-top:7px;text-align:left}}`}</style>{r === null && <TictifyLoader compact label="Loading your insights…" />}<div className="ins-wrap" style={{ display: r === null ? "none" : undefined }}><section className="ins-grid">{[["Events",e.length],["Tickets sold",sold],["Revenue",`₦${rev.toLocaleString()}`],["Attendance",`${rate}%`],["Referrals",r?.referrals||0]].map(([l,v])=><article className="ins-card" key={l}><small>{l}</small><h2>{v}</h2></article>)}</section><h2>Event performance</h2>{e.length?<div className="ins-list">{e.map(x=><div className="ins-row" key={String(x.eventId)}><strong>{x.title}</strong><span>{x.ticketsSold} sold · {x.ticketsScanned} attended · ₦{Number(x.revenue||0).toLocaleString()}</span></div>)}</div>:<div className="ins-empty">Create your first event to start seeing performance insights.</div>}</div></OrganizerShell>}
+import Icon from "../../components/Icon";
+import { PageHead, Stat, Stamp, Empty, Skeleton, DataTable } from "../../components/OrganizerDS";
+import { num, naira, compactNaira, pct } from "../../utils/organizerFormat";
+import "../../styles/organizer-grow.css";
+
+export default function OrganizerInsights() {
+  const navigate = useNavigate();
+  const [e, setE] = useState([]);
+  const [r, setR] = useState(null);
+
+  useEffect(() => {
+    const h = { Authorization: `Bearer ${getToken()}` };
+    Promise.all([
+      fetch(`${import.meta.env.VITE_API_URL}/api/organizer/events/stats`, { headers: h }).then((x) => x.json()),
+      fetch(`${import.meta.env.VITE_API_URL}/api/organizer/referrals`, { headers: h }).then((x) => x.json()),
+    ]).then(([a, b]) => {
+      setE(Array.isArray(a) ? a : []);
+      setR(b);
+    });
+  }, []);
+
+  const sold = e.reduce((n, x) => n + (x.ticketsSold || 0), 0);
+  const scan = e.reduce((n, x) => n + (x.ticketsScanned || 0), 0);
+  const rev = e.reduce((n, x) => n + (x.revenue || 0), 0);
+  const rate = sold ? Math.round((scan / sold) * 100) : 0;
+  const ranked = [...e].sort((a, b) => (b.revenue || 0) - (a.revenue || 0));
+  const best = ranked[0];
+
+  return (
+    <OrganizerShell active="/organizer/insights">
+      {r === null ? (
+        <>
+          <TictifyLoader compact label="Loading your insights…" />
+          <Skeleton blocks={[96, [112, 112, 112, 112, 112], 320]} />
+        </>
+      ) : (
+        <div className="ds-page gr-page">
+          <PageHead kicker="Insights" title="What’s working" sub="See what is working and make your next event even better." />
+
+          <section className="ds-stats gr-strip" aria-label="Totals">
+            <Stat icon="calendar" label="Events" value={num(e.length)} />
+            <Stat icon="ticket" label="Tickets sold" value={num(sold)} />
+            <Stat icon="coins" label="Revenue" value={compactNaira(rev)} title={naira(rev)} tone="accent" />
+            <Stat icon="checkCircle" label="Attendance" value={`${rate}%`} meta={`${num(scan)} scanned`} />
+            <Stat icon="share" label="Referrals" value={num(r?.referrals || 0)} meta="Organizers you invited" />
+          </section>
+
+          {best && (
+            <section className="gr-best">
+              <span className="ds-label">Top earner</span>
+              <strong>{best.title}</strong>
+              <span>{naira(best.revenue)} from {num(best.ticketsSold)} tickets · {pct(best.ticketsScanned, best.ticketsSold)}% turned up</span>
+            </section>
+          )}
+
+          <section className="gr-section">
+            <div className="gr-section-head">
+              <span className="ds-label">Event performance</span>
+              <h2 className="ds-panel-title">Ranked by revenue</h2>
+            </div>
+            {ranked.length ? (
+              <DataTable
+                caption="Event performance"
+                rows={ranked}
+                rowKey={(x) => String(x.eventId)}
+                onRowClick={(x) => navigate(`/organizer/stats?eventId=${x.eventId}`)}
+                columns={[
+                  { key: "title", label: "Event", primary: true },
+                  { key: "sold", label: "Sold", align: "end", render: (x) => <span className="ds-num">{num(x.ticketsSold)}</span> },
+                  { key: "att", label: "Attended", align: "end", render: (x) => <span className="ds-num">{num(x.ticketsScanned)}<small className="gr-dim"> {pct(x.ticketsScanned, x.ticketsSold)}%</small></span> },
+                  { key: "rev", label: "Revenue", align: "end", render: (x) => <span className="ds-num is-money">{naira(x.revenue)}</span> },
+                  { key: "status", label: "Status", align: "end", render: (x) => <Stamp status={x.status} /> },
+                ]}
+              />
+            ) : (
+              <Empty icon="trend" title="No events yet"
+                action={<button type="button" className="ds-btn is-primary" onClick={() => navigate("/organizer/create-event")}><Icon name="plus" size={16} /> Create event</button>}>
+                Create your first event to start seeing performance insights.
+              </Empty>
+            )}
+          </section>
+        </div>
+      )}
+    </OrganizerShell>
+  );
+}

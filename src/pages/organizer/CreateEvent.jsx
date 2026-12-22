@@ -1,50 +1,23 @@
 /* ═══════════════════════════════════════════════════════════
-   CreateEvent.jsx — Tictify 2026 Organizer Console
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   UI overhaul only — form state / validate / submit / upload
-   logic preserved exactly.
+   CreateEvent.jsx — Create event
+   Built on the organizer design system (components/OrganizerDS).
+   Frame (≥1180: 8/4 · below: one column, preview after the form)
+     head     back link · kicker · title
+     form     numbered step panels 01–08
+     preview  sticky ticket preview (banner · date stub · tiers)
+     bar      sticky ink action bar: Save draft · Publish
+   Form state, validation, banner upload and submit are unchanged.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
 import OrganizerChrome from "../../components/OrganizerChrome";
-import TictifyLoader from "../../components/TictifyLoader";
 import GuestRegistrationSettings, {
   EMPTY_GUEST_SETTINGS,
   guestSettingsPayload,
 } from "../../components/GuestRegistrationSettings";
 import { getToken } from "../../services/authService";
-
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Shell nav icons (inline, dependency-free) ───────────────── */
-const NavIc = {
-  dashboard: (
-    <Icon name="grid" />
-  ),
-  create: (
-    <Icon name="plusCircle" />
-  ),
-  events: (
-    <Icon name="calendar" />
-  ),
-  sales: (
-    <Icon name="bars" />
-  ),
-  scan: (
-    <Icon name="qr" />
-  ),
-  withdraw: (
-    <Icon name="wallet" />
-  ),
-};
+import "../../styles/organizer-create.css";
 
 const CATEGORIES = [
   "Nightlife",
@@ -57,21 +30,46 @@ const CATEGORIES = [
   "Other",
 ];
 
-const NAV_ITEMS = [
-  { label: "Dashboard", path: "/organizer/dashboard", icon: NavIc.dashboard },
-  { label: "Create Event", path: "/organizer/create-event", icon: NavIc.create },
-  { label: "My Events", path: "/organizer/events", icon: NavIc.events },
-  { label: "Sales", path: "/organizer/sales", icon: NavIc.sales },
-  { label: "Scan Tickets", path: "/organizer/scan/select", icon: NavIc.scan },
-  { label: "Withdraw", path: "/organizer/withdraw", icon: NavIc.withdraw },
+const SALES_CLOSE = [
+  { id: "end", icon: "flag", name: "When the event ends", desc: "Sell right up to the last minute — lets you sell at the door. Recommended." },
+  { id: "start", icon: "clock", name: "When the event starts", desc: "No sales once the party begins." },
+  { id: "custom", icon: "calendar", name: "Custom date & time", desc: "Pick your own cut-off." },
 ];
 
-/* ── App shell: sidebar ≥1024px, top bar + drawer below ──────── */
-function Shell({ active, children }) {
+function Step({ no, title, hint, id, children, aside }) {
   return (
-    <OrganizerChrome active={active} legacyPrefix="cev">
+    <section className="ds-panel ce-step" id={id} aria-labelledby={`${id}-title`}>
+      <header className="ce-step-head">
+        <span className="ce-step-no" aria-hidden="true">{String(no).padStart(2, "0")}</span>
+        <div>
+          <h2 className="ds-panel-title" id={`${id}-title`}>{title}</h2>
+          {hint && <p className="ds-panel-meta">{hint}</p>}
+        </div>
+        {aside}
+      </header>
       {children}
-    </OrganizerChrome>
+    </section>
+  );
+}
+
+function Switch({ on, onToggle, children }) {
+  return (
+    <button type="button" className={`ce-switch ${on ? "is-on" : ""}`} role="switch" aria-checked={on} onClick={onToggle}>
+      <span className="ce-switch-knob" aria-hidden="true" />
+      <span>{children}</span>
+    </button>
+  );
+}
+
+function BannerImg({ src, fit, className = "" }) {
+  if (!src) return null;
+  return fit === "contain" ? (
+    <>
+      <img src={src} alt="" aria-hidden="true" className={`ce-bimg-back ${className}`} />
+      <img src={src} alt="" className={`ce-bimg-front ${className}`} />
+    </>
+  ) : (
+    <img src={src} alt="" className={`ce-bimg-cover ${className}`} />
   );
 }
 
@@ -318,9 +316,18 @@ export default function CreateEvent() {
     return data.url;
   };
 
+  const start = form.startTime ? new Date(form.startTime) : null;
+  const startOk = start && !isNaN(start.getTime());
+
   return (
-    <Shell active="/organizer/create-event">
-      {loading && <LoadingModal />}
+    <OrganizerChrome active="/organizer/create-event" legacyPrefix="builder">
+      {loading && (
+        <div className="ds-overlay ce-busy" role="status" aria-live="assertive">
+          <span className="ce-busy-ring" aria-hidden="true" />
+          <strong>Publishing your event…</strong>
+          <span>Uploading the banner and saving your tickets.</span>
+        </div>
+      )}
 
       {modal && (
         <Modal
@@ -334,873 +341,369 @@ export default function CreateEvent() {
         />
       )}
 
-      <button className="cev-back" onClick={() => navigate(-1)}>
-        ← Back
-      </button>
-
-      <header className="cev-head">
-        <h1 className="cev-title">Create Event</h1>
-        <p className="cev-sub">
-          Set up your event details, tickets and banner — then publish when
-          you&apos;re ready.
-        </p>
-      </header>
-
-      <div className="cev-layout">
-        {/* ══════════ FORM COLUMN ══════════ */}
-        <section className="cev-form">
-          <div className="cev-block"><p className="cev-label">Start from a template</p><select className="cev-input" defaultValue="" onChange={e => { const t = templates.find(x => x.id === e.target.value); if (t) setForm(f => ({ ...f, category: t.category, ticketTypes: t.ticketTypes })); }}><option value="">Choose a template (optional)</option>{templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
-          {/* EVENT TYPE */}
-          <div className="cev-block">
-            <p className="cev-label">Event type</p>
-            <div className="cev-toggle" role="group" aria-label="Event type">
-              {["PAID", "FREE"].map((type) => (
-                <button
-                  key={type}
-                  className={`cev-toggle-btn ${eventType === type ? "is-active" : ""}`}
-                  onClick={() => setEventType(type)}
-                >
-                  {type} Event
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* BANNER */}
-          <div className="cev-block">
-            <p className="cev-label">Event banner</p>
-            <label className={`cev-banner ${preview ? "has-img" : ""}`}>
-              {preview ? (
-                bannerFit === "contain" ? (
-                  <>
-                    <img
-                      src={preview}
-                      alt=""
-                      aria-hidden="true"
-                      className="cev-banner-img cev-bimg-back"
-                    />
-                    <img
-                      src={preview}
-                      alt="Event banner preview"
-                      className="cev-banner-img cev-bimg-front"
-                    />
-                  </>
-                ) : (
-                  <img
-                    src={preview}
-                    alt="Event banner preview"
-                    className="cev-banner-img"
-                  />
-                )
-              ) : (
-                <div className="cev-banner-empty">
-                  <span className="cev-banner-icon" aria-hidden="true">
-                    <Icon name="image" />
-                  </span>
-                  <strong>Upload Event Banner</strong>
-                  <small>Recommended size: 1200 × 675 (16:9)</small>
-                </div>
-              )}
-
-              <input
-                hidden
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  setBanner(file);
-                  setPreview(URL.createObjectURL(file));
-                }}
-              />
-            </label>
-
-            {preview && (
-              <div className="cev-bfit">
-                <p className="cev-bfit-title">Banner display</p>
-                <div
-                  className="cev-bfit-row"
-                  role="group"
-                  aria-label="Banner display"
-                >
-                  <button
-                    type="button"
-                    className={`cev-bfit-card ${bannerFit === "cover" ? "is-selected" : ""}`}
-                    aria-pressed={bannerFit === "cover"}
-                    onClick={() => setBannerFit("cover")}
-                  >
-                    <span className="cev-bfit-thumb">
-                      <img src={preview} alt="" />
-                    </span>
-                    <span className="cev-bfit-name">Fill frame</span>
-                    <span className="cev-bfit-desc">
-                      cinematic crop — edges may be cut
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`cev-bfit-card ${bannerFit === "contain" ? "is-selected" : ""}`}
-                    aria-pressed={bannerFit === "contain"}
-                    onClick={() => setBannerFit("contain")}
-                  >
-                    <span className="cev-bfit-thumb">
-                      <img
-                        src={preview}
-                        alt=""
-                        aria-hidden="true"
-                        className="cev-bimg-back"
-                      />
-                      <img src={preview} alt="" className="cev-bimg-front" />
-                    </span>
-                    <span className="cev-bfit-name">Show everything</span>
-                    <span className="cev-bfit-desc">
-                      whole flyer visible, blurred backdrop
-                    </span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* DETAILS */}
-          <div className="cev-block">
-            <p className="cev-label">Details</p>
-            <div className="cev-grid">
-              <div className="cev-field cev-span2">
-                <label className="cev-field-label" htmlFor="cev-title">
-                  Event title
-                </label>
-                <input
-                  id="cev-title"
-                  name="title"
-                  placeholder="Event title"
-                  className="cev-input"
-                  onChange={updateField}
-                />
-              </div>
-              <div className="cev-field cev-span2">
-                <label className="cev-field-label" htmlFor="cev-location">
-                  Location
-                </label>
-                <input
-                  id="cev-location"
-                  name="location"
-                  placeholder="Location"
-                  className="cev-input"
-                  onChange={updateField}
-                />
-              </div>
-              <div className="cev-field">
-                <label className="cev-field-label" htmlFor="cev-category">
-                  Category
-                </label>
-                <div className="cev-selectwrap">
-                  <select
-                    id="cev-category"
-                    name="category"
-                    className="cev-input cev-selectinput"
-                    value={form.category}
-                    onChange={updateField}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="cev-caret" aria-hidden="true">
-                    ▾
-                  </span>
-                </div>
-              </div>
-              <div className="cev-field">
-                <label className="cev-field-label" htmlFor="cev-city">
-                  City
-                </label>
-                <input
-                  id="cev-city"
-                  name="city"
-                  placeholder="e.g. Lagos"
-                  className="cev-input"
-                  onChange={updateField}
-                />
-              </div>
-              <div className="cev-field">
-                <label className="cev-field-label" htmlFor="cev-start">
-                  Starts
-                </label>
-                <input
-                  id="cev-start"
-                  type="datetime-local"
-                  name="startTime"
-                  className="cev-input"
-                  onChange={updateField}
-                />
-              </div>
-              <div className="cev-field">
-                <label className="cev-field-label" htmlFor="cev-end">
-                  Ends
-                </label>
-                <input
-                  id="cev-end"
-                  type="datetime-local"
-                  name="endTime"
-                  className="cev-input"
-                  onChange={updateField}
-                />
-              </div>
-              <div className="cev-field">
-                <label className="cev-field-label" htmlFor="cev-capacity">
-                  Capacity
-                </label>
-                <input
-                  id="cev-capacity"
-                  type="number"
-                  name="capacity"
-                  placeholder="Capacity"
-                  className="cev-input"
-                  onChange={updateField}
-                />
-              </div>
-              <div className="cev-field cev-span2">
-                <label className="cev-field-label" htmlFor="cev-desc">
-                  Description
-                </label>
-                <textarea
-                  id="cev-desc"
-                  rows={4}
-                  placeholder="Event description"
-                  className="cev-input cev-textarea"
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* SALES WINDOW */}
-          <div className="cev-block">
-            <p className="cev-label">When do ticket sales close?</p>
-            <div
-              className="cev-sw-row"
-              role="radiogroup"
-              aria-label="When do ticket sales close?"
-            >
-              {[
-                {
-                  id: "end",
-                  icon: "flag",
-                  name: "When the event ends",
-                  desc: "sell right up to the last minute (recommended — lets you sell at the door)",
-                },
-                {
-                  id: "start",
-                  icon: "clock",
-                  name: "When the event starts",
-                  desc: "no sales once the party begins",
-                },
-                {
-                  id: "custom",
-                  icon: "calendar",
-                  name: "Custom date & time",
-                  desc: "pick your own cut-off",
-                },
-              ].map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={salesCloseMode === o.id}
-                  className={`cev-sw-card ${salesCloseMode === o.id ? "is-selected" : ""}`}
-                  onClick={() => setSalesCloseMode(o.id)}
-                >
-                  <span className="cev-sw-ic" aria-hidden="true">
-                    <Icon name={o.icon} />
-                  </span>
-                  <span className="cev-sw-name">{o.name}</span>
-                  <span className="cev-sw-desc">{o.desc}</span>
-                </button>
-              ))}
-            </div>
-
-            {salesCloseMode === "custom" && (
-              <div className="cev-field cev-sw-custom">
-                <label className="cev-field-label" htmlFor="cev-salesend">
-                  Sales close at
-                </label>
-                <input
-                  id="cev-salesend"
-                  type="datetime-local"
-                  className="cev-input"
-                  max={form.endTime || undefined}
-                  value={salesCloseCustom}
-                  onChange={(e) => setSalesCloseCustom(e.target.value)}
-                />
-                {salesCloseError && (
-                  <p className="cev-sw-err">{salesCloseError}</p>
-                )}
-              </div>
-            )}
-
-            {/* Live preview — resolves to the real moment as the
-                organizer edits the start/end times above */}
-            {formatWhen(salesEndAt) && !salesCloseError ? (
-              <p className="cev-sw-preview">
-                Guests can buy tickets until{" "}
-                <strong>{formatWhen(salesEndAt)}</strong>.
-              </p>
-            ) : (
-              <p className="cev-sw-preview cev-sw-preview-empty">
-                Set the event start and end times above to see when sales
-                close.
-              </p>
-            )}
-            <p className="cev-sw-help">
-              After this time nobody can buy a ticket for this event —
-              including at the gate.
-            </p>
-          </div>
-
-          {/* TICKETS */}
-          <div className="cev-block">
-            <p className="cev-label">Tickets</p>
-            <div className="cev-tickets">
-              {form.ticketTypes.map((t, i) => (
-                <div key={i} className="cev-ticket">
-                  <span className="cev-ticket-tag">Tier {i + 1}</span>
-                  <div className="cev-ticket-grid">
-                    <input
-                      placeholder="Ticket name"
-                      className="cev-input"
-                      value={t.name}
-                      onChange={(e) => updateTicket(i, "name", e.target.value)}
-                    />
-                    {eventType === "PAID" && (
-                      <input
-                        type="number"
-                        placeholder="Price ₦"
-                        className="cev-input"
-                        value={t.price}
-                        onChange={(e) =>
-                          updateTicket(i, "price", e.target.value)
-                        }
-                      />
-                    )}
-                    <input
-                      type="number"
-                      placeholder="Quantity"
-                      className="cev-input"
-                      value={t.quantity}
-                      onChange={(e) =>
-                        updateTicket(i, "quantity", e.target.value)
-                      }
-                    />
-                    <input
-                      type="number"
-                      min="1"
-                      placeholder="Admits (default 1)"
-                      className="cev-input"
-                      value={t.groupSize ?? ""}
-                      onChange={(e) =>
-                        updateTicket(i, "groupSize", e.target.value)
-                      }
-                      title="How many guests one ticket admits — e.g. 4 for a Group of Friends bundle"
-                    />
-                  </div>
-                  {eventType === "PAID" && (
-                    <div className="cev-eb-grid">
-                      <div className="cev-field">
-                        <label
-                          className="cev-field-label"
-                          htmlFor={`cev-ebprice-${i}`}
-                        >
-                          Early-bird price ₦ (optional)
-                        </label>
-                        <input
-                          id={`cev-ebprice-${i}`}
-                          type="number"
-                          min="0"
-                          placeholder="Early-bird price ₦"
-                          className="cev-input"
-                          value={t.earlyBirdPrice ?? ""}
-                          onChange={(e) =>
-                            updateTicket(i, "earlyBirdPrice", e.target.value)
-                          }
-                        />
-                      </div>
-                      <div className="cev-field">
-                        <label
-                          className="cev-field-label"
-                          htmlFor={`cev-ebuntil-${i}`}
-                        >
-                          until
-                        </label>
-                        <input
-                          id={`cev-ebuntil-${i}`}
-                          type="datetime-local"
-                          className="cev-input"
-                          value={t.earlyBirdUntil ?? ""}
-                          onChange={(e) =>
-                            updateTicket(i, "earlyBirdUntil", e.target.value)
-                          }
-                        />
-                      </div>
-                    </div>
-                  )}
-                  {eventType === "PAID" &&
-                    t.earlyBirdPrice !== "" &&
-                    t.earlyBirdPrice != null &&
-                    t.earlyBirdUntil && (
-                      <p className="cev-group-hint">
-                        Early-bird ₦{Number(t.earlyBirdPrice).toLocaleString()}{" "}
-                        until{" "}
-                        {new Date(t.earlyBirdUntil).toLocaleString("en-NG", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    )}
-                  {Number(t.groupSize) > 1 && (
-                    <p className="cev-group-hint">
-                      One QR code admits {t.groupSize} guests at the gate
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="cev-add-row">
-              <button className="cev-add" onClick={addTicket}>
-                + Add Ticket
-              </button>
-              <button className="cev-add" onClick={addGroupTicket}>
-                + Group of Friends bundle
-              </button>
-            </div>
-          </div>
-
-          {/* INSTALLMENTS */}
-          {eventType === "PAID" && (
-            <div className="cev-block">
-              <p className="cev-label">Installment payments</p>
-              <button
-                type="button"
-                className={`cev-aff-toggle ${installmentsEnabled ? "is-on" : ""}`}
-                role="switch"
-                aria-checked={installmentsEnabled}
-                onClick={() => setInstallmentsEnabled((value) => !value)}
-              >
-                <span className="cev-aff-knob" aria-hidden="true" />
-                <span>Allow guests to pay in installments</span>
-              </button>
-              <p className="cev-sw-help">
-                A reservation holds the tickets, but the QR ticket is only issued after the full balance is paid.
-              </p>
-              {installmentsEnabled && (
-                <div className="cev-grid cev-installment-fields">
-                  <div className="cev-field">
-                    <label className="cev-field-label" htmlFor="cev-installment-percent">
-                      Minimum first payment %
-                    </label>
-                    <input
-                      id="cev-installment-percent"
-                      type="number"
-                      min="10"
-                      max="90"
-                      className="cev-input"
-                      value={installmentMinimumPercent}
-                      onChange={(e) => setInstallmentMinimumPercent(e.target.value)}
-                    />
-                  </div>
-                  <div className="cev-field">
-                    <label className="cev-field-label" htmlFor="cev-installment-due">
-                      Complete payment by
-                    </label>
-                    <input
-                      id="cev-installment-due"
-                      type="datetime-local"
-                      className="cev-input"
-                      max={form.startTime || undefined}
-                      value={installmentDueAt}
-                      onChange={(e) => setInstallmentDueAt(e.target.value)}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* GUEST REGISTRATION & CHECK-IN */}
-          <div className="cev-block">
-            <p className="cev-label">Guest registration &amp; check-in</p>
-            <GuestRegistrationSettings value={guestSettings} onChange={setGuestSettings} />
-          </div>
-
-          {/* AFFILIATES */}
-          <div className="cev-block">
-            <p className="cev-label">Affiliates</p>
-            <button
-              type="button"
-              className={`cev-aff-toggle ${affiliatesEnabled ? "is-on" : ""}`}
-              role="switch"
-              aria-checked={affiliatesEnabled}
-              onClick={() => setAffiliatesEnabled((v) => !v)}
-            >
-              <span className="cev-aff-knob" aria-hidden="true" />
-              <span>Allow affiliates</span>
+      <div className="ds-page ce-page">
+        <header className="ds-head ce-head">
+          <div className="ds-head-text">
+            <button type="button" className="ce-back" onClick={() => navigate(-1)}>
+              <span aria-hidden="true">←</span> Back
             </button>
-
-            {affiliatesEnabled && (
-              <div className="cev-aff-fields">
-                <div className="cev-field">
-                  <label className="cev-field-label" htmlFor="cev-aff-percent">
-                    Affiliate commission %
-                  </label>
-                  <input
-                    id="cev-aff-percent"
-                    type="number"
-                    min="1"
-                    max="50"
-                    placeholder="15"
-                    className="cev-input"
-                    value={affiliatePercent}
-                    onChange={(e) => setAffiliatePercent(e.target.value)}
-                  />
-                </div>
-                <p className="cev-group-hint">
-                  Affiliates earn {affPercentClamped}% of each ticket they sell
-                  — paid from your revenue.
-                </p>
-              </div>
-            )}
+            <span className="ds-kicker">New event</span>
+            <h1 className="ds-title">Create event</h1>
+            <p className="ds-sub">Set up the details, tickets and banner, then publish when you&apos;re ready. You can save a draft at any point.</p>
           </div>
-        </section>
+        </header>
 
-        {/* ══════════ LIVE PREVIEW COLUMN (presentational only) ══════════ */}
-        <aside className="cev-preview-col" aria-label="Event preview">
-          <p className="cev-preview-eyebrow">Live preview</p>
-          <div className="cev-preview-card">
-            <div className="cev-preview-banner">
-              {preview ? (
-                bannerFit === "contain" ? (
-                  <>
-                    <img
-                      src={preview}
-                      alt=""
-                      aria-hidden="true"
-                      className="cev-bimg-back"
-                    />
-                    <img src={preview} alt="" className="cev-bimg-front" />
-                  </>
-                ) : (
-                  <img src={preview} alt="" />
-                )
-              ) : (
-                <span className="cev-preview-banner-empty" aria-hidden="true">
-                  <Icon name="image" />
-                </span>
-              )}
-              <span
-                className={`cev-chip ${eventType === "FREE" ? "is-free" : "is-paid"}`}
-              >
-                {eventType}
-              </span>
-            </div>
-            <div className="cev-preview-body">
-              <h3 className="cev-preview-title">
-                {form.title || "Untitled event"}
-              </h3>
-              <p className="cev-preview-meta">
-                {form.startTime
-                  ? new Date(form.startTime).toLocaleString("en-NG", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })
-                  : "Date & time TBA"}
-              </p>
-              <p className="cev-preview-meta">
-                {form.location || "Location TBA"}
-              </p>
-              {form.description && (
-                <p className="cev-preview-desc">{form.description}</p>
-              )}
-              <div className="cev-preview-tiers">
-                {form.ticketTypes.map((t, i) => (
-                  <div className="cev-preview-tier" key={i}>
-                    <span>{t.name || `Ticket ${i + 1}`}</span>
-                    <strong>
-                      {eventType === "FREE"
-                        ? "Free"
-                        : t.price !== ""
-                          ? `₦${Number(t.price).toLocaleString()}`
-                          : "₦ —"}
-                    </strong>
-                  </div>
+        <div className="ce-layout">
+          <div className="ce-form">
+            {/* 01 — TYPE */}
+            <Step no={1} id="ce-type" title="Event type" hint="Free events skip pricing and payments.">
+              <div className="ce-seg" role="group" aria-label="Event type">
+                {[["PAID", "Paid event", "ticket"], ["FREE", "Free event", "badge"]].map(([type, label, icon]) => (
+                  <button key={type} type="button" aria-pressed={eventType === type} className={eventType === type ? "is-active" : ""} onClick={() => setEventType(type)}>
+                    <Icon name={icon} size={16} />
+                    {label}
+                  </button>
                 ))}
               </div>
-              {form.capacity && (
-                <p className="cev-preview-cap">
-                  Capacity · {form.capacity} guests
+              {templates.length > 0 && (
+                <label className="ds-field">
+                  <span className="ds-field-label">Start from a template <span className="ce-opt">optional</span></span>
+                  <select defaultValue="" onChange={e => { const t = templates.find(x => x.id === e.target.value); if (t) setForm(f => ({ ...f, category: t.category, ticketTypes: t.ticketTypes })); }}>
+                    <option value="">Choose a template</option>
+                    {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </Step>
+
+            {/* 02 — BANNER */}
+            <Step no={2} id="ce-banner" title="Banner" hint="16:9 works best — 1200 × 675 or larger.">
+              <label className={`ce-drop ${preview ? "has-img" : ""}`}>
+                {preview ? (
+                  <>
+                    <BannerImg src={preview} fit={bannerFit} />
+                    <span className="ce-drop-change"><Icon name="image" size={15} />Change image</span>
+                  </>
+                ) : (
+                  <span className="ce-drop-empty">
+                    <span className="ce-drop-icon" aria-hidden="true"><Icon name="image" size={24} /></span>
+                    <strong>Upload a banner</strong>
+                    <small>PNG or JPG · tap to choose a file</small>
+                  </span>
+                )}
+                <input
+                  hidden
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setBanner(file);
+                    setPreview(URL.createObjectURL(file));
+                  }}
+                />
+              </label>
+
+              {preview && (
+                <div className="ce-options is-two" role="group" aria-label="Banner display">
+                  {[["cover", "Fill frame", "Cinematic crop — edges may be cut."], ["contain", "Show everything", "Whole flyer visible on a blurred backdrop."]].map(([fit, name, desc]) => (
+                    <button key={fit} type="button" aria-pressed={bannerFit === fit} className={`ce-option ${bannerFit === fit ? "is-selected" : ""}`} onClick={() => setBannerFit(fit)}>
+                      <span className="ce-option-thumb"><BannerImg src={preview} fit={fit} /></span>
+                      <span className="ce-option-name">{name}</span>
+                      <span className="ce-option-desc">{desc}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Step>
+
+            {/* 03 — DETAILS */}
+            <Step no={3} id="ce-details" title="Details" hint="What, where and when.">
+              <div className="ce-grid">
+                <label className="ds-field ce-span2">
+                  <span className="ds-field-label">Event title</span>
+                  <input id="cev-title" name="title" placeholder="e.g. Afrobeats Under The Stars" onChange={updateField} />
+                </label>
+                <label className="ds-field ce-span2">
+                  <span className="ds-field-label">Venue</span>
+                  <input id="cev-location" name="location" placeholder="Venue name and address" onChange={updateField} />
+                </label>
+                <label className="ds-field">
+                  <span className="ds-field-label">Category</span>
+                  <select id="cev-category" name="category" value={form.category} onChange={updateField}>
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ds-field">
+                  <span className="ds-field-label">City</span>
+                  <input id="cev-city" name="city" placeholder="e.g. Lagos" onChange={updateField} />
+                </label>
+                <label className="ds-field">
+                  <span className="ds-field-label">Starts</span>
+                  <input id="cev-start" type="datetime-local" name="startTime" onChange={updateField} />
+                </label>
+                <label className="ds-field">
+                  <span className="ds-field-label">Ends</span>
+                  <input id="cev-end" type="datetime-local" name="endTime" onChange={updateField} />
+                </label>
+                <label className="ds-field">
+                  <span className="ds-field-label">Capacity</span>
+                  <input id="cev-capacity" type="number" min="1" name="capacity" placeholder="Total guests" onChange={updateField} />
+                </label>
+                <label className="ds-field ce-span2">
+                  <span className="ds-field-label">Description</span>
+                  <textarea
+                    id="cev-desc"
+                    rows={5}
+                    placeholder="Tell guests what to expect: line-up, dress code, what to bring…"
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
+            </Step>
+
+            {/* 04 — SALES WINDOW */}
+            <Step no={4} id="ce-sales" title="When do ticket sales close?" hint="After this moment nobody can buy a ticket — including at the gate.">
+              <div className="ce-options is-three" role="radiogroup" aria-label="When do ticket sales close?">
+                {SALES_CLOSE.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={salesCloseMode === o.id}
+                    className={`ce-option ${salesCloseMode === o.id ? "is-selected" : ""}`}
+                    onClick={() => setSalesCloseMode(o.id)}
+                  >
+                    <span className="ce-option-icon" aria-hidden="true"><Icon name={o.icon} size={16} /></span>
+                    <span className="ce-option-name">{o.name}</span>
+                    <span className="ce-option-desc">{o.desc}</span>
+                  </button>
+                ))}
+              </div>
+
+              {salesCloseMode === "custom" && (
+                <label className="ds-field ce-narrow">
+                  <span className="ds-field-label">Sales close at</span>
+                  <input
+                    id="cev-salesend"
+                    type="datetime-local"
+                    max={form.endTime || undefined}
+                    value={salesCloseCustom}
+                    aria-invalid={Boolean(salesCloseError)}
+                    onChange={(e) => setSalesCloseCustom(e.target.value)}
+                  />
+                  {salesCloseError && <span className="ce-err">{salesCloseError}</span>}
+                </label>
+              )}
+
+              {/* Live preview — resolves to the real moment as the
+                  organizer edits the start/end times above */}
+              {formatWhen(salesEndAt) && !salesCloseError ? (
+                <p className="ce-callout is-set">
+                  <Icon name="clock" size={16} />
+                  <span>Guests can buy tickets until <strong>{formatWhen(salesEndAt)}</strong>.</span>
+                </p>
+              ) : (
+                <p className="ce-callout">
+                  <Icon name="info" size={16} />
+                  <span>Set the start and end times in step 03 to see exactly when sales close.</span>
                 </p>
               )}
-            </div>
+            </Step>
+
+            {/* 05 — TICKETS */}
+            <Step no={5} id="ce-tickets" title="Tickets" hint={eventType === "PAID" ? "Add a tier for each price. Early-bird pricing is optional." : "Add a tier for each kind of free ticket."}>
+              <ol className="ce-tiers">
+                {form.ticketTypes.map((t, i) => (
+                  <li key={i} className="ce-tier">
+                    <span className="ce-tier-tag">Tier {String(i + 1).padStart(2, "0")}</span>
+                    <div className={`ce-tier-grid ${eventType === "PAID" ? "is-paid" : ""}`}>
+                      <label className="ds-field ce-tier-name">
+                        <span className="ds-field-label">Name</span>
+                        <input placeholder="e.g. Regular" value={t.name} onChange={(e) => updateTicket(i, "name", e.target.value)} />
+                      </label>
+                      {eventType === "PAID" && (
+                        <label className="ds-field">
+                          <span className="ds-field-label">Price ₦</span>
+                          <input type="number" min="0" placeholder="0" value={t.price} onChange={(e) => updateTicket(i, "price", e.target.value)} />
+                        </label>
+                      )}
+                      <label className="ds-field">
+                        <span className="ds-field-label">Quantity</span>
+                        <input type="number" min="1" placeholder="0" value={t.quantity} onChange={(e) => updateTicket(i, "quantity", e.target.value)} />
+                      </label>
+                      <label className="ds-field" title="How many guests one ticket admits — e.g. 4 for a Group of Friends bundle">
+                        <span className="ds-field-label">Admits</span>
+                        <input type="number" min="1" placeholder="1" value={t.groupSize ?? ""} onChange={(e) => updateTicket(i, "groupSize", e.target.value)} />
+                      </label>
+                    </div>
+                    {eventType === "PAID" && (
+                      <div className="ce-tier-eb">
+                        <label className="ds-field">
+                          <span className="ds-field-label">Early-bird price ₦ <span className="ce-opt">optional</span></span>
+                          <input id={`cev-ebprice-${i}`} type="number" min="0" placeholder="0" value={t.earlyBirdPrice ?? ""} onChange={(e) => updateTicket(i, "earlyBirdPrice", e.target.value)} />
+                        </label>
+                        <label className="ds-field">
+                          <span className="ds-field-label">Early-bird ends</span>
+                          <input id={`cev-ebuntil-${i}`} type="datetime-local" value={t.earlyBirdUntil ?? ""} onChange={(e) => updateTicket(i, "earlyBirdUntil", e.target.value)} />
+                        </label>
+                      </div>
+                    )}
+                    {(Number(t.groupSize) > 1 || (eventType === "PAID" && t.earlyBirdPrice !== "" && t.earlyBirdPrice != null && t.earlyBirdUntil)) && (
+                      <p className="ce-tier-notes">
+                        {eventType === "PAID" && t.earlyBirdPrice !== "" && t.earlyBirdPrice != null && t.earlyBirdUntil && (
+                          <span>
+                            <Icon name="timer" size={14} />
+                            Early-bird ₦{Number(t.earlyBirdPrice).toLocaleString()} until{" "}
+                            {new Date(t.earlyBirdUntil).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
+                          </span>
+                        )}
+                        {Number(t.groupSize) > 1 && (
+                          <span><Icon name="users" size={14} />One QR code admits {t.groupSize} guests at the gate</span>
+                        )}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="ce-add-row">
+                <button type="button" className="ce-add" onClick={addTicket}>
+                  <Icon name="plusCircle" size={16} />
+                  Add ticket tier
+                </button>
+                <button type="button" className="ce-add" onClick={addGroupTicket}>
+                  <Icon name="users" size={16} />
+                  Add group bundle
+                </button>
+              </div>
+            </Step>
+
+            {/* 06 — INSTALLMENTS */}
+            {eventType === "PAID" && (
+              <Step no={6} id="ce-installments" title="Installment payments" hint="Tickets are held on a reservation; the QR ticket is issued once the balance is paid.">
+                <Switch on={installmentsEnabled} onToggle={() => setInstallmentsEnabled((value) => !value)}>
+                  Allow guests to pay in installments
+                </Switch>
+                {installmentsEnabled && (
+                  <div className="ce-grid">
+                    <label className="ds-field">
+                      <span className="ds-field-label">Minimum first payment %</span>
+                      <input id="cev-installment-percent" type="number" min="10" max="90" value={installmentMinimumPercent} onChange={(e) => setInstallmentMinimumPercent(e.target.value)} />
+                      <span className="ds-hint">Between 10% and 90%.</span>
+                    </label>
+                    <label className="ds-field">
+                      <span className="ds-field-label">Complete payment by</span>
+                      <input id="cev-installment-due" type="datetime-local" max={form.startTime || undefined} value={installmentDueAt} onChange={(e) => setInstallmentDueAt(e.target.value)} />
+                      <span className="ds-hint">Must be before the event starts.</span>
+                    </label>
+                  </div>
+                )}
+              </Step>
+            )}
+
+            {/* 07 — GUESTS */}
+            <Step no={eventType === "PAID" ? 7 : 6} id="ce-guests" title="Guest registration & check-in" hint="Extra questions, ticket email message and gate rules.">
+              <div className="ce-rules">
+                <GuestRegistrationSettings value={guestSettings} onChange={setGuestSettings} />
+              </div>
+            </Step>
+
+            {/* 08 — AFFILIATES */}
+            <Step no={eventType === "PAID" ? 8 : 7} id="ce-affiliates" title="Affiliates" hint="Let promoters sell for a commission paid from your revenue.">
+              <Switch on={affiliatesEnabled} onToggle={() => setAffiliatesEnabled((v) => !v)}>
+                Allow affiliates
+              </Switch>
+              {affiliatesEnabled && (
+                <label className="ds-field ce-narrow">
+                  <span className="ds-field-label">Affiliate commission %</span>
+                  <input id="cev-aff-percent" type="number" min="1" max="50" placeholder="15" value={affiliatePercent} onChange={(e) => setAffiliatePercent(e.target.value)} />
+                  <span className="ds-hint">Affiliates earn <strong>{affPercentClamped}%</strong> of each ticket they sell.</span>
+                </label>
+              )}
+            </Step>
           </div>
-        </aside>
-      </div>
 
-      {/* ══════════ STICKY ACTION BAR ══════════ */}
-      <div className="cev-actionbar">
-        <button className="cev-btn cev-btn-ghost" onClick={() => submit("DRAFT")}>
-          Save Draft
-        </button>
-        <button className="cev-btn cev-btn-gold" onClick={() => submit("LIVE")}>
-          Publish Event
-        </button>
+          {/* LIVE PREVIEW (presentational only) */}
+          <aside className="ce-preview" aria-label="Event preview">
+            <span className="ds-label">Live preview</span>
+            <article className="ce-pcard">
+              <div className="ce-pbanner">
+                {preview ? (
+                  <BannerImg src={preview} fit={bannerFit} />
+                ) : (
+                  <span className="ce-pbanner-empty" aria-hidden="true"><Icon name="image" size={28} /></span>
+                )}
+                <span className={`ce-pchip ${eventType === "FREE" ? "is-free" : ""}`}>{eventType === "FREE" ? "Free" : "Paid"}</span>
+              </div>
+              <div className="ce-pbody">
+                <div className="ce-ptitle-row">
+                  <span className="ds-date" aria-hidden="true">
+                    <b>{startOk ? start.toLocaleString("en-NG", { month: "short" }) : "TBA"}</b>
+                    <span>{startOk ? start.getDate() : "—"}</span>
+                  </span>
+                  <div>
+                    <h3 className="ce-ptitle">{form.title || "Untitled event"}</h3>
+                    <p className="ce-pmeta">
+                      {startOk
+                        ? start.toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+                        : "Date & time TBA"}
+                    </p>
+                    <p className="ce-pmeta"><Icon name="pin" size={13} />{form.location || "Venue TBA"}{form.city ? `, ${form.city}` : ""}</p>
+                  </div>
+                </div>
+                {form.description && <p className="ce-pdesc">{form.description}</p>}
+                <ul className="ce-ptiers">
+                  {form.ticketTypes.map((t, i) => (
+                    <li key={i}>
+                      <span>{t.name || `Ticket ${i + 1}`}{Number(t.groupSize) > 1 ? ` · admits ${t.groupSize}` : ""}</span>
+                      <strong>
+                        {eventType === "FREE"
+                          ? "Free"
+                          : t.price !== ""
+                            ? `₦${Number(t.price).toLocaleString()}`
+                            : "₦ —"}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
+                {form.capacity && <p className="ce-pcap">Capacity · {Number(form.capacity).toLocaleString()} guests</p>}
+              </div>
+            </article>
+          </aside>
+        </div>
+
+        {/* STICKY ACTION BAR */}
+        <div className="ce-bar">
+          <span className="ce-bar-note">Publishing makes the event page and tickets live immediately.</span>
+          <div className="ce-bar-actions">
+            <button type="button" className="ds-btn is-ghost-dark" onClick={() => submit("DRAFT")}>Save draft</button>
+            <button type="button" className="ds-btn is-light" onClick={() => submit("LIVE")}>
+              <Icon name="live" size={16} />
+              Publish event
+            </button>
+          </div>
+        </div>
       </div>
-    </Shell>
+    </OrganizerChrome>
   );
 }
 
-/* ================= MODALS ================= */
-function LoadingModal() {
-  return (
-    <div className="cev-overlay">
-      <TictifyLoader fullScreen label="Publishing your event securely…" />
-    </div>
-  );
-}
-
+/* ================= RESULT ================= */
 function Modal({ type, message, onClose }) {
+  const bad = type === "error";
   return (
-    <div className="cev-overlay">
-      <div className="cev-modal">
-        <h3 className={type === "error" ? "is-error" : "is-success"}>
-          {type === "error" ? "Error" : "Success"}
-        </h3>
-        <p className="cev-modal-text">{message}</p>
-        <button className="cev-btn cev-btn-gold cev-w100" onClick={onClose}>
-          OK
-        </button>
+    <div className="ds-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ce-result-title">
+      <div className={`ds-modal ce-result ${bad ? "is-bad" : "is-good"}`}>
+        <span className="ce-result-icon" aria-hidden="true"><Icon name={bad ? "alertTriangle" : "checkCircle"} size={26} /></span>
+        <h3 id="ce-result-title">{bad ? "Check your event" : "Done"}</h3>
+        <p>{message}</p>
+        <button type="button" className="ds-btn is-primary is-block" onClick={onClose} autoFocus>{bad ? "Fix it" : "Go to my events"}</button>
       </div>
     </div>
   );
 }
-
-/* ══════════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button { font-family:var(--font-b); cursor:pointer; }
-input, textarea, select { font-family:var(--font-b); }
-
-/* ── Shell ── */
-.cev-shell { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.cev-body { flex:1; min-width:0; display:flex; flex-direction:column; }
-.cev-main { flex:1; width:100%; max-width:1160px; margin:0 auto; padding:clamp(16px,3vw,40px); }
-
-.cev-wordmark { font-family:var(--font-h); font-weight:800; font-size:21px; letter-spacing:-.02em; color:var(--text); background:none; border:none; text-align:left; padding:0; }
-.cev-wordmark em { font-style:normal; color:var(--gold); }
-
-.cev-side { display:none; }
-.cev-topbar { position:sticky; top:0; z-index:950; height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px,3vw,24px); background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-.cev-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); }
-.cev-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .3s, opacity .3s; }
-.cev-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-.cev-burger.is-open span:nth-child(2) { opacity:0; }
-.cev-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-
-.cev-drawer { position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(16px,4vw,28px) 28px; display:flex; flex-direction:column; opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
-.cev-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-
-.cev-nav { display:flex; flex-direction:column; gap:4px; }
-.cev-nav-item { position:relative; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:var(--r-sm); background:none; border:none; color:var(--muted); font-size:14.5px; font-weight:500; text-align:left; transition:color .2s, background .2s; }
-.cev-nav-item svg { width:18px; height:18px; flex-shrink:0; }
-.cev-nav-item:hover { color:var(--text); background:var(--card); }
-.cev-nav-item.is-active { background:var(--gold-dim); color:var(--gold); }
-.cev-nav-item.is-active::before { content:''; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--gold); }
-
-@media (min-width:1024px) {
-  .cev-side { display:flex; flex-direction:column; width:250px; flex-shrink:0; position:sticky; top:0; height:100svh; background:var(--surface); border-right:1px solid var(--border); padding:26px 14px 18px; }
-  .cev-side .cev-wordmark { padding:0 14px; margin-bottom:30px; }
-  .cev-side .cev-nav { flex:1; }
-  .cev-topbar { display:none; }
-  .cev-drawer { display:none; }
-}
-
-/* ── Page header ── */
-.cev-back { background:none; border:none; color:var(--muted); font-size:13.5px; padding:6px 0; margin-bottom:12px; transition:color .2s; }
-.cev-back:hover { color:var(--gold); }
-.cev-head { margin-bottom:26px; }
-.cev-title { font-family:var(--font-h); font-weight:700; font-size:clamp(24px,3.4vw,34px); letter-spacing:-.01em; }
-.cev-sub { color:var(--muted); font-size:14px; margin-top:6px; line-height:1.55; max-width:520px; }
-
-/* ── Layout ── */
-.cev-layout { display:grid; grid-template-columns:1fr; gap:clamp(18px,3vw,28px); align-items:start; }
-@media (min-width:1024px) {
-  .cev-layout { grid-template-columns:minmax(0,1fr) 340px; }
-  .cev-preview-col { position:sticky; top:24px; }
-}
-
-/* ── Form blocks ── */
-.cev-form { display:flex; flex-direction:column; gap:22px; min-width:0; }
-.cev-block { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:clamp(16px,2.6vw,24px); }
-.cev-label { font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
-
-/* toggle */
-.cev-toggle { display:flex; gap:8px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:999px; padding:5px; }
-.cev-toggle-btn { flex:1; padding:11px 12px; border-radius:999px; border:none; background:transparent; color:var(--muted); font-weight:600; font-size:13.5px; transition:background .25s, color .25s; }
-.cev-toggle-btn.is-active { background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); font-weight:700; }
-
-/* affiliate toggle (checkbox-pill) */
-.cev-aff-toggle { display:inline-flex; align-items:center; gap:10px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:999px; padding:8px 18px 8px 8px; color:var(--muted); font-weight:600; font-size:13.5px; transition:border-color .25s, color .25s, background .25s; }
-.cev-aff-toggle:hover { border-color:var(--border-h); }
-.cev-aff-knob { position:relative; width:34px; height:20px; border-radius:999px; background:rgba(255,255,255,.1); flex-shrink:0; transition:background .25s; }
-.cev-aff-knob::after { content:''; position:absolute; top:3px; left:3px; width:14px; height:14px; border-radius:50%; background:var(--muted); transition:transform .25s, background .25s; }
-.cev-aff-toggle.is-on { border-color:rgba(201,178,247,.5); background:var(--gold-dim); color:var(--gold); }
-.cev-aff-toggle.is-on .cev-aff-knob { background:var(--gold); }
-.cev-aff-toggle.is-on .cev-aff-knob::after { transform:translateX(14px); background:#0F0A18; }
-.cev-aff-fields { margin-top:14px; display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
-.cev-aff-fields .cev-field { width:min(100%,240px); }
-
-/* banner dropzone */
-.cev-banner { display:grid; place-items:center; width:100%; aspect-ratio:16/9; border-radius:var(--r-sm); border:1.5px dashed rgba(201,178,247,.45); background:var(--gold-dim); overflow:hidden; cursor:pointer; position:relative; transition:border-color .25s, background .25s; }
-.cev-banner:hover { border-color:var(--gold); background:rgba(201,178,247,.16); }
-.cev-banner.has-img { border-style:solid; border-color:var(--border); background:var(--surface); }
-.cev-banner-img { width:100%; height:100%; object-fit:cover; display:block; }
-.cev-banner-empty { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; color:var(--text); padding:16px; }
-.cev-banner-empty strong { font-family:var(--font-h); font-size:14.5px; }
-.cev-banner-empty small { color:var(--muted); font-size:12px; }
-.cev-banner-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:rgba(201,178,247,.16); color:var(--gold); margin-bottom:4px; }
-.cev-banner-icon svg { width:20px; height:20px; }
-
-/* fields */
-.cev-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.cev-span2 { grid-column:1 / -1; }
-@media (max-width:560px) { .cev-grid { grid-template-columns:1fr; } }
-.cev-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
-.cev-field-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.cev-input { width:100%; padding:13px 15px; background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; outline:none; color-scheme:dark; transition:border-color .2s, box-shadow .2s; }
-.cev-input::placeholder { color:var(--muted); }
-.cev-input:focus { border-color:rgba(201,178,247,.5); box-shadow:0 0 0 3px var(--gold-dim); }
-.cev-textarea { resize:vertical; min-height:100px; line-height:1.55; }
-
-/* category select */
-.cev-selectwrap { position:relative; }
-.cev-selectinput { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:38px; }
-.cev-selectinput option { background:var(--surface); color:var(--text); }
-.cev-caret { position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; font-size:12px; }
-
-/* tickets */
-.cev-tickets { display:flex; flex-direction:column; gap:10px; }
-.cev-ticket { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; transition:border-color .25s; }
-.cev-ticket:hover { border-color:var(--border-h); }
-.cev-ticket-tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); background:var(--gold-dim); padding:3px 10px; border-radius:999px; margin-bottom:10px; }
-.cev-ticket-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:10px; }
-.cev-add { margin-top:12px; width:100%; background:transparent; border:1.5px dashed rgba(201,178,247,.45); color:var(--gold); padding:12px; border-radius:var(--r-sm); font-weight:600; font-size:13.5px; transition:background .25s, border-color .25s; }
-.cev-add-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.cev-group-hint { margin-top:8px; margin-right:8px; font-size:12px; color:var(--gold); background:var(--gold-dim); border-radius:8px; padding:7px 12px; display:inline-block; }
-.cev-eb-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:10px; margin-top:10px; }
-@media (max-width:560px) { .cev-add-row { grid-template-columns:1fr; } }
-.cev-add:hover { background:var(--gold-dim); border-color:var(--gold); }
-
-/* ── Preview card ── */
-.cev-preview-eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
-.cev-preview-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.4); }
-.cev-preview-banner { position:relative; aspect-ratio:16/9; background:var(--card); display:grid; place-items:center; overflow:hidden; }
-.cev-preview-banner img { width:100%; height:100%; object-fit:cover; display:block; }
-.cev-preview-banner-empty { color:var(--muted); }
-.cev-preview-banner-empty svg { width:34px; height:34px; opacity:.6; }
-.cev-chip { position:absolute; top:12px; left:12px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:4px 11px; border-radius:999px; backdrop-filter:blur(8px); }
-.cev-chip.is-paid { background:rgba(201,178,247,.9); color:#0F0A18; }
-.cev-chip.is-free { background:rgba(107,240,160,.9); color:#0F0A18; }
-.cev-preview-body { padding:18px; }
-.cev-preview-title { font-family:var(--font-h); font-weight:700; font-size:17px; letter-spacing:-.01em; margin-bottom:8px; overflow-wrap:anywhere; }
-.cev-preview-meta { color:var(--muted); font-size:13px; margin-bottom:4px; }
-.cev-preview-desc { color:var(--muted); font-size:12.5px; line-height:1.55; margin-top:8px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
-.cev-preview-tiers { margin-top:14px; border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px; }
-.cev-preview-tier { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; }
-.cev-preview-tier span { color:var(--muted); overflow-wrap:anywhere; }
-.cev-preview-tier strong { font-family:var(--font-h); font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.cev-preview-cap { margin-top:12px; font-size:12px; color:var(--muted); }
-
-/* ── Sticky action bar ── */
-.cev-actionbar { position:sticky; bottom:0; z-index:900; display:flex; justify-content:flex-end; gap:12px; margin-top:26px; padding:14px 0; background:linear-gradient(180deg, transparent, rgba(15,10,24,.88) 30%); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid var(--border); }
-.cev-btn { border-radius:999px; font-weight:600; font-size:14px; padding:13px 26px; border:1px solid transparent; transition:transform .2s, box-shadow .2s, border-color .2s; white-space:nowrap; }
-.cev-btn-gold { background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); font-weight:700; }
-.cev-btn-gold:hover { transform:translateY(-1px); box-shadow:0 8px 26px var(--gold-glo); }
-.cev-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
-.cev-btn-ghost:hover { border-color:var(--border-h); }
-.cev-w100 { width:100%; }
-@media (max-width:480px) {
-  .cev-actionbar { flex-direction:column-reverse; }
-  .cev-actionbar .cev-btn { width:100%; }
-}
-
-/* ── Banner display mode (cover / contain) ── */
-/* ── Sales window ── */
-.cev-sw-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.cev-sw-card { display:flex; flex-direction:column; gap:3px; text-align:left; padding:12px; background:rgba(255,255,255,.03); border:1.5px solid var(--border); border-radius:var(--r-sm); transition:border-color .2s, background .2s; }
-.cev-sw-card:hover { border-color:var(--border-h); }
-.cev-sw-card.is-selected { border-color:var(--gold); background:var(--gold-dim); }
-.cev-sw-ic { font-size:17px; line-height:1.2; margin-bottom:4px; }
-.cev-sw-name { font-family:var(--font-h); font-weight:700; font-size:13px; color:var(--text); }
-.cev-sw-card.is-selected .cev-sw-name { color:var(--gold); }
-.cev-sw-desc { font-size:12px; color:var(--muted); line-height:1.45; }
-.cev-sw-custom { margin-top:12px; }
-.cev-sw-err { font-size:12px; color:var(--danger); margin-top:6px; line-height:1.45; }
-.cev-sw-preview { margin-top:14px; font-size:13px; color:var(--text); line-height:1.55; }
-.cev-sw-preview strong { color:var(--gold); font-weight:700; }
-.cev-sw-preview-empty { color:var(--muted); }
-.cev-sw-help { margin-top:6px; font-size:12px; color:var(--muted); line-height:1.5; }
-@media (max-width:640px) {
-  .cev-sw-row { grid-template-columns:1fr; }
-}
-
-.cev-bfit { margin-top:14px; }
-.cev-bfit-title { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
-.cev-bfit-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.cev-bfit-card { display:flex; flex-direction:column; gap:3px; text-align:left; padding:10px; background:rgba(255,255,255,.03); border:1.5px solid var(--border); border-radius:var(--r-sm); transition:border-color .2s, background .2s; }
-.cev-bfit-card:hover { border-color:var(--border-h); }
-.cev-bfit-card.is-selected { border-color:var(--gold); background:var(--gold-dim); }
-.cev-bfit-thumb { display:block; position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:var(--surface); margin-bottom:7px; }
-.cev-bfit-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
-.cev-bfit-name { font-family:var(--font-h); font-weight:700; font-size:13px; color:var(--text); }
-.cev-bfit-card.is-selected .cev-bfit-name { color:var(--gold); }
-.cev-bfit-desc { font-size:12px; color:var(--muted); line-height:1.45; }
-.cev-preview-banner .cev-chip { z-index:2; }
-img.cev-bimg-back { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(18px) saturate(1.1); transform:scale(1.15); opacity:.55; }
-img.cev-bimg-front { position:relative; z-index:1; width:100%; height:100%; object-fit:contain; display:block; }
-
-/* ── Modals ── */
-.cev-overlay { position:fixed; inset:0; z-index:3000; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
-.cev-modal { width:min(100%,380px); background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:clamp(24px,5vw,32px); text-align:center; animation:cevPop .3s ease; }
-@keyframes cevPop { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-.cev-modal h3 { font-family:var(--font-h); font-size:18px; font-weight:700; margin-bottom:10px; }
-.cev-modal h3.is-error { color:var(--danger); }
-.cev-modal h3.is-success { color:var(--live); }
-.cev-modal-text { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:20px; }
-.cev-spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--gold); border-radius:50%; margin:0 auto 16px; animation:cevSpin 1s linear infinite; }
-@keyframes cevSpin { to { transform:rotate(360deg); } }
-
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;

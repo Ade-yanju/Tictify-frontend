@@ -418,3 +418,10 @@
 @media (prefers-reduced-motion: reduce) {
   .orgx-mobile-drawer, .orgx-cta, .orgx-nav-item { transition: none; }
 }
+
+/* Narrow sidebar (≤ 1180): keep the ticket CTA on one line */
+.orgx-cta-t { white-space: nowrap; }
+@media (max-width: 1180px) {
+  .orgx-cta { gap: 8px; padding: 12px 14px; }
+  .orgx-cta-t { font-size: 16px; }
+}

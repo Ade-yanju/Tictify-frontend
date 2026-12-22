@@ -1,71 +1,48 @@
 /* ═══════════════════════════════════════════════════════════
-   OrganizerEventStats.jsx — Tictify 2026 Organizer Ops
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
+   OrganizerEventStats.jsx — Event performance
+   Built on the organizer design system (components/OrganizerDS).
+   Frame: header + event picker · portfolio strip (4) ·
+   sell-through ranking (8) + door rate (4) · event tickets.
+   `?eventId=` (linked from the dashboard) focuses one event.
+   Stats + promoter leaderboard loading are unchanged.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { getToken } from "../../services/authService";
-import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
 import OrganizerChrome from "../../components/OrganizerChrome";
 import TictifyLoader from "../../components/TictifyLoader";
-import OrganizerEventAnalytics from "../../components/OrganizerEventAnalytics";
+import { PageHead, Stat, Stamp, Panel, Empty, Skeleton } from "../../components/OrganizerDS";
+import { num, naira, compactNaira, pct } from "../../utils/organizerFormat";
+import "../../styles/organizer-stats.css";
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Nav icons (inline, dependency-free) ─────────────────── */
-
-const NAV = [
-  { key: "dashboard", label: "Dashboard", to: "/organizer/dashboard", icon: "grid" },
-  { key: "create", label: "Create Event", to: "/organizer/create-event", icon: "plusCircle" },
-  { key: "events", label: "My Events", to: "/organizer/events", icon: "calendar" },
-  { key: "sales", label: "Sales", to: "/organizer/sales", icon: "bars" },
-  { key: "scan", label: "Scan Tickets", to: "/organizer/scan/select", icon: "qr" },
-  { key: "withdraw", label: "Withdraw", to: "/organizer/withdraw", icon: "wallet" },
-];
-
-/* ── App shell: sidebar ≥1024px, blurred top bar below ───── */
-function Shell({ active, children }) {
-  return (
-    <OrganizerChrome active={active} legacyPrefix="oes">
-      {children}
-    </OrganizerChrome>
-  );
-}
-
-/* ================= SAFE DEFAULT ================= */
 const EMPTY_EVENTS = [];
 
-export default function OrganizerEventStats() {
+function fullDate(value) {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? "Date to be announced"
+    : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
 
+export default function OrganizerEventStats() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const focusId = params.get("eventId");
 
   const [events, setEvents] = useState(EMPTY_EVENTS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [promoStats, setPromoStats] = useState({});
 
-  /* ================= LOAD STATS ================= */
+  /* ── Load stats ── */
   useEffect(() => {
     async function loadStats() {
       try {
-        const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/organizer/events/stats`,
-          {
-            headers: {
-              Authorization: `Bearer ${getToken()}`,
-            },
-          },
-        );
-
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/organizer/events/stats`, {
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
         if (!res.ok) throw new Error("Failed to load stats");
-
         const data = await res.json();
         setEvents(Array.isArray(data) ? data : []);
       } catch {
@@ -74,25 +51,20 @@ export default function OrganizerEventStats() {
         setLoading(false);
       }
     }
-
     loadStats();
   }, []);
 
-  /* ================= LOAD PROMOTER LEADERBOARDS ================= */
+  /* ── Load promoter leaderboards ── */
   useEffect(() => {
-    if (!events.length) return;
+    if (!events.length) return undefined;
     let cancelled = false;
-
     async function loadPromoters() {
       const entries = await Promise.all(
         events.map(async (event) => {
           try {
-            const res = await fetch(
-              `${import.meta.env.VITE_API_URL}/api/tickets/promoters/${event.eventId}`,
-              {
-                headers: { Authorization: `Bearer ${getToken()}` },
-              },
-            );
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/tickets/promoters/${event.eventId}`, {
+              headers: { Authorization: `Bearer ${getToken()}` },
+            });
             if (!res.ok) return [event.eventId, null];
             return [event.eventId, await res.json()];
           } catch {
@@ -102,307 +74,223 @@ export default function OrganizerEventStats() {
       );
       if (!cancelled) setPromoStats(Object.fromEntries(entries));
     }
-
     loadPromoters();
     return () => {
       cancelled = true;
     };
   }, [events]);
 
+  const focused = focusId ? events.find((e) => String(e.eventId) === String(focusId)) : null;
+  const shown = focused ? [focused] : events;
+
+  const totals = events.reduce(
+    (t, e) => ({
+      sold: t.sold + Number(e.ticketsSold || 0),
+      scanned: t.scanned + Number(e.ticketsScanned || 0),
+      revenue: t.revenue + Number(e.revenue || 0),
+      capacity: t.capacity + Number(e.totalTickets || Number(e.ticketsSold || 0) + Number(e.ticketsRemaining || 0)),
+    }),
+    { sold: 0, scanned: 0, revenue: 0, capacity: 0 },
+  );
+
+  const pick = (id) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set("eventId", id);
+    else next.delete("eventId");
+    setParams(next, { replace: true });
+  };
+
   return (
-    <Shell
-      active="events"
-      title="Event Performance"
-      subtitle="Ticket sales, scans, and revenue overview"
-    >
-      {/* ================= LOADING — skeleton shimmer ================= */}
-      {loading && (
+    <OrganizerChrome active="/organizer/events" legacyPrefix="st">
+      {loading ? (
         <>
           <TictifyLoader compact label="Loading event performance…" />
-          <section className="oes-grid">
-          {[0, 1, 2].map((i) => (
-            <article className="oes-card oes-skel" key={i}>
-              <div className="oes-skel-banner" />
-              <div className="oes-body">
-                <span className="oes-skel-line" style={{ width: "62%" }} />
-                <span className="oes-skel-line" style={{ width: "40%" }} />
-                <div className="oes-stats-grid">
-                  <span className="oes-skel-tile" />
-                  <span className="oes-skel-tile" />
-                  <span className="oes-skel-tile" />
-                  <span className="oes-skel-tile" />
-                </div>
-              </div>
-            </article>
-          ))}
-        </section>
+          <Skeleton blocks={[96, [112, 112, 112, 112], [260, 260], 220, 220]} />
         </>
-      )}
-
-      {error && !loading && (
-        <div className="oes-error">
-          <p>{error}</p>
+      ) : error ? (
+        <div className="ds-page">
+          <Empty icon="alert" title="Couldn’t load your stats"
+            action={<button type="button" className="ds-btn is-primary" onClick={() => window.location.reload()}>Try again</button>}>
+            {error}
+          </Empty>
         </div>
-      )}
-
-      {!loading && !error && (
-        <>
-          {/* ================= EMPTY ================= */}
-          <OrganizerEventAnalytics events={events} />
+      ) : (
+        <div className="ds-page st-page">
+          <PageHead
+            kicker="Event performance"
+            title={focused ? focused.title : "Event stats"}
+            sub={focused ? fullDate(focused.date) : "Sell-through, door scans and revenue for every event you run."}
+          >
+            {events.length > 0 && (
+              <label className="st-picker">
+                <span className="ds-sr">Show event</span>
+                <Icon name="calendar" size={16} />
+                <select value={focused ? String(focused.eventId) : ""} onChange={(e) => pick(e.target.value)}>
+                  <option value="">All events ({num(events.length)})</option>
+                  {events.map((e) => <option key={e.eventId} value={String(e.eventId)}>{e.title}</option>)}
+                </select>
+                <Icon name="chevronDown" size={16} />
+              </label>
+            )}
+          </PageHead>
 
           {events.length === 0 ? (
-            <div className="oes-empty">
-              <div className="oes-empty-icon" aria-hidden="true">
-                <Icon name="bars" />
-              </div>
-              <p>You haven’t hosted any events yet.</p>
-              <button
-                className="oes-btn oes-btn-gold"
-                onClick={() => navigate("/organizer/create-event")}
-              >
-                Create an Event
-              </button>
-            </div>
+            <Empty icon="bars" title="No events to measure yet"
+              action={<button type="button" className="ds-btn is-primary" onClick={() => navigate("/organizer/create-event")}><Icon name="plus" size={16} /> Create event</button>}>
+              Once you publish an event, its sales and door scans show up here.
+            </Empty>
           ) : (
-            <section className="oes-grid">
-              {events.map((event) => (
-                <article key={event.eventId} className="oes-card">
-                  {/* ================= BANNER ================= */}
-                  <div className="oes-banner-wrap">
-                    <img
-                      src={event.banner}
-                      alt={event.title}
-                      className="oes-banner"
-                      loading="lazy"
-                    />
+            <>
+              {focused ? (
+                <button type="button" className="ds-link st-back" onClick={() => pick("")}>
+                  <Icon name="arrowLeft" size={14} /> Show all events
+                </button>
+              ) : (
+                <>
+                  <section className="ds-stats st-strip" aria-label="All events">
+                    <Stat icon="ticket" label="Tickets sold" value={num(totals.sold)} meta={`${pct(totals.sold, totals.capacity)}% of ${num(totals.capacity)} seats`} />
+                    <Stat icon="checkCircle" label="Admitted" value={num(totals.scanned)} meta={`${pct(totals.scanned, totals.sold)}% of tickets scanned`} />
+                    <Stat icon="coins" label="Revenue" value={compactNaira(totals.revenue)} title={naira(totals.revenue)} meta="All events, gross" tone="accent" />
+                    <Stat icon="calendar" label="Events" value={num(events.length)} meta={`${num(events.filter((e) => e.status === "LIVE").length)} live now`} />
+                  </section>
+                  <section className="st-insights">
+                    <SellThrough events={events} onPick={pick} />
+                    <DoorRate scanned={totals.scanned} sold={totals.sold} />
+                  </section>
+                </>
+              )}
 
-                    <span className={`oes-status ${statusClass(event.status)}`}>
-                      {event.status}
-                    </span>
+              <section className="st-list" aria-label="Events">
+                {!focused && (
+                  <div className="st-list-head">
+                    <span className="ds-label">Every event</span>
+                    <h2 className="ds-panel-title">Event by event</h2>
                   </div>
-
-                  {/* ================= BODY ================= */}
-                  <div className="oes-body">
-                    <h3 className="oes-event-title">{event.title}</h3>
-
-                    <p className="oes-meta">
-                      {new Date(event.date).toDateString()}
-                    </p>
-
-                    <div className="oes-stats-grid">
-                      <Stat
-                        label="Tickets Sold"
-                        value={event.ticketsSold ?? 0}
-                      />
-                      <Stat
-                        label="Remaining"
-                        value={event.ticketsRemaining ?? 0}
-                      />
-                      <Stat label="Scanned" value={event.ticketsScanned ?? 0} />
-                      <Stat
-                        label="Revenue"
-                        value={`₦${(event.revenue ?? 0).toLocaleString()}`}
-                        accent
-                      />
-                    </div>
-
-                    <PromoterBoard data={promoStats[event.eventId]} />
-                  </div>
-                </article>
-              ))}
-            </section>
+                )}
+                {shown.map((event) => (
+                  <EventTicket key={event.eventId} event={event} promo={promoStats[event.eventId]} open={Boolean(focused)} />
+                ))}
+              </section>
+            </>
           )}
-        </>
+        </div>
       )}
-    </Shell>
+    </OrganizerChrome>
   );
 }
 
-/* ================= STATUS → CLASS ================= */
-function statusClass(status) {
-  if (status === "LIVE") return "is-live";
-  if (status === "ENDED") return "is-ended";
-  return "is-pending";
+/* Sell-through ranking — one hue, sorted, labelled rows. */
+function SellThrough({ events, onPick }) {
+  const rows = events
+    .map((e) => {
+      const sold = Number(e.ticketsSold || 0);
+      const cap = Number(e.totalTickets || sold + Number(e.ticketsRemaining || 0));
+      return { id: e.eventId, title: e.title, sold, cap, rate: pct(sold, cap) };
+    })
+    .sort((a, b) => b.rate - a.rate)
+    .slice(0, 6);
+  return (
+    <Panel className="st-sell" label="Sell-through" title="Best-selling events" meta="Share of each event’s tickets already sold">
+      <ul className="st-sell-list">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <button type="button" onClick={() => onPick(String(r.id))}>
+              <span className="st-sell-row">
+                <span className="st-sell-name" title={r.title}>{r.title}</span>
+                <span className="st-sell-num">{num(r.sold)}<small>/{num(r.cap)}</small></span>
+                <span className="st-sell-pct">{r.rate}%</span>
+              </span>
+              <span className="ds-meter"><i style={{ width: `${r.rate}%` }} /></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
 }
 
-/* ================= PROMOTER LEADERBOARD ================= */
-function PromoterBoard({ data }) {
-  if (!data) return null; // still loading or fetch failed — stay quiet
-
-  const promoters = Array.isArray(data.promoters)
-    ? [...data.promoters].sort(
-        (a, b) => (b.ticketsSold ?? 0) - (a.ticketsSold ?? 0),
-      )
-    : [];
-
+/* Door rate — one proportion, so a single figure with a ring. */
+function DoorRate({ scanned, sold }) {
+  const rate = pct(scanned, sold);
+  const r = 52;
+  const c = 2 * Math.PI * r;
   return (
-    <div className="oes-promo">
-      <h4 className="oes-promo-title">Promoter leaderboard</h4>
+    <Panel className="st-door" label="At the door" title="Admission rate" meta={`${num(scanned)} of ${num(sold)} tickets scanned`}>
+      <div className="st-ring" role="img" aria-label={`${rate}% of sold tickets scanned at the door`}>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r={r} className="st-ring-track" />
+          <circle cx="60" cy="60" r={r} className="st-ring-fill" strokeDasharray={`${(rate / 100) * c} ${c}`} />
+        </svg>
+        <span><strong>{rate}%</strong><small>admitted</small></span>
+      </div>
+    </Panel>
+  );
+}
 
+function EventTicket({ event, promo, open }) {
+  const sold = Number(event.ticketsSold || 0);
+  const left = Number(event.ticketsRemaining || 0);
+  const cap = Number(event.totalTickets || sold + left);
+  const scanned = Number(event.ticketsScanned || 0);
+  return (
+    <article className="st-ticket">
+      <div className="st-ticket-media">
+        {event.banner ? <img src={event.banner} alt="" loading="lazy" /> : <span aria-hidden="true"><Icon name="ticket" size={28} /></span>}
+      </div>
+      <div className="st-ticket-body">
+        <header className="st-ticket-head">
+          <div>
+            <h3 className="st-ticket-title">{event.title}</h3>
+            <p className="st-ticket-date">{fullDate(event.date)}</p>
+          </div>
+          <Stamp status={event.status} />
+        </header>
+        <div className="st-ticket-meter">
+          <span className="ds-meter"><i style={{ width: `${pct(sold, cap)}%` }} /></span>
+          <small>{pct(sold, cap)}% sold</small>
+        </div>
+        <dl className="st-ticket-figs">
+          <div><dt>Sold</dt><dd>{num(sold)}</dd></div>
+          <div><dt>Remaining</dt><dd>{num(left)}</dd></div>
+          <div><dt>Scanned</dt><dd>{num(scanned)}<small>{pct(scanned, sold)}%</small></dd></div>
+          <div><dt>Revenue</dt><dd className="is-money" title={naira(event.revenue)}>{compactNaira(event.revenue)}</dd></div>
+        </dl>
+        <PromoterBoard data={promo} open={open} />
+      </div>
+    </article>
+  );
+}
+
+function PromoterBoard({ data, open }) {
+  if (!data) return null; // still loading or fetch failed — stay quiet
+  const promoters = Array.isArray(data.promoters)
+    ? [...data.promoters].sort((a, b) => (b.ticketsSold ?? 0) - (a.ticketsSold ?? 0))
+    : [];
+  return (
+    <details className="st-promo" open={open}>
+      <summary>
+        <Icon name="trophy" size={15} />
+        <span>Promoter leaderboard</span>
+        <small>{promoters.length ? `${num(promoters.length)} promoter${promoters.length === 1 ? "" : "s"}` : "No promoter sales yet"}</small>
+        <Icon name="chevronDown" size={15} />
+      </summary>
       {promoters.length === 0 ? (
-        <p className="oes-promo-empty">
-          No promoter sales yet — share promoter links from My Events to start
-          tracking.
-        </p>
+        <p className="st-promo-empty">Share promoter links from My Events to start tracking who sells your tickets.</p>
       ) : (
         <>
-          <ul className="oes-promo-list">
+          <ol className="st-promo-list">
             {promoters.map((p, i) => (
-              <li className="oes-promo-row" key={p.code}>
-                <span
-                  className={`oes-promo-rank ${i < 3 ? "is-medal" : ""}`}
-                  aria-hidden="true"
-                >
-                  {i + 1}
-                </span>
-                <span className="oes-promo-code">{p.code}</span>
-                <span className="oes-promo-sold">
-                  {(p.ticketsSold ?? 0).toLocaleString()}{" "}
-                  {(p.ticketsSold ?? 0) === 1 ? "ticket" : "tickets"}
-                </span>
-                <span className="oes-promo-rev">
-                  ₦{(p.revenue ?? 0).toLocaleString()}
-                </span>
+              <li key={p.code}>
+                <span className={`st-promo-rank ${i < 3 ? "is-top" : ""}`}>{i + 1}</span>
+                <span className="st-promo-code">{p.code}</span>
+                <span className="st-promo-sold">{num(p.ticketsSold)} sold</span>
+                <span className="st-promo-rev">{naira(p.revenue)}</span>
               </li>
             ))}
-          </ul>
-          <p className="oes-promo-direct">
-            Direct (no promoter): {(data.directSales ?? 0).toLocaleString()}{" "}
-            tickets
-          </p>
+          </ol>
+          <p className="st-promo-direct">Direct sales (no promoter): <b>{num(data.directSales)}</b> tickets</p>
         </>
       )}
-    </div>
+    </details>
   );
 }
-
-/* ================= STAT ================= */
-function Stat({ label, value, accent }) {
-  return (
-    <div className={`oes-stat ${accent ? "is-accent" : ""}`}>
-      <span className="oes-stat-label">{label}</span>
-      <strong className="oes-stat-value">{value}</strong>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button { font-family:var(--font-b); cursor:pointer; }
-
-@keyframes oesFadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
-@keyframes oesShimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
-
-/* ── Shell ── */
-.oes-app { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.oes-sidebar { position:sticky; top:0; height:100svh; width:250px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--border); padding:26px 16px; display:flex; flex-direction:column; }
-.oes-wordmark { font-family:var(--font-h); font-weight:800; font-size:23px; letter-spacing:-.02em; color:var(--text); background:none; border:none; text-align:left; padding:2px 12px; }
-.oes-wordmark span { color:var(--gold); }
-.oes-sidebar .oes-wordmark { margin-bottom:30px; }
-.oes-nav { display:flex; flex-direction:column; gap:4px; }
-.oes-nav-item { position:relative; display:flex; align-items:center; gap:12px; padding:11px 14px; background:none; border:none; border-radius:var(--r-sm); color:var(--muted); font-size:14.5px; font-weight:500; text-align:left; transition:color .2s, background .2s; }
-.oes-nav-item svg { width:19px; height:19px; flex-shrink:0; }
-.oes-nav-item:hover { color:var(--text); background:var(--card); }
-.oes-nav-item.is-active { color:var(--gold); background:var(--gold-dim); }
-.oes-nav-item.is-active::before { content:''; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--gold); }
-
-.oes-topbar { display:none; }
-.oes-burger { display:none; flex-direction:column; justify-content:center; align-items:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:12px; }
-.oes-burger span { display:block; width:18px; height:2px; background:var(--text); border-radius:2px; transition:transform .3s, opacity .3s; }
-.oes-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-.oes-burger.is-open span:nth-child(2) { opacity:0; }
-.oes-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-.oes-drawer { display:none; }
-
-.oes-main { flex:1; min-width:0; padding:clamp(16px,3vw,40px); }
-.oes-head { margin-bottom:clamp(22px,4vw,34px); }
-.oes-title { font-family:var(--font-h); font-weight:800; font-size:clamp(24px,4vw,34px); letter-spacing:-.02em; }
-.oes-subtitle { color:var(--muted); font-size:14.5px; margin-top:7px; line-height:1.6; }
-
-/* ── Grid + cards ── */
-.oes-grid { display:grid; gap:clamp(14px,2.4vw,24px); grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); animation:oesFadeUp .4s ease; }
-.oes-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column; transition:transform .3s, border-color .3s; }
-.oes-card:hover { transform:translateY(-4px); border-color:var(--border-h); }
-.oes-banner-wrap { position:relative; height:clamp(150px,22vw,200px); background:#000; }
-.oes-banner { width:100%; height:100%; object-fit:cover; display:block; }
-.oes-status { position:absolute; top:12px; right:12px; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.1em; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-.oes-status.is-live { background:rgba(107,240,160,.16); border:1px solid rgba(107,240,160,.45); color:var(--live); }
-.oes-status.is-ended { background:rgba(224,92,92,.16); border:1px solid rgba(224,92,92,.45); color:var(--danger); }
-.oes-status.is-pending { background:var(--gold-dim); border:1px solid rgba(201,178,247,.45); color:var(--gold); }
-.oes-body { padding:clamp(16px,3vw,22px); display:flex; flex-direction:column; gap:6px; flex:1; }
-.oes-event-title { font-family:var(--font-h); font-weight:700; font-size:17px; letter-spacing:-.01em; }
-.oes-meta { font-size:13px; color:var(--muted); margin-bottom:10px; }
-
-/* KPI tiles */
-.oes-stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:auto; }
-.oes-stat { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); padding:12px 12px 10px; display:flex; flex-direction:column; gap:5px; min-width:0; }
-.oes-stat.is-accent { background:linear-gradient(180deg, var(--gold-dim), rgba(255,255,255,.03) 90%); border-color:rgba(201,178,247,.3); }
-.oes-stat-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.oes-stat-value { font-family:var(--font-h); font-weight:700; font-size:16.5px; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.oes-stat.is-accent .oes-stat-value { color:var(--gold); }
-
-/* ── Promoter leaderboard ── */
-.oes-promo { margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
-.oes-promo-title { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
-.oes-promo-empty { color:var(--muted); font-size:12.5px; line-height:1.6; }
-.oes-promo-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
-.oes-promo-row { display:flex; align-items:center; gap:10px; padding:8px 10px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); min-width:0; }
-.oes-promo-rank { flex-shrink:0; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.06); border:1px solid var(--border); color:var(--muted); font-family:var(--font-h); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; }
-.oes-promo-rank.is-medal { background:var(--gold-dim); border-color:rgba(201,178,247,.4); color:var(--gold); }
-.oes-promo-code { flex:1; min-width:0; font-family:var(--font-h); font-weight:700; font-size:13px; letter-spacing:.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.oes-promo-sold { flex-shrink:0; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.oes-promo-rev { flex-shrink:0; font-family:var(--font-h); font-weight:700; font-size:12.5px; color:var(--gold); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.oes-promo-direct { margin-top:9px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
-
-/* ── Buttons / error / empty ── */
-.oes-btn { padding:13px 26px; border-radius:999px; border:1px solid transparent; font-weight:700; font-size:14px; transition:transform .25s, box-shadow .25s; }
-.oes-btn-gold { background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); }
-.oes-btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 30px var(--gold-glo); }
-.oes-error { background:rgba(224,92,92,.08); border:1px solid rgba(224,92,92,.3); border-radius:var(--r); padding:clamp(20px,4vw,28px); animation:oesFadeUp .4s ease; }
-.oes-error p { color:var(--danger); font-size:14.5px; }
-.oes-empty { background:var(--card); border:1px dashed var(--border-h); border-radius:var(--r); padding:clamp(36px,7vw,60px) clamp(20px,4vw,32px); text-align:center; display:grid; justify-items:center; gap:16px; animation:oesFadeUp .4s ease; }
-.oes-empty p { color:var(--muted); font-size:14.5px; }
-.oes-empty-icon { width:60px; height:60px; border-radius:18px; background:var(--gold-dim); color:var(--gold); display:grid; place-items:center; }
-.oes-empty-icon svg { width:28px; height:28px; }
-
-/* ── Skeleton shimmer ── */
-.oes-skel { pointer-events:none; }
-.oes-skel-banner, .oes-skel-line, .oes-skel-tile { position:relative; overflow:hidden; background:rgba(255,255,255,.06); display:block; }
-.oes-skel-banner::after, .oes-skel-line::after, .oes-skel-tile::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); animation:oesShimmer 1.4s infinite; }
-.oes-skel-banner { height:clamp(150px,22vw,200px); }
-.oes-skel-line { height:13px; border-radius:6px; margin-bottom:6px; }
-.oes-skel-tile { height:64px; border-radius:var(--r-sm); }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width:1023px) {
-  .oes-app { display:block; }
-  .oes-sidebar { display:none; }
-  .oes-topbar { position:sticky; top:0; z-index:900; display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 16px; background:rgba(15,10,24,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-  .oes-burger { display:flex; }
-  .oes-drawer { display:flex; flex-direction:column; gap:2px; position:fixed; inset:60px 0 0 0; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(16px,5vw,32px); z-index:899; opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .3s, transform .3s; }
-  .oes-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-  .oes-drawer-item { display:flex; align-items:center; gap:14px; background:none; border:none; border-bottom:1px solid var(--border); color:var(--text); font-family:var(--font-h); font-size:17px; font-weight:600; text-align:left; padding:18px 4px; }
-  .oes-drawer-item svg { width:20px; height:20px; color:var(--muted); }
-  .oes-drawer-item.is-active { color:var(--gold); }
-  .oes-drawer-item.is-active svg { color:var(--gold); }
-}
-@media (max-width:360px) {
-  .oes-stats-grid { grid-template-columns:1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;

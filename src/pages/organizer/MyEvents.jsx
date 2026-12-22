@@ -1,83 +1,44 @@
 /* ═══════════════════════════════════════════════════════════
-   MyEvents.jsx — Tictify 2026 Organizer Console
-   Inter Tight + Big Shoulders · ink #0F0A18 · purple #6320AE / lilac #C9B2F7
-   UI overhaul only — fetch / publish / end / delete / share
-   logic preserved exactly.
+   MyEvents.jsx — My events
+   Built on the organizer design system (components/OrganizerDS).
+   Frame
+     head      kicker · title · Create event
+     toolbar   status filter (with counts) · search
+     grid      event tickets (3 / 2 / 1 columns)
+               banner + stamp · date stub · title/venue · sell-through
+               meter · tiers · revenue · primary actions + Tools menu
+   Fetch / publish / end / delete / duplicate / export logic and the
+   edit, promoter and discount modals are unchanged.
 ═══════════════════════════════════════════════════════════ */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getToken } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { Paged } from "../../components/Pagination";
 import OrganizerChrome from "../../components/OrganizerChrome";
-import TictifyLoader from "../../components/TictifyLoader";
+import { Empty, PageHead, Skeleton, Stamp } from "../../components/OrganizerDS";
 import ShareSheet from "../../components/ShareSheet";
 import { buyOnWhatsAppUrl } from "../../utils/whatsapp";
+import { naira, num } from "../../utils/organizerFormat";
 import OrganizerCohostModal from "../../components/OrganizerCohostModal";
 import GateStaffModal from "../../components/GateStaffModal";
+import "../../styles/organizer-myevents.css";
 
-function injectStyles(id, content) {
-  if (typeof document !== "undefined" && !document.getElementById(id)) {
-    const el = document.createElement("style");
-    el.id = id;
-    el.innerHTML = content;
-    document.head.appendChild(el);
-  }
-}
-
-/* ── Shell nav icons (inline, dependency-free) ───────────────── */
-const NavIc = {
-  dashboard: (
-    <Icon name="grid" />
-  ),
-  create: (
-    <Icon name="plusCircle" />
-  ),
-  events: (
-    <Icon name="calendar" />
-  ),
-  sales: (
-    <Icon name="bars" />
-  ),
-  scan: (
-    <Icon name="qr" />
-  ),
-  withdraw: (
-    <Icon name="wallet" />
-  ),
-};
-
-const NAV_ITEMS = [
-  { label: "Dashboard", path: "/organizer/dashboard", icon: NavIc.dashboard },
-  { label: "Create Event", path: "/organizer/create-event", icon: NavIc.create },
-  { label: "Insights", path: "/organizer/insights", icon: NavIc.sales },
-  { label: "Referrals", path: "/organizer/referrals", icon: NavIc.users || NavIc.sales },
-  { label: "My Events", path: "/organizer/events", icon: NavIc.events },
-  { label: "Sales", path: "/organizer/sales", icon: NavIc.sales },
-  { label: "Scan Tickets", path: "/organizer/scan/select", icon: NavIc.scan },
-  { label: "Withdraw", path: "/organizer/withdraw", icon: NavIc.withdraw },
+const STATUS_TABS = [
+  ["ALL", "All"],
+  ["LIVE", "Live"],
+  ["DRAFT", "Drafts"],
+  ["ENDED", "Ended"],
 ];
 
-/* ── App shell: sidebar ≥1024px, top bar + drawer below ──────── */
-function Shell({ active, children }) {
-  return (
-    <OrganizerChrome active={active} legacyPrefix="mev">
-      {children}
-    </OrganizerChrome>
-  );
-}
-
-/* ── Presentational helpers ──────────────────────────────────── */
-function statusClass(status) {
-  if (status === "LIVE") return "is-live";
-  if (status === "ENDED") return "is-ended";
-  if (status === "DRAFT") return "is-draft";
-  return "is-pending";
-}
-function fmtMoney(n) {
-  const v = Number(n);
-  if (isNaN(v)) return "₦0";
-  return `₦${v.toLocaleString()}`;
+function dateParts(value) {
+  const d = value ? new Date(value) : null;
+  if (!d || isNaN(d)) return null;
+  return {
+    month: d.toLocaleString("en-NG", { month: "short" }),
+    day: d.getDate(),
+    long: d.toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }),
+  };
 }
 
 const CATEGORIES = [
@@ -99,6 +60,54 @@ function toLocalInput(d) {
   return new Date(dt.getTime() - dt.getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 16);
+}
+
+/* ── Tools menu: secondary per-event actions ──────────────── */
+function ToolsMenu({ items }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  return (
+    <div className="ev-tools" ref={ref}>
+      <button type="button" className="ev-act is-icon" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span aria-hidden="true">•••</span>
+        <span className="ds-sr">More actions</span>
+      </button>
+      {open && (
+        <div className="ev-menu" role="menu">
+          {items.filter(Boolean).map((it, i) =>
+            it === "sep" ? (
+              <hr key={`sep-${i}`} />
+            ) : (
+              <button
+                key={it.label}
+                type="button"
+                role="menuitem"
+                className={it.danger ? "is-danger" : ""}
+                disabled={it.disabled}
+                onClick={() => { setOpen(false); it.onClick(); }}
+              >
+                <Icon name={it.icon} size={15} />
+                {it.label}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function MyEvents() {
@@ -252,19 +261,16 @@ export default function MyEvents() {
     fetchEvents();
   }, []);
 
+  const counts = events.reduce((acc, e) => ({ ...acc, [e.status]: (acc[e.status] || 0) + 1 }), { ALL: events.length });
+  const filtering = eventStatus !== "ALL" || eventQuery.trim();
+
   return (
-    <Shell active="/organizer/events">
+    <OrganizerChrome active="/organizer/events" legacyPrefix="evlist">
       {confirmDelete && (
         <ConfirmModal
           onCancel={() => setConfirmDelete(null)}
           onConfirm={() => deleteEvent(confirmDelete)}
-        />
-      )}
-
-      {promoEvent && (
-        <PromoterModal
-          event={promoEvent}
-          onClose={() => setPromoEvent(null)}
+          busy={processingId === confirmDelete}
         />
       )}
 
@@ -300,302 +306,237 @@ export default function MyEvents() {
         />
       )}
 
-      {editEvent && (
-        <EditEventModal
-          event={editEvent}
-          onClose={() => setEditEvent(null)}
-          onSaved={async (message) => {
-            setEditEvent(null);
-            setSuccessNotice(message || "Event updated successfully");
-            await fetchEvents();
-          }}
-        />
-      )}
-
-      {discountEvent && (
-        <DiscountModal
-          event={discountEvent}
-          onClose={() => setDiscountEvent(null)}
-        />
-      )}
-
       {successNotice && (
-        <div className="mev-toast" role="status">
+        <div className="ev-toast" role="status">
+          <Icon name="checkCircle" size={16} />
           {successNotice}
         </div>
       )}
 
-      {/* HEADER */}
-      <header className="mev-head">
-        <div>
-          <h1 className="mev-title">My Events</h1>
-          <p className="mev-sub">Manage, publish, and monitor your events</p>
-        </div>
+      <div className="ds-page ev-page">
+        {/* Modals that use the legacy mev-* markup live inside the page
+            root so organizer-myevents.css can re-skin them. */}
+        {editEvent && (
+          <EditEventModal
+            event={editEvent}
+            onClose={() => setEditEvent(null)}
+            onSaved={async (message) => {
+              setEditEvent(null);
+              setSuccessNotice(message || "Event updated successfully");
+              await fetchEvents();
+            }}
+          />
+        )}
 
-        <button
-          className="mev-btn mev-btn-gold"
-          onClick={() => navigate("/organizer/create-event")}
-        >
-          + Create Event
-        </button>
-      </header>
+        {promoEvent && (
+          <PromoterModal
+            event={promoEvent}
+            onClose={() => setPromoEvent(null)}
+          />
+        )}
 
-      <div className="mev-toolbar">
-        <div className="mev-tabs">{[["ALL", "All events"], ["LIVE", "Live"], ["DRAFT", "Drafts"], ["ENDED", "Ended"]].map(([value, label]) => <button type="button" key={value} className={eventStatus === value ? "is-active" : ""} onClick={() => setEventStatus(value)}>{label}</button>)}</div>
-        <label className="mev-search"><Icon name="search" size={15} /><input value={eventQuery} onChange={(e) => setEventQuery(e.target.value)} placeholder="Search events" aria-label="Search events" /></label>
-      </div>
+        {discountEvent && (
+          <DiscountModal
+            event={discountEvent}
+            onClose={() => setDiscountEvent(null)}
+          />
+        )}
 
-      {/* LOADING SKELETON */}
-      {loading && (
-        <>
-          <TictifyLoader compact label="Loading your events…" />
-          <section className="mev-grid" aria-hidden="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div className="mev-skel-card" key={i}>
-                <div className="mev-skel mev-skel-banner" />
-                <div className="mev-skel" style={{ height: 18, width: "70%" }} />
-                <div className="mev-skel" style={{ height: 13, width: "50%" }} />
-                <div className="mev-skel" style={{ height: 34 }} />
-              </div>
-            ))}
-          </section>
-        </>
-      )}
-
-      {/* EMPTY */}
-      {!loading && events.length === 0 && (
-        <section className="mev-empty">
-          <p className="mev-empty-icon"><Icon name="calendar" /></p>
-          <h3 className="mev-empty-title">No events yet</h3>
-          <p className="mev-empty-text">
-            Create your first event and start selling tickets.
-          </p>
-          <button
-            className="mev-btn mev-btn-gold"
-            onClick={() => navigate("/organizer/create-event")}
-          >
-            Create Event
+        <PageHead kicker="Events" title="My events" sub="Publish, share and run every event from one place.">
+          <button type="button" className="ds-btn is-primary" onClick={() => navigate("/organizer/create-event")}>
+            <Icon name="plusCircle" size={16} />
+            Create event
           </button>
-        </section>
-      )}
+        </PageHead>
 
-      {/* GRID */}
-      {!loading && events.length > 0 && (
-        <Paged items={visibleEvents} perPage={12} label="events" light>{(rows) => (
-        <section className="mev-grid">
-          {rows.map((event) => {
-            /* Server-computed availability mirrors the checkout guards
-               exactly, so these numbers are what will actually sell. */
-            const avail = event.availability;
-            const capacity = Number(avail?.capacity ?? event.capacity) || 0;
-            const sold =
-              Number(avail?.totalSold ?? event.sold ?? event.ticketsSold ?? 0) || 0;
-            const left =
-              avail?.remaining != null
-                ? avail.remaining
-                : Math.max(0, capacity - sold);
-            const tiers = avail?.tiers || [];
-            const ownerControls = event.organizerRole !== "CO_HOST";
-            const pct =
-              capacity > 0
-                ? Math.min(100, Math.round((sold / capacity) * 100))
-                : 0;
+        {!loading && events.length > 0 && (
+          <div className="ev-toolbar">
+            <div className="ev-tabs" role="tablist" aria-label="Filter by status">
+              {STATUS_TABS.map(([value, label]) => (
+                <button type="button" role="tab" aria-selected={eventStatus === value} key={value} className={eventStatus === value ? "is-active" : ""} onClick={() => setEventStatus(value)}>
+                  {label}
+                  <small>{num(counts[value] || 0)}</small>
+                </button>
+              ))}
+            </div>
+            <label className="ev-search">
+              <Icon name="search" size={16} />
+              <input value={eventQuery} onChange={(e) => setEventQuery(e.target.value)} placeholder="Search by title or venue" aria-label="Search events" />
+            </label>
+          </div>
+        )}
 
-            return (
-              <article key={event._id} className="mev-card">
-                <div className="mev-banner">
-                  {event.banner ? (
-                    <img src={event.banner} alt="" loading="lazy" />
-                  ) : (
-                    <span className="mev-banner-fallback" aria-hidden="true">
-                      {(event.title || "?").charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                  <span className={`mev-badge ${statusClass(event.status)}`}>
-                    {event.status}
-                  </span>
-                </div>
+        {loading && <Skeleton blocks={[52, [380, 380, 380], [380, 380, 380]]} />}
 
-                <div className="mev-card-body">
-                  <h3 className="mev-card-title">{event.title}</h3>
-                  <p className="mev-card-meta">
-                    {new Date(event.date).toDateString()} • {event.location}
-                  </p>
+        {!loading && events.length === 0 && (
+          <Empty
+            icon="calendar"
+            title="No events yet"
+            action={
+              <button type="button" className="ds-btn is-primary" onClick={() => navigate("/organizer/create-event")}>
+                <Icon name="plusCircle" size={16} />
+                Create your first event
+              </button>
+            }
+          >
+            Create an event and start selling tickets in minutes.
+          </Empty>
+        )}
 
-                  {capacity > 0 && (
-                    <div className="mev-progress-wrap">
-                      <div className="mev-progress">
-                        <div
-                          className="mev-progress-fill"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="mev-progress-label">
-                        {sold} sold · {left} left of {capacity} · {pct}%
+        {!loading && events.length > 0 && visibleEvents.length === 0 && (
+          <Empty icon="search" title="Nothing matches">
+            {filtering ? "No events match this filter. Try another status or clear the search." : ""}
+          </Empty>
+        )}
+
+        {!loading && visibleEvents.length > 0 && (
+          <Paged items={visibleEvents} perPage={12} label="events" light>{(rows) => (
+            <section className="ev-grid" aria-label="Events">
+              {rows.map((event) => {
+                /* Server-computed availability mirrors the checkout guards
+                   exactly, so these numbers are what will actually sell. */
+                const avail = event.availability;
+                const capacity = Number(avail?.capacity ?? event.capacity) || 0;
+                const sold =
+                  Number(avail?.totalSold ?? event.sold ?? event.ticketsSold ?? 0) || 0;
+                const left =
+                  avail?.remaining != null
+                    ? avail.remaining
+                    : Math.max(0, capacity - sold);
+                const tiers = avail?.tiers || [];
+                const ownerControls = event.organizerRole !== "CO_HOST";
+                const pct =
+                  capacity > 0
+                    ? Math.min(100, Math.round((sold / capacity) * 100))
+                    : 0;
+                const d = dateParts(event.date);
+                const busy = processingId === event._id;
+
+                return (
+                  <article key={event._id} className={`ev-card is-${String(event.status || "").toLowerCase()}`}>
+                    <div className="ev-banner">
+                      {event.banner ? (
+                        <img src={event.banner} alt="" loading="lazy" />
+                      ) : (
+                        <span className="ev-banner-fallback" aria-hidden="true">
+                          {(event.title || "?").charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="ev-stamps">
+                        <Stamp status={event.status} />
+                        {!ownerControls && <span className="ev-role">Co-host</span>}
                       </span>
                     </div>
-                  )}
 
-                  {/* Per-tier breakdown — stacks to one row per tier on
-                      narrow screens (see .mev-tiers @media below) */}
-                  {tiers.length > 0 && (
-                    <ul className="mev-tiers">
-                      {tiers.map((t) => (
-                        <li
-                          className={`mev-tier ${t.soldOut ? "is-out" : ""}`}
-                          key={t.name}
-                        >
-                          <span className="mev-tier-name" title={t.name}>
-                            {t.name}
-                          </span>
-                          <span className="mev-tier-sold">
-                            {t.sold}/{t.quantity ?? "—"}
-                          </span>
-                          <span className="mev-tier-left">
-                            {t.soldOut ? "Sold out" : `${t.remaining} left`}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                    <div className="ev-body">
+                      <div className="ev-title-row">
+                        <span className="ds-date" aria-hidden="true"><b>{d ? d.month : "TBA"}</b><span>{d ? d.day : "—"}</span></span>
+                        <div className="ev-title-text">
+                          <h3 className="ev-title">{event.title}</h3>
+                          <p className="ev-meta">
+                            {d && <span>{d.long}</span>}
+                            {event.location && <span><Icon name="pin" size={13} />{event.location}</span>}
+                          </p>
+                        </div>
+                      </div>
 
-                  {event.revenue != null && (
-                    <p className="mev-revenue">{fmtMoney(event.revenue)}</p>
-                  )}
-                </div>
+                      {capacity > 0 && (
+                        <div className="ev-sell">
+                          <div className="ev-sell-top">
+                            <span><strong>{num(sold)}</strong> sold</span>
+                            <span>{num(left)} left · {pct}%</span>
+                          </div>
+                          <div className="ds-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${pct}% of capacity sold`}>
+                            <i style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      )}
 
-                <div className="mev-actions">
-                  <button
-                    className="mev-abtn mev-abtn-share"
-                    onClick={() => setShareEvent(event)}
-                    aria-haspopup="dialog"
-                  >
-                    Share
-                  </button>
+                      {tiers.length > 0 && (
+                        <ul className="ev-tiers">
+                          {tiers.map((t) => (
+                            <li className={t.soldOut ? "is-out" : ""} key={t.name}>
+                              <span className="ev-tier-name" title={t.name}>{t.name}</span>
+                              <span className="ev-tier-sold">{num(t.sold)}/{t.quantity ?? "—"}</span>
+                              <span className="ev-tier-left">{t.soldOut ? "Sold out" : `${num(t.remaining)} left`}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
 
-                  {ownerControls && (<>
-                  <button
-                    className="mev-abtn mev-abtn-tool"
-                    onClick={() => setPromoEvent(event)}
-                  >
-                    Promoter link
-                  </button>
+                      {event.revenue != null && (
+                        <p className="ev-revenue">
+                          <span>Revenue</span>
+                          <strong>{naira(event.revenue)}</strong>
+                        </p>
+                      )}
+                    </div>
 
-                  <button
-                    className="mev-abtn mev-abtn-tool mev-abtn-cohost"
-                    onClick={() => setCohostEvent(event)}
-                  >
-                    Co-hosts
-                  </button>
-
-                  <button
-                    className="mev-abtn mev-abtn-tool mev-abtn-cohost"
-                    onClick={() => setGateStaffEvent(event)}
-                  >
-                    Gate staff
-                  </button>
-
-                  <button
-                    className="mev-abtn mev-abtn-tool"
-                    onClick={() => setEditEvent(event)}
-                  >
-                    Edit
-                  </button>
-                  <button className="mev-abtn mev-abtn-tool" onClick={() => duplicateEvent(event)}>
-                    Duplicate
-                  </button>
-
-                  <button
-                    className="mev-abtn mev-abtn-tool"
-                    onClick={() => setDiscountEvent(event)}
-                  >
-                    Discount codes
-                  </button>
-
-                  <button
-                    className="mev-abtn mev-abtn-tool"
-                    disabled={exportingId === event._id}
-                    onClick={() => exportGuestList(event)}
-                  >
-                    {exportingId === event._id ? "Exporting…" : "Guest list (CSV)"}
-                  </button>
-
-                  {event.status === "DRAFT" && (
-                    <button
-                      className="mev-abtn mev-abtn-publish"
-                      disabled={processingId === event._id}
-                      onClick={() => updateStatus(event._id, "publish")}
-                    >
-                      Publish
-                    </button>
-                  )}
-
-                  {event.status === "LIVE" && (
-                    <>
-                      <button
-                        className="mev-abtn mev-abtn-end"
-                        disabled={processingId === event._id}
-                        onClick={() => updateStatus(event._id, "end")}
-                      >
-                        End
+                    <div className="ev-actions">
+                      {event.status === "DRAFT" && ownerControls && (
+                        <button type="button" className="ev-act is-primary" disabled={busy} onClick={() => updateStatus(event._id, "publish")}>
+                          <Icon name="live" size={15} />
+                          {busy ? "Publishing…" : "Publish"}
+                        </button>
+                      )}
+                      {event.status === "LIVE" && ownerControls && (
+                        <button type="button" className="ev-act is-primary" onClick={() => navigate(`/organizer/scan?event=${event._id}`)}>
+                          <Icon name="qr" size={15} />
+                          Scan
+                        </button>
+                      )}
+                      <button type="button" className="ev-act" onClick={() => setShareEvent(event)} aria-haspopup="dialog">
+                        <Icon name="share" size={15} />
+                        Share
                       </button>
-
-                      <button
-                        className="mev-abtn mev-abtn-scan"
-                        onClick={() =>
-                          navigate(`/organizer/scan?event=${event._id}`)
-                        }
-                      >
-                        Scan
-                      </button>
-                    </>
-                  )}
-
-                  {event.organizerRole !== "CO_HOST" && (
-                    <button
-                      className="mev-abtn mev-abtn-tool"
-                      onClick={() => navigate(`/organizer/guests?event=${event._id}`)}
-                    >
-                      Guests &amp; invites
-                    </button>
-                  )}
-
-                  {event.status === "ENDED" && (
-                    <button
-                      className="mev-abtn mev-abtn-delete"
-                      disabled={processingId === event._id}
-                      onClick={() => setConfirmDelete(event._id)}
-                    >
-                      Delete
-                    </button>
-                  )}
-                  </>)}
-                </div>
-              </article>
-            );
-          })}
-        </section>
-        )}</Paged>
-      )}
-    </Shell>
+                      {ownerControls && (
+                        <button type="button" className="ev-act" onClick={() => setEditEvent(event)}>
+                          <Icon name="book" size={15} />
+                          Edit
+                        </button>
+                      )}
+                      {ownerControls && (
+                        <ToolsMenu
+                          items={[
+                            { label: "Guests & invites", icon: "users", onClick: () => navigate(`/organizer/guests?event=${event._id}`) },
+                            { label: "Stats", icon: "trend", onClick: () => navigate(`/organizer/stats?eventId=${event._id}`) },
+                            { label: exportingId === event._id ? "Exporting…" : "Guest list (CSV)", icon: "share", disabled: exportingId === event._id, onClick: () => exportGuestList(event) },
+                            "sep",
+                            { label: "Promoter link", icon: "link", onClick: () => setPromoEvent(event) },
+                            { label: "Co-hosts", icon: "user", onClick: () => setCohostEvent(event) },
+                            { label: "Gate staff", icon: "shield", onClick: () => setGateStaffEvent(event) },
+                            { label: "Discount codes", icon: "percent", onClick: () => setDiscountEvent(event) },
+                            { label: "Duplicate", icon: "copy", onClick: () => duplicateEvent(event) },
+                            (event.status === "LIVE" || event.status === "ENDED") && "sep",
+                            event.status === "LIVE" && { label: busy ? "Ending…" : "End event", icon: "flag", danger: true, disabled: busy, onClick: () => updateStatus(event._id, "end") },
+                            event.status === "ENDED" && { label: "Delete", icon: "x", danger: true, disabled: busy, onClick: () => setConfirmDelete(event._id) },
+                          ]}
+                        />
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          )}</Paged>
+        )}
+      </div>
+    </OrganizerChrome>
   );
 }
 
 /* ================= MODALS ================= */
 
-function ConfirmModal({ onCancel, onConfirm }) {
+function ConfirmModal({ onCancel, onConfirm, busy }) {
   return (
-    <div className="mev-overlay">
-      <div className="mev-modal">
-        <h3>Delete Event?</h3>
-        <p>This action cannot be undone.</p>
-        <div className="mev-modal-actions">
-          <button className="mev-btn mev-btn-ghost" onClick={onCancel}>
-            Cancel
-          </button>
-          <button className="mev-abtn mev-abtn-delete" onClick={onConfirm}>
-            Delete
-          </button>
+    <div className="ds-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ev-del-title" onClick={onCancel}>
+      <div className="ds-modal ev-confirm" onClick={(e) => e.stopPropagation()}>
+        <span className="ev-confirm-icon" aria-hidden="true"><Icon name="alertTriangle" size={24} /></span>
+        <h3 id="ev-del-title">Delete event?</h3>
+        <p>The event, its page and its ticket setup are removed for good. This can't be undone.</p>
+        <div className="ev-confirm-actions">
+          <button type="button" className="ds-btn is-secondary" onClick={onCancel}>Cancel</button>
+          <button type="button" className="ds-btn ev-btn-danger" onClick={onConfirm} disabled={busy}>{busy ? "Deleting…" : "Delete"}</button>
         </div>
       </div>
     </div>
@@ -1389,257 +1330,15 @@ function DiscountModal({ event, onClose }) {
     </div>
   );
 }
-
 function ErrorModal({ message, onClose }) {
   return (
-    <div className="mev-overlay" onClick={onClose}>
-      <div
-        className="mev-modal mev-error-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3>Something went wrong</h3>
+    <div className="ds-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ev-err-title" onClick={onClose}>
+      <div className="ds-modal ev-confirm" onClick={(e) => e.stopPropagation()}>
+        <span className="ev-confirm-icon" aria-hidden="true"><Icon name="alertTriangle" size={24} /></span>
+        <h3 id="ev-err-title">Something went wrong</h3>
         <p>{message}</p>
-        <div className="mev-modal-actions">
-          <button className="mev-btn mev-btn-ghost" onClick={onClose}>
-            OK
-          </button>
-        </div>
+        <button type="button" className="ds-btn is-primary is-block" onClick={onClose}>OK</button>
       </div>
     </div>
   );
 }
-
-/* ══════════════════════════════════════════════════════════════
-   CSS — all responsive behavior lives here
-══════════════════════════════════════════════════════════════ */
-const CSS = `
-
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-:root {
-  --bg:#0F0A18; --surface:#150F22; --card:rgba(255,255,255,0.04);
-  --border:rgba(255,255,255,0.08); --border-h:rgba(255,255,255,0.18);
-  --gold:#C9B2F7; --gold-dim:rgba(201,178,247,0.12); --gold-glo:rgba(201,178,247,0.22);
-  --text:#F5F1FB; --muted:#B3A8C7; --danger:#E05C5C; --live:#6BF0A0;
-  --font-h:'Inter Tight',sans-serif; --font-b:'Inter Tight',sans-serif;
-  --r:20px; --r-sm:12px;
-}
-body { background:var(--bg); color:var(--text); font-family:var(--font-b); -webkit-font-smoothing:antialiased; overflow-x:clip; }
-button { font-family:var(--font-b); cursor:pointer; }
-
-/* ── Shell ── */
-.mev-shell { display:flex; min-height:100svh; background:var(--bg); color:var(--text); font-family:var(--font-b); }
-.mev-body { flex:1; min-width:0; display:flex; flex-direction:column; }
-.mev-main { flex:1; width:100%; max-width:1160px; margin:0 auto; padding:clamp(16px,3vw,40px); }
-
-.mev-wordmark { font-family:var(--font-h); font-weight:800; font-size:21px; letter-spacing:-.02em; color:var(--text); background:none; border:none; text-align:left; padding:0; }
-.mev-wordmark em { font-style:normal; color:var(--gold); }
-
-.mev-side { display:none; }
-.mev-topbar { position:sticky; top:0; z-index:950; height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 clamp(16px,3vw,24px); background:rgba(15,10,24,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
-.mev-burger { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:42px; height:42px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); }
-.mev-burger span { display:block; width:17px; height:2px; background:var(--text); border-radius:2px; transition:transform .3s, opacity .3s; }
-.mev-burger.is-open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
-.mev-burger.is-open span:nth-child(2) { opacity:0; }
-.mev-burger.is-open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
-
-.mev-drawer { position:fixed; inset:60px 0 0 0; z-index:940; background:rgba(15,10,24,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); padding:18px clamp(16px,4vw,28px) 28px; display:flex; flex-direction:column; opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .25s, transform .25s; overflow-y:auto; }
-.mev-drawer.is-open { opacity:1; transform:none; pointer-events:auto; }
-
-.mev-nav { display:flex; flex-direction:column; gap:4px; }
-.mev-nav-item { position:relative; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:var(--r-sm); background:none; border:none; color:var(--muted); font-size:14.5px; font-weight:500; text-align:left; transition:color .2s, background .2s; }
-.mev-nav-item svg { width:18px; height:18px; flex-shrink:0; }
-.mev-nav-item:hover { color:var(--text); background:var(--card); }
-.mev-nav-item.is-active { background:var(--gold-dim); color:var(--gold); }
-.mev-nav-item.is-active::before { content:''; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--gold); }
-
-@media (min-width:1024px) {
-  .mev-side { display:flex; flex-direction:column; width:250px; flex-shrink:0; position:sticky; top:0; height:100svh; background:var(--surface); border-right:1px solid var(--border); padding:26px 14px 18px; }
-  .mev-side .mev-wordmark { padding:0 14px; margin-bottom:30px; }
-  .mev-side .mev-nav { flex:1; }
-  .mev-topbar { display:none; }
-  .mev-drawer { display:none; }
-}
-
-/* ── Header ── */
-.mev-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:28px; }
-.mev-title { font-family:var(--font-h); font-weight:700; font-size:clamp(24px,3.4vw,34px); letter-spacing:-.01em; }
-.mev-sub { color:var(--muted); font-size:14px; margin-top:6px; }
-
-/* ── Buttons ── */
-.mev-btn { border-radius:999px; font-weight:600; font-size:14px; padding:12px 22px; border:1px solid transparent; transition:transform .2s, box-shadow .2s, border-color .2s; white-space:nowrap; }
-.mev-btn-gold { background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); font-weight:700; }
-.mev-btn-gold:hover { transform:translateY(-1px); box-shadow:0 8px 26px var(--gold-glo); }
-.mev-btn-ghost { background:transparent; color:var(--text); border-color:var(--border); }
-.mev-btn-ghost:hover { border-color:var(--border-h); }
-
-/* ── Grid + cards ── */
-.mev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr)); gap:clamp(14px,2vw,20px); }
-.mev-card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; transition:transform .25s, border-color .25s; }
-.mev-card:hover { transform:translateY(-3px); border-color:var(--border-h); }
-
-.mev-banner { position:relative; aspect-ratio:16/9; background:linear-gradient(135deg, var(--gold-dim), rgba(255,255,255,.03)); display:grid; place-items:center; overflow:hidden; }
-.mev-banner img { width:100%; height:100%; object-fit:cover; display:block; }
-.mev-banner-fallback { font-family:var(--font-h); font-weight:800; font-size:44px; color:rgba(201,178,247,.92); }
-
-.mev-badge { position:absolute; top:12px; left:12px; display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
-.mev-badge.is-live { background:rgba(107,240,160,.16); color:var(--live); border:1px solid rgba(107,240,160,.3); }
-.mev-badge.is-draft { background:rgba(15,10,24,.55); color:var(--text); border:1px solid var(--border-h); }
-.mev-badge.is-ended { background:rgba(224,92,92,.16); color:var(--danger); border:1px solid rgba(224,92,92,.3); }
-.mev-badge.is-pending { background:var(--gold-dim); color:var(--gold); border:1px solid rgba(201,178,247,.3); }
-
-.mev-card-body { flex:1; padding:16px 18px 6px; }
-.mev-card-title { font-family:var(--font-h); font-weight:700; font-size:16.5px; letter-spacing:-.01em; margin-bottom:6px; overflow-wrap:anywhere; }
-.mev-card-meta { color:var(--muted); font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
-
-.mev-progress-wrap { margin-top:12px; }
-.mev-progress { height:4px; background:rgba(255,255,255,.08); border-radius:99px; overflow:hidden; }
-.mev-progress-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#C9B2F7,#DCCBFA); transition:width .5s ease; }
-.mev-progress-label { display:block; margin-top:6px; font-size:12px; color:var(--muted); }
-
-/* ── Per-tier availability breakdown ── */
-.mev-tiers { list-style:none; margin:10px 0 0; padding:8px 10px; display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; }
-.mev-tier { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.mev-tier-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font-weight:500; }
-.mev-tier-sold { white-space:nowrap; }
-.mev-tier-left { white-space:nowrap; color:var(--live); font-weight:600; }
-.mev-tier.is-out .mev-tier-left { color:var(--danger); }
-.mev-tier.is-out .mev-tier-name { opacity:.65; }
-/* narrow cards: name gets its own line so nothing is clipped or scrolls */
-@media (max-width:420px) {
-  .mev-tier { grid-template-columns:1fr auto; row-gap:2px; }
-  .mev-tier-name { grid-column:1 / -1; white-space:normal; }
-  .mev-tier-left { text-align:right; }
-}
-
-.mev-revenue { margin-top:10px; font-family:var(--font-h); font-weight:700; font-size:15px; color:var(--gold); font-variant-numeric:tabular-nums; }
-
-/* ── Card actions ── */
-.mev-actions { display:flex; gap:8px; flex-wrap:wrap; padding:14px 18px 18px; }
-.mev-abtn { border-radius:999px; font-weight:600; font-size:12.5px; padding:9px 16px; border:1px solid transparent; transition:opacity .2s, border-color .2s, background .2s; }
-.mev-abtn:disabled { opacity:.55; cursor:not-allowed; }
-.mev-abtn-share { background:var(--card); border-color:var(--border); color:var(--text); }
-.mev-abtn-share:hover { border-color:var(--border-h); }
-.mev-abtn-publish { background:linear-gradient(135deg,#6320AE,#7735CC); color:#fff; font-family:var(--font-h); font-weight:700; }
-.mev-abtn-end { background:rgba(224,92,92,.14); border-color:rgba(224,92,92,.35); color:var(--danger); }
-.mev-abtn-end:hover { background:rgba(224,92,92,.22); }
-.mev-abtn-scan { background:transparent; border-color:rgba(107,240,160,.4); color:var(--live); }
-.mev-abtn-scan:hover { background:rgba(107,240,160,.1); }
-.mev-abtn-delete { background:var(--danger); border-color:var(--danger); color:#fff; }
-.mev-abtn-delete:hover { opacity:.85; }
-.mev-abtn-tool { background:transparent; border-color:var(--border); color:var(--muted); }
-.mev-abtn-tool:hover { border-color:rgba(201,178,247,.4); color:var(--gold); }
-
-/* ── Empty state ── */
-.mev-empty { text-align:center; padding:clamp(40px,7vw,72px) 24px; background:var(--card); border:1px dashed var(--border-h); border-radius:var(--r); margin-top:12px; }
-.mev-empty-icon { font-size:42px; }
-.mev-empty-title { font-family:var(--font-h); font-weight:700; font-size:18px; margin-top:12px; }
-.mev-empty-text { color:var(--muted); font-size:14px; margin:8px 0 20px; }
-
-/* ── Skeleton shimmer ── */
-.mev-skel-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:16px; display:flex; flex-direction:column; gap:12px; }
-.mev-skel { border-radius:var(--r-sm); background:linear-gradient(100deg, rgba(255,255,255,.04) 30%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 70%); background-size:200% 100%; animation:mevShimmer 1.4s linear infinite; }
-.mev-skel-banner { aspect-ratio:16/9; }
-@keyframes mevShimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
-
-/* ── Modal ── */
-.mev-overlay { position:fixed; inset:0; z-index:2000; background:rgba(15,10,24,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:grid; place-items:center; padding:20px; }
-.mev-modal { width:min(100%,380px); background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:clamp(24px,5vw,32px); text-align:center; animation:mevPop .3s ease; }
-@keyframes mevPop { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-.mev-modal h3 { font-family:var(--font-h); font-size:18px; font-weight:700; margin-bottom:10px; }
-.mev-modal p { color:var(--muted); font-size:14px; line-height:1.6; }
-.mev-modal-actions { display:flex; justify-content:center; gap:12px; margin-top:22px; flex-wrap:wrap; }
-.mev-modal-actions .mev-abtn { padding:11px 22px; font-size:13.5px; }
-.mev-modal .mev-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
-
-/* ── Promoter link modal ── */
-.mev-promo-modal { text-align:left; width:min(100%,420px); }
-.mev-promo-modal h3 { text-align:left; }
-.mev-promo-explainer { color:var(--muted); font-size:13.5px; line-height:1.6; margin-bottom:18px; }
-.mev-promo-label { display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
-.mev-promo-input { width:100%; padding:13px 15px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; font-family:var(--font-h); font-weight:600; letter-spacing:.04em; outline:none; transition:border-color .2s, box-shadow .2s; }
-.mev-promo-input::placeholder { color:var(--muted); font-family:var(--font-b); font-weight:400; letter-spacing:0; }
-.mev-promo-input:focus { border-color:rgba(201,178,247,.5); box-shadow:0 0 0 3px var(--gold-dim); }
-.mev-promo-preview { margin-top:12px; padding:11px 13px; background:rgba(255,255,255,.03); border:1px dashed var(--border-h); border-radius:var(--r-sm); color:var(--gold); font-size:12.5px; line-height:1.5; overflow-wrap:anywhere; }
-.mev-promo-modal .mev-modal-actions { justify-content:flex-end; }
-
-/* ── Error modal ── */
-.mev-error-modal { border-color:rgba(224,92,92,.35); background:linear-gradient(180deg, rgba(224,92,92,.08), var(--surface) 55%); }
-.mev-error-modal h3 { color:var(--danger); }
-
-/* ── Success toast ── */
-.mev-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:2100; max-width:min(92vw,420px); background:rgba(107,240,160,.12); border:1px solid rgba(107,240,160,.4); color:var(--live); font-size:13.5px; font-weight:600; padding:12px 20px; border-radius:999px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); animation:mevPop .3s ease; text-align:center; }
-
-/* ── Edit event modal ── */
-.mev-edit-modal { width:min(100%,540px); text-align:left; max-height:90svh; overflow-y:auto; }
-.mev-edit-modal h3 { text-align:left; margin-bottom:18px; }
-.mev-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.mev-form-span2 { grid-column:1 / -1; }
-.mev-form-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
-.mev-form-label { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.mev-form-input { width:100%; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-size:14px; font-family:var(--font-b); outline:none; color-scheme:dark; transition:border-color .2s, box-shadow .2s; }
-.mev-form-input::placeholder { color:var(--muted); }
-.mev-form-input:focus { border-color:rgba(201,178,247,.5); box-shadow:0 0 0 3px var(--gold-dim); }
-.mev-form-textarea { resize:vertical; min-height:80px; line-height:1.55; }
-.mev-form-select { appearance:none; -webkit-appearance:none; cursor:pointer; }
-.mev-form-select option { background:var(--surface); color:var(--text); }
-.mev-form-err { margin-top:14px; padding:11px 14px; border-radius:var(--r-sm); background:rgba(224,92,92,.1); border:1px solid rgba(224,92,92,.3); color:var(--danger); font-size:13px; line-height:1.5; }
-
-/* banner display selector (cover / contain) */
-.mev-bfit-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.mev-bfit-pill { display:flex; flex-direction:column; gap:3px; text-align:left; padding:11px 14px; background:rgba(255,255,255,.03); border:1.5px solid var(--border); border-radius:var(--r-sm); color:var(--text); font-family:var(--font-h); font-weight:700; font-size:13px; transition:border-color .2s, background .2s, color .2s; }
-.mev-bfit-pill:hover { border-color:var(--border-h); }
-.mev-bfit-pill.is-selected { border-color:var(--gold); background:var(--gold-dim); color:var(--gold); }
-.mev-bfit-desc { font-family:var(--font-b); font-weight:400; font-size:12px; color:var(--muted); line-height:1.45; }
-
-/* ── Sales window (3 presets — one per row on narrow screens) ── */
-.mev-sw-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.mev-sw-input { margin-top:10px; }
-.mev-sw-preview { margin-top:10px; font-size:12.5px; color:var(--text); line-height:1.55; }
-.mev-sw-preview strong { color:var(--gold); font-weight:700; }
-.mev-sw-err { margin-top:10px; font-size:12px; color:var(--danger); line-height:1.45; }
-.mev-sw-help { margin-top:6px; font-size:12px; color:var(--muted); line-height:1.5; }
-@media (max-width:640px) {
-  .mev-sw-row { grid-template-columns:1fr; }
-}
-
-/* affiliate toggle (checkbox-pill) */
-.mev-aff-toggle { display:inline-flex; align-items:center; gap:10px; align-self:flex-start; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:999px; padding:8px 18px 8px 8px; color:var(--muted); font-weight:600; font-size:13.5px; transition:border-color .25s, color .25s, background .25s; }
-.mev-aff-toggle:hover { border-color:var(--border-h); }
-.mev-aff-knob { position:relative; width:34px; height:20px; border-radius:999px; background:rgba(255,255,255,.1); flex-shrink:0; transition:background .25s; }
-.mev-aff-knob::after { content:''; position:absolute; top:3px; left:3px; width:14px; height:14px; border-radius:50%; background:var(--muted); transition:transform .25s, background .25s; }
-.mev-aff-toggle.is-on { border-color:rgba(201,178,247,.5); background:var(--gold-dim); color:var(--gold); }
-.mev-aff-toggle.is-on .mev-aff-knob { background:var(--gold); }
-.mev-aff-toggle.is-on .mev-aff-knob::after { transform:translateX(14px); background:#0F0A18; }
-.mev-aff-percent-input { max-width:200px; }
-.mev-aff-hint { margin-top:4px; font-size:12px; color:var(--gold); background:var(--gold-dim); border-radius:8px; padding:7px 12px; display:inline-block; line-height:1.5; }
-.mev-edit-modal .mev-modal-actions, .mev-disc-modal .mev-modal-actions { justify-content:flex-end; }
-@media (max-width:480px) { .mev-form-grid { grid-template-columns:1fr; } }
-
-/* ── Discount codes modal ── */
-.mev-disc-modal { width:min(100%,520px); text-align:left; max-height:90svh; overflow-y:auto; }
-.mev-disc-modal h3 { text-align:left; }
-.mev-disc-loading, .mev-disc-empty { color:var(--muted); font-size:13.5px; padding:14px 0; }
-.mev-disc-list { display:flex; flex-direction:column; gap:8px; margin-bottom:18px; }
-.mev-disc-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:11px 13px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:var(--r-sm); }
-.mev-disc-info { display:flex; flex-direction:column; gap:2px; flex:1; min-width:120px; }
-.mev-disc-code { font-family:ui-monospace, monospace; font-weight:700; font-size:13.5px; letter-spacing:.05em; color:var(--gold); overflow-wrap:anywhere; }
-.mev-disc-meta { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.mev-disc-pill { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:999px; white-space:nowrap; }
-.mev-disc-pill.is-on { background:rgba(107,240,160,.14); color:var(--live); border:1px solid rgba(107,240,160,.35); }
-.mev-disc-pill.is-off { background:rgba(255,255,255,.05); color:var(--muted); border:1px solid var(--border); }
-.mev-disc-toggle { flex-shrink:0; }
-.mev-disc-create { border-top:1px dashed var(--border-h); padding-top:16px; }
-.mev-disc-create-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr); gap:8px; }
-.mev-disc-code-input { font-family:ui-monospace, monospace; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
-.mev-disc-create-btn { grid-column:1 / -1; padding:11px 20px; font-size:13.5px; }
-.mev-disc-create-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
-@media (max-width:400px) { .mev-disc-create-row { grid-template-columns:1fr 1fr; } .mev-disc-code-input { grid-column:1 / -1; } }
-
-/* ══════════ RESPONSIVE ══════════ */
-@media (max-width:480px) {
-  .mev-head .mev-btn { width:100%; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
-}
-`;
