@@ -194,7 +194,6 @@ export default function AdminPaystackActivity() {
     .map((e) => Math.abs(Number(e.amount ?? e.difference ?? 0))));
 
   const total = Number(meta.total || 0);
-  const unlinked = summary?.transfers?.unlinked;
   const organizer = summary?.transfers?.organizerWithdrawals;
   const currentView = VIEWS.find((v) => v.key === view);
   const startIso = historyFrom || summary?.historyFrom || DEFAULT_START;
@@ -295,13 +294,6 @@ export default function AdminPaystackActivity() {
             label="Organizer payouts via Paystack"
             value={summaryLoading ? "…" : organizer ? money(organizer.successAmount) : "—"}
             detail={organizer ? <PayoutSplit bucket={organizer} /> : ""}
-          />
-          <Metric
-            icon="alertTriangle"
-            label={`${owner} · not linked`}
-            value={summaryLoading ? "…" : unlinked ? money(unlinked.successAmount) : "—"}
-            detail={unlinked ? <PayoutSplit bucket={unlinked} /> : ""}
-            tone="owner"
           />
         </section>
 

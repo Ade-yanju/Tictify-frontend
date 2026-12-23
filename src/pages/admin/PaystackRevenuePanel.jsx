@@ -42,6 +42,7 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
   const [updating, setUpdating] = useState(false);
   const [showManual, setShowManual] = useState(false);
   const [showUnmatched, setShowUnmatched] = useState(false);
+  const [showRecipients, setShowRecipients] = useState(false);
   const busy = useRef(false);
 
   const load = useCallback(async ({ refresh = false, quiet = false } = {}) => {
@@ -88,7 +89,7 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
     return (
       <section className="ds-panel psr" aria-busy="true" aria-label="Revenue figures">
         <div className="psr-head"><span className="psr-kicker">Money in and out</span></div>
-        <div className="psr-skel"><Skeleton blocks={[96, 96, 96, 96, 96, 96]} /></div>
+        <div className="psr-skel"><Skeleton blocks={[96, 96, 96, 96, 96, 140]} /></div>
       </section>
     );
   }
@@ -105,6 +106,10 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
   const fees = data.paystackFees || {};
   const w = data.withdrawals || {};
   const s = data.settlements || {};
+  const o = data.owner || {};
+  const auto = o.autoSettled || {};
+  const bal = o.fromBalance || {};
+  const ownerName = o.name || s.owner || "Nelson";
   const rangeText = `${day(data.historyFrom)} → ${data.range?.to ? day(data.range.to) : "now"}`;
   const margin = Number(fees.processingFeeMargin || 0);
 
@@ -144,8 +149,55 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
         <Figure tone="brand" label="Tictify fee" value={h.tictifyFees} note="platform fee on orders" />
         <Figure label="Ticket revenue" value={h.ticketRevenue} note="face value of tickets sold" />
         <Figure tone="out" label="Paid to organizers" value={h.paidToOrganizers} note={`${plural(w.paidCount, "withdrawal")} · Paystack + manual`} />
-        <Figure tone="owner" label={`Settled to ${s.owner || "Nelson"} · ${s.account || "Moniepoint"}`} value={h.settledToOwner} note={`${plural(s.settledCount, "settlement")}${s.pendingCount ? ` · ${money(s.pending)} pending` : ""}`} />
       </div>
+
+      {/* ── Money linked to the owner: two kinds, kept apart ── */}
+      <section className="psr-owner" aria-label={`Money linked to ${ownerName}`}>
+        <div className="psr-owner-head">
+          <h3>Linked to {ownerName}</h3>
+          <p>Two different ways settled money reached {ownerName}, kept separate.</p>
+        </div>
+        <div className="psr-owner-grid">
+          <article className="psr-owner-kind">
+            <span className="psr-figure-label">1 · Auto-settled to {auto.account || s.account || "Moniepoint"}</span>
+            <strong>{money(auto.amount)}</strong>
+            <p>Paystack paid this straight to the settlement account linked to {ownerName}. No transfer was started.</p>
+            <dl className="psr-rows">
+              <div><dt>Settlements paid</dt><dd>{count(auto.count)}</dd></div>
+              {auto.pendingCount ? <div className="is-muted"><dt>Pending settlement<small>{plural(auto.pendingCount, "settlement")}, not counted yet</small></dt><dd>{money(auto.pending)}</dd></div> : null}
+              {s.failedCount ? <div className="is-warn"><dt>Failed settlement<small>money not sent</small></dt><dd>{money(s.failed)}</dd></div> : null}
+            </dl>
+          </article>
+          <article className="psr-owner-kind">
+            <span className="psr-figure-label">2 · Transferred from the Paystack balance</span>
+            <strong>{money(bal.amount)}</strong>
+            <p>Settled into the Paystack balance first, then sent out by a transfer someone started. Organizer withdrawals are not included.</p>
+            <dl className="psr-rows">
+              <div><dt>Transfers paid<small>{bal.fees ? `Paystack transfer fees ${money(bal.fees)}` : ""}</small></dt><dd>{count(bal.count)}</dd></div>
+              {bal.pendingCount ? <div className="is-muted"><dt>Pending transfers<small>{plural(bal.pendingCount, "transfer")}, not counted yet</small></dt><dd>{money(bal.pending)}</dd></div> : null}
+              {bal.failedCount ? <div className="is-warn"><dt>Failed or reversed<small>money did not leave</small></dt><dd>{money(bal.failed)}</dd></div> : null}
+            </dl>
+            {(bal.recipients || []).length ? (
+              <>
+                <button type="button" className="psr-toggle" onClick={() => setShowRecipients((v) => !v)} aria-expanded={showRecipients}>
+                  {showRecipients ? "Hide" : "Show"} who received it ({count(bal.recipients.length)})
+                </button>
+                {showRecipients && (
+                  <ul className="psr-list">
+                    {bal.recipients.map((r) => (
+                      <li key={r.recipient}><span><b className="psr-org">{r.recipient}</b></span><span>{plural(r.count, "transfer")}</span><b>{money(r.amount)}</b></li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : null}
+          </article>
+        </div>
+        <dl className="psr-rows psr-owner-total">
+          <div className="is-total"><dt>Total linked to {ownerName}<small>1 + 2, paid only</small></dt><dd>{money(o.total)}</dd></div>
+          {o.stillInBalance != null ? <div className="is-muted"><dt>Still in the Paystack balance<small>settled, waiting for a transfer — live</small></dt><dd>{money(o.stillInBalance)}</dd></div> : null}
+        </dl>
+      </section>
 
       <div className="psr-grid">
         {/* ── Breakdown that adds up ── */}
@@ -230,16 +282,6 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
             ) : null}
           </article>
 
-          {/* ── Settlements ── */}
-          <article className="psr-card is-owner">
-            <h3>Settlements to {s.owner} · {s.account}</h3>
-            <dl className="psr-rows">
-              <div><dt>Settled<small>{plural(s.settledCount, "settlement")}</small></dt><dd>{money(s.settled)}</dd></div>
-              {s.pendingCount ? <div className="is-muted"><dt>Pending<small>{plural(s.pendingCount, "settlement")}</small></dt><dd>{money(s.pending)}</dd></div> : null}
-              {s.failedCount ? <div className="is-warn"><dt>Failed<small>{plural(s.failedCount, "settlement")}, money not sent</small></dt><dd>{money(s.failed)}</dd></div> : null}
-              {s.toSubaccountsCount ? <div className="is-muted"><dt>To subaccounts<small>not {s.owner}'s account</small></dt><dd>{money(s.toSubaccounts)}</dd></div> : null}
-            </dl>
-          </article>
         </div>
       </div>
     </section>
