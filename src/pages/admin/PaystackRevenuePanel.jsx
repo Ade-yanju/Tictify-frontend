@@ -5,10 +5,11 @@
    detail, payouts split Paystack vs manual, and settlements.
    Refreshes itself every 30s while the tab is visible.
 ═══════════════════════════════════════════════════════════ */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon";
 import { Skeleton } from "../../components/OrganizerDS";
 import { getToken } from "../../services/authService";
+import PaystackEvidence from "./PaystackEvidence";
 
 const API = import.meta.env.VITE_API_URL || "";
 const LIVE_EVERY_MS = 30_000;
@@ -43,6 +44,7 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
   const [showManual, setShowManual] = useState(false);
   const [showUnmatched, setShowUnmatched] = useState(false);
   const [showRecipients, setShowRecipients] = useState(false);
+  const [evidence, setEvidence] = useState(null);
   const busy = useRef(false);
 
   const load = useCallback(async ({ refresh = false, quiet = false } = {}) => {
@@ -112,6 +114,8 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
   const ownerName = o.name || s.owner || "Nelson";
   const rangeText = `${day(data.historyFrom)} → ${data.range?.to ? day(data.range.to) : "now"}`;
   const margin = Number(fees.processingFeeMargin || 0);
+  const ledger = data.ledger || null;
+  const prove = (kind, title, column, expected) => () => setEvidence({ kind, title, column, expected });
 
   const breakdown = [
     { label: "Ticket revenue (owed to organizers)", value: parts.ticketRevenue, note: `${plural(c.ticketOrders, "order")}${c.completedInstallmentPlans ? ` + ${plural(c.completedInstallmentPlans, "completed installment plan")}` : ""}` },
@@ -144,11 +148,16 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
 
       {/* ── The five figures, plus settlements ── */}
       <div className="psr-figures">
-        <Figure tone="in" label="Total revenue collected" value={h.totalCollected} note={`incl. Paystack & Tictify fees · ${plural(c.payments, "payment")}`} />
-        <Figure label="Paystack fee" value={h.paystackFees} note="what Paystack actually deducted" />
-        <Figure tone="brand" label="Tictify fee" value={h.tictifyFees} note="platform fee on orders" />
-        <Figure label="Ticket revenue" value={h.ticketRevenue} note="face value of tickets sold" />
-        <Figure tone="out" label="Paid to organizers" value={h.paidToOrganizers} note={`${plural(w.paidCount, "withdrawal")} · Paystack + manual`} />
+        <Figure tone="in" label="Total revenue collected" value={h.totalCollected} note={`incl. Paystack & Tictify fees · ${plural(c.payments, "payment")}`}
+          onProve={prove("collected", "Total revenue collected", "amount", h.totalCollected)} proveText={`See the ${count(c.payments)} payments`} />
+        <Figure label="Paystack fee" value={h.paystackFees} note="what Paystack actually deducted"
+          onProve={prove("collected", "Paystack fee", "paystackFee", h.paystackFees)} proveText="See the fee on each payment" />
+        <Figure tone="brand" label="Tictify fee" value={h.tictifyFees} note="platform fee on orders"
+          onProve={prove("collected", "Tictify fee", "tictifyFee", h.tictifyFees)} proveText="See the fee on each order" />
+        <Figure label="Ticket revenue" value={h.ticketRevenue} note="face value of tickets sold"
+          onProve={prove("collected", "Ticket revenue", "ticketRevenue", h.ticketRevenue)} proveText="See each order" />
+        <Figure tone="out" label="Paid to organizers" value={h.paidToOrganizers} note={`${plural(w.paidCount, "withdrawal")} · Paystack + manual`}
+          onProve={prove("paidToOrganizers", "Paid to organizers", "amount", h.paidToOrganizers)} proveText={`See the ${count(w.paidCount)} withdrawals`} />
       </div>
 
       {/* ── Money linked to the owner: two kinds, kept apart ── */}
@@ -167,6 +176,9 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
               {auto.pendingCount ? <div className="is-muted"><dt>Pending settlement<small>{plural(auto.pendingCount, "settlement")}, not counted yet</small></dt><dd>{money(auto.pending)}</dd></div> : null}
               {s.failedCount ? <div className="is-warn"><dt>Failed settlement<small>money not sent</small></dt><dd>{money(s.failed)}</dd></div> : null}
             </dl>
+            <button type="button" className="psr-prove" onClick={prove("autoSettled", `Auto-settled to ${auto.account || s.account || "Moniepoint"}`, "amount", auto.amount)}>
+              See the {count(auto.count)} settlements and the payments inside each <Icon name="arrowRight" size={13} />
+            </button>
           </article>
           <article className="psr-owner-kind">
             <span className="psr-figure-label">2 · Transferred from the Paystack balance</span>
@@ -177,6 +189,9 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
               {bal.pendingCount ? <div className="is-muted"><dt>Pending transfers<small>{plural(bal.pendingCount, "transfer")}, not counted yet</small></dt><dd>{money(bal.pending)}</dd></div> : null}
               {bal.failedCount ? <div className="is-warn"><dt>Failed or reversed<small>money did not leave</small></dt><dd>{money(bal.failed)}</dd></div> : null}
             </dl>
+            <button type="button" className="psr-prove" onClick={prove("fromBalance", "Transferred from the Paystack balance", "amount", bal.amount)}>
+              See the {count(bal.count)} transfers <Icon name="arrowRight" size={13} />
+            </button>
             {(bal.recipients || []).length ? (
               <>
                 <button type="button" className="psr-toggle" onClick={() => setShowRecipients((v) => !v)} aria-expanded={showRecipients}>
@@ -284,16 +299,46 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
 
         </div>
       </div>
+
+      {ledger && ledger.entries ? (
+        <article className="psr-card psr-ledger">
+          <h3>Where the Paystack balance money came from and went</h3>
+          <p className="psr-note">Straight from Paystack's own balance ledger: every naira that entered or left the balance, grouped by Paystack's own label. No Tictify numbers are used here, so this is the independent check on everything above.</p>
+          <dl className="psr-rows">
+            <div><dt>Balance at the start<small>{day(ledger.firstAt)}</small></dt><dd>{money(ledger.opening)}</dd></div>
+            {(ledger.categories || []).map((g) => (
+              <Fragment key={g.label}>
+                {g.inCount ? <div><dt>+ {g.label}<small>{count(g.inCount)} {g.inCount === 1 ? "entry" : "entries"} in</small></dt><dd className="psr-in">+{money(g.in)}</dd></div> : null}
+                {g.outCount ? <div><dt>− {g.label}<small>{count(g.outCount)} {g.outCount === 1 ? "entry" : "entries"} out</small></dt><dd className="psr-out">−{money(g.out)}</dd></div> : null}
+              </Fragment>
+            ))}
+            <div className="is-total"><dt>Balance at the end<small>{day(ledger.lastAt)}</small></dt><dd>{money(ledger.closing)}</dd></div>
+            {ledger.liveBalance != null ? <div className="is-muted"><dt>Live balance right now<small>from Paystack's balance endpoint</small></dt><dd>{money(ledger.liveBalance)}</dd></div> : null}
+          </dl>
+          <p className={`psr-check ${ledger.addsUp && !ledger.chainBreaks ? "is-ok" : "is-bad"}`}>
+            <Icon name={ledger.addsUp && !ledger.chainBreaks ? "checkCircle" : "alertTriangle"} size={15} />
+            {ledger.addsUp && !ledger.chainBreaks
+              ? `Start + everything in − everything out = end, to the kobo, across all ${count(ledger.entries)} entries.`
+              : `${ledger.chainBreaks ? `${plural(ledger.chainBreaks, "gap")} in Paystack's running balance. ` : ""}The ledger does not chain — some entries may be missing; refresh.`}
+          </p>
+          <button type="button" className="psr-prove" onClick={prove("ledger", "Paystack balance ledger", "amount", Math.round((Number(ledger.totalIn) - Number(ledger.totalOut)) * 100) / 100)}>
+            See all {count(ledger.entries)} ledger entries <Icon name="arrowRight" size={13} />
+          </button>
+        </article>
+      ) : null}
+
+      {evidence && <PaystackEvidence {...evidence} from={from} to={to} onClose={() => setEvidence(null)} />}
     </section>
   );
 }
 
-function Figure({ label, value, note, tone }) {
+function Figure({ label, value, note, tone, onProve, proveText }) {
   return (
     <article className={`psr-figure ${tone ? `is-${tone}` : ""}`}>
       <span className="psr-figure-label">{label}</span>
       <strong>{money(value)}</strong>
       {note && <span className="psr-figure-note">{note}</span>}
+      {onProve && <button type="button" className="psr-prove" onClick={onProve}>{proveText || "See the records"} <Icon name="arrowRight" size={13} /></button>}
     </article>
   );
 }
