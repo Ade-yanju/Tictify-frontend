@@ -14,6 +14,7 @@ import Icon from "../../components/Icon";
 import Pagination from "../../components/Pagination";
 import { Empty, PageHead, Skeleton, Stamp } from "../../components/OrganizerDS";
 import { getToken, logout } from "../../services/authService";
+import PaystackRevenuePanel from "./PaystackRevenuePanel";
 import "../../styles/admin-paystack.css";
 
 
@@ -26,11 +27,13 @@ const DEFAULT_START = "2025-12-31T23:00:00.000Z";
 const formatDay = (value) => new Date(value).toLocaleDateString("en-NG", { dateStyle: "medium", timeZone: LAGOS });
 const lagosYmd = (value) => new Date(value).toLocaleDateString("en-CA", { timeZone: LAGOS });
 const EXPORT_PAGE = 100;
+const LIVE_EVERY_MS = 30_000;
 
 const VIEWS = [
   { key: "ledger", label: "Balance ledger", hint: "Every naira in and out of the Paystack balance." },
   { key: "transactions", label: "Transactions", hint: "Every customer payment Paystack processed, all statuses." },
   { key: "transfers", label: "Withdrawals & transfers", hint: "Every payout sent from Paystack, with who it belongs to." },
+  { key: "settlements", label: "Settlements", hint: "Every payout Paystack made to the business settlement account." },
 ];
 
 /* Paystack amounts arrive as exact naira (kobo / 100). Always print both
@@ -93,8 +96,8 @@ export default function AdminPaystackActivity() {
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
 
-  const loadSummary = useCallback(async (refresh = false) => {
-    setSummaryLoading(true);
+  const loadSummary = useCallback(async (refresh = false, quiet = false) => {
+    if (!quiet) setSummaryLoading(true);
     setSummaryError("");
     try {
       const body = await authFetch(`/api/admin/paystack-activity/summary${refresh ? "?refresh=1" : ""}`);
@@ -107,10 +110,11 @@ export default function AdminPaystackActivity() {
     }
   }, []);
 
-  const loadActivity = useCallback(async (silent = false) => {
-    if (silent) setRefreshing(true);
+  const loadActivity = useCallback(async (silent = false, quiet = false) => {
+    if (quiet) { /* live refresh: keep the table steady */ }
+    else if (silent) setRefreshing(true);
     else setLoading(true);
-    setError("");
+    if (!quiet) setError("");
     const params = new URLSearchParams({ view, page: String(page), perPage: String(perPage) });
     if (from) params.set("from", from);
     if (to) params.set("to", to);
@@ -127,6 +131,7 @@ export default function AdminPaystackActivity() {
       if (body.historyLimitDays) setHistoryLimitDays(body.historyLimitDays);
       if (body.unlinkedOwner) setOwner(body.unlinkedOwner);
     } catch (loadError) {
+      if (quiet) return; // keep the last good page during a live hiccup
       setEntries([]);
       setMeta({ total: 0 });
       // The live balance is fetched on its own; a list failure must not hide it.
@@ -141,8 +146,20 @@ export default function AdminPaystackActivity() {
   useEffect(() => { loadActivity(); }, [loadActivity]);
   useEffect(() => { loadSummary(); }, [loadSummary]);
 
+  // Live: balance, list and summary refresh quietly every 30s while visible.
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState !== "visible") return;
+      loadActivity(false, true);
+      loadSummary(false, true);
+    };
+    const id = setInterval(tick, LIVE_EVERY_MS);
+    return () => clearInterval(id);
+  }, [loadActivity, loadSummary]);
+
+  const [refreshSignal, setRefreshSignal] = useState(0);
   const switchView = (key) => { setView(key); setPage(1); setNelsonOnly(false); setStatus(""); };
-  const refreshAll = () => { loadActivity(true); loadSummary(true); };
+  const refreshAll = () => { loadActivity(true); loadSummary(true); setRefreshSignal((n) => n + 1); };
 
   const visibleEntries = useMemo(
     () => (nelsonOnly ? entries.filter((entry) => entry.origin === "NELSON") : entries),
@@ -164,7 +181,7 @@ export default function AdminPaystackActivity() {
     const total = sumKobo(done.map((e) => e.amount));
     return {
       incoming: view === "transactions" ? total : 0,
-      outgoing: view === "transfers" ? total : 0,
+      outgoing: view === "transfers" || view === "settlements" ? total : 0,
       fees: sumKobo(done.map((e) => (view === "transactions" ? e.fees : e.fee))),
       done: done.length,
       notDone: ngn.length - done.length,
@@ -190,11 +207,15 @@ export default function AdminPaystackActivity() {
   const downloadCsv = (list, filename) => {
     const rows = list.map((e) => view === "transactions"
       ? [formatDate(e.paidAt || e.createdAt), e.reference, e.status, e.currency || "NGN", csvAmount(e.amount), csvAmount(e.fees), e.channel, e.customerEmail]
+      : view === "settlements"
+        ? [formatDate(e.settlementDate || e.createdAt), e.id, e.status, e.currency || "NGN", csvAmount(e.amount), csvAmount(e.processed), csvAmount(e.fees), csvAmount(e.deductions), e.originLabel, e.tag]
       : view === "transfers"
         ? [formatDate(e.createdAt), e.reference, e.status, e.currency || "NGN", csvAmount(e.amount), csvAmount(e.fee), e.recipientName, e.bankName, e.accountLast4, e.originLabel, e.tag]
         : [formatDate(e.createdAt), e.currency || "NGN", csvAmount(e.difference), csvAmount(e.balance), e.reason, e.source, e.providerReference, e.originLabel, e.tag || ""]);
     const head = view === "transactions"
       ? ["Date", "Reference", "Status", "Currency", "Amount", "Fees", "Channel", "Customer"]
+      : view === "settlements"
+        ? ["Settlement date", "Settlement ID", "Status", "Currency", "Paid to bank", "Processed", "Fees", "Deductions", "Owner", "Tag"]
       : view === "transfers"
         ? ["Date", "Reference", "Status", "Currency", "Amount", "Fee", "Recipient", "Bank", "Acct last4", "Owner", "Tag"]
         : ["Date", "Currency", "Movement", "Balance after", "Reason", "Source", "Reference", "Owner", "Tag"];
@@ -270,15 +291,8 @@ export default function AdminPaystackActivity() {
             </span>
           </div>
           <Metric
-            icon="trend"
-            label="Collections"
-            value={summaryLoading ? "…" : summary?.collections ? money(summary.collections.totalVolume) : "Unavailable"}
-            detail={summary?.collections ? `Since ${sinceLabel} · ${Number(summary.collections.totalTransactions || 0).toLocaleString("en-NG")} transactions` : ""}
-            tone="good"
-          />
-          <Metric
             icon="bank"
-            label="Organizer withdrawals"
+            label="Organizer payouts via Paystack"
             value={summaryLoading ? "…" : organizer ? money(organizer.successAmount) : "—"}
             detail={organizer ? <PayoutSplit bucket={organizer} /> : ""}
           />
@@ -295,6 +309,8 @@ export default function AdminPaystackActivity() {
         {summary?.transfers?.warning && <p className="ds-alert is-warn" role="status"><Icon name="info" size={16} /><span>{summary.transfers.warning}</span></p>}
         {error && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{error}</span></p>}
         {warning && <p className="ds-alert is-warn" role="status"><Icon name="info" size={16} /><span>{warning}</span></p>}
+
+        <PaystackRevenuePanel from={from} to={to} refreshSignal={refreshSignal} />
 
         <section className="ds-panel adm-table-panel psa-console">
           <div className="psa-console-top">
@@ -343,7 +359,7 @@ export default function AdminPaystackActivity() {
                   </select>
                 </label>
               )}
-              {view !== "transactions" && (
+              {(view === "ledger" || view === "transfers") && (
                 <label className={`psa-owner-toggle ${nelsonOnly ? "is-on" : ""}`}>
                   <input type="checkbox" checked={nelsonOnly} onChange={(e) => setNelsonOnly(e.target.checked)} />
                   Only {owner}
@@ -366,6 +382,7 @@ export default function AdminPaystackActivity() {
             <span>
               {view === "ledger" && <>This page <strong className="is-in">+{money(pageTotals.incoming)}</strong> in · <strong className="is-out">−{money(pageTotals.outgoing)}</strong> out</>}
               {view === "transactions" && <>This page collected <strong className="is-in">{money(pageTotals.incoming)}</strong> from {pageTotals.done} successful payment{pageTotals.done === 1 ? "" : "s"}{pageTotals.fees ? <> · fees {money(pageTotals.fees)}</> : null}{pageTotals.notDone ? <> · {pageTotals.notDone} not completed (not counted)</> : null}</>}
+              {view === "settlements" && <>This page settled <strong className="is-out">−{money(pageTotals.outgoing)}</strong> to the settlement account in {pageTotals.done} successful settlement{pageTotals.done === 1 ? "" : "s"}{pageTotals.notDone ? <> · {pageTotals.notDone} pending or failed (not counted)</> : null}</>}
               {view === "transfers" && <>This page paid out <strong className="is-out">−{money(pageTotals.outgoing)}</strong> in {pageTotals.done} successful transfer{pageTotals.done === 1 ? "" : "s"}{pageTotals.fees ? <> · fees {money(pageTotals.fees)}</> : null}{pageTotals.notDone ? <> · {pageTotals.notDone} failed or pending (not counted)</> : null}</>}
             </span>
             {view !== "transactions" && nelsonOnPage.length > 0 && (
@@ -381,6 +398,7 @@ export default function AdminPaystackActivity() {
             <div className="ds-table-wrap">
               {view === "transactions" ? <TransactionsTable entries={visibleEntries} />
                 : view === "transfers" ? <TransfersTable entries={visibleEntries} />
+                  : view === "settlements" ? <SettlementsTable entries={visibleEntries} />
                   : <LedgerTable entries={visibleEntries} />}
             </div>
           )}
@@ -410,7 +428,7 @@ function OwnerCell({ entry }) {
       {entry.tag && <span className={`ds-cell-sub ${entry.origin === "NELSON" ? "psa-owner-text" : ""}`}>{entry.tag}</span>}
       {organizer && <span className="ds-cell-sub psa-org">{organizer.name} · {organizer.email}</span>}
       {entry.withdrawal && (
-        <span className="ds-cell-sub">{entry.withdrawal.status} · Requested {money(entry.withdrawal.requestedAmount)} · {entry.withdrawal.bankName || "Bank"} ····{entry.withdrawal.accountLast4 || "—"}</span>
+        <span className="ds-cell-sub">{entry.withdrawal.status}{entry.withdrawal.payoutChannel === "MANUAL" && <span className="psa-manual">Manual</span>} · Requested {money(entry.withdrawal.requestedAmount)} · {entry.withdrawal.bankName || "Bank"} ····{entry.withdrawal.accountLast4 || "—"}</span>
       )}
     </span>
   );
@@ -461,6 +479,29 @@ function TransfersTable({ entries }) {
               <span className="ds-cell-sub">{entry.bankName || "Bank"} ····{entry.accountLast4 || "—"}</span>
               {entry.reason && <span className="ds-cell-sub">{entry.reason}</span>}
               {entry.reference && <code className="psa-ref">{entry.reference}</code>}
+            </td>
+            <td data-label="Status"><Stamp status={String(entry.status || "pending").toUpperCase()}>{entry.status || "—"}</Stamp></td>
+            <td data-label="Owner"><OwnerCell entry={entry} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function SettlementsTable({ entries }) {
+  return (
+    <table className="ds-table psa-table">
+      <thead><tr><th>Settlement date</th><th className="is-end">Paid to bank</th><th>Breakdown</th><th>Status</th><th>Owner</th></tr></thead>
+      <tbody>
+        {entries.map((entry) => (
+          <tr key={entry.id} className={entry.origin === "SETTLEMENT" ? "is-owner" : ""}>
+            <td data-label="Settlement date" className="psa-date">{formatDate(entry.settlementDate || entry.createdAt)}</td>
+            <td data-label="Paid to bank" className="is-end psa-move is-out">−{money(entry.amount, entry.currency)}</td>
+            <td data-label="Breakdown" className="is-primary">
+              Processed {money(entry.processed, entry.currency)}
+              <span className="ds-cell-sub">Fees {money(entry.fees, entry.currency)}{Number(entry.deductions) ? <> · deductions {money(entry.deductions, entry.currency)}</> : null}</span>
+              <code className="psa-ref">#{entry.id}</code>
             </td>
             <td data-label="Status"><Stamp status={String(entry.status || "pending").toUpperCase()}>{entry.status || "—"}</Stamp></td>
             <td data-label="Owner"><OwnerCell entry={entry} /></td>
