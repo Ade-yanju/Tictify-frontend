@@ -35,9 +35,12 @@ function downloadCsv(name, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function OrganizerMoneyDialog({ organizer, onClose }) {
+export default function OrganizerMoneyDialog({ organizer, onClose, onChanged }) {
   const [state, setState] = useState({ loading: true, error: "", data: null });
   const [tab, setTab] = useState("withdrawals");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let live = true;
@@ -47,7 +50,7 @@ export default function OrganizerMoneyDialog({ organizer, onClose }) {
       .then((data) => { if (live) setState({ loading: false, error: "", data }); })
       .catch((error) => { if (live) setState({ loading: false, error: error.message, data: null }); });
     return () => { live = false; };
-  }, [organizer._id]);
+  }, [organizer._id, reloadKey]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -103,6 +106,20 @@ export default function OrganizerMoneyDialog({ organizer, onClose }) {
             ? "Matches the wallet to the kobo."
             : `The wallet is ${money(Math.abs(s.difference))} ${s.difference > 0 ? "more" : "less"} than the records explain. Usually an old manual payout or a wallet edited by hand. Check the withdrawals below.`}
         </p>
+
+        {notice && <p className="ds-alert is-good" role="status"><Icon name="checkCircle" size={16} /><span>{notice}</span></p>}
+        {!recording ? (
+          <button type="button" className="aom-record-open" onClick={() => { setRecording(true); setNotice(""); }}>
+            <Icon name="plusCircle" size={15} /> Record a payout made outside Tictify
+          </button>
+        ) : (
+          <ManualPayoutForm
+            organizer={organizer}
+            balance={s.left}
+            onCancel={() => setRecording(false)}
+            onDone={(message) => { setRecording(false); setNotice(message); setTab("withdrawals"); setReloadKey((n) => n + 1); onChanged?.(); }}
+          />
+        )}
 
         {state.loading && <p className="aom-muted">Loading every record…</p>}
         {state.error && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{state.error}</span></p>}
@@ -179,5 +196,73 @@ export default function OrganizerMoneyDialog({ organizer, onClose }) {
         )}
       </div>
     </div>
+  );
+}
+
+/* Record a payout made by hand (bank app). The server debits the wallet in
+   the same transaction, so it shows on the organizer's account and can't be
+   withdrawn again. Two steps: fill in, then confirm. */
+function ManualPayoutForm({ organizer, balance, onCancel, onDone }) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+  const [form, setForm] = useState({ amount: "", paidAt: today, bankName: "", accountLast4: "", note: "" });
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const amount = Math.round(Number(form.amount) * 100) / 100;
+  const tooMuch = amount > Number(balance || 0);
+  const valid = amount > 0 && !tooMuch && form.note.trim().length >= 3 && form.paidAt;
+  const set = (key) => (e) => { setForm((f) => ({ ...f, [key]: e.target.value })); setConfirming(false); setError(""); };
+
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      const token = getToken();
+      const res = await fetch(`${API}/api/admin/organizers/${encodeURIComponent(organizer._id)}/manual-payout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ ...form, amount, paidAt: `${form.paidAt}T12:00:00+01:00` }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || "Could not record the payout");
+      onDone(`Recorded ${money(amount)} and deducted it from ${organizer.name || "the organizer"}'s wallet. New balance: ${money(body.balanceAfter)}. They have been notified.`);
+    } catch (err) {
+      setError(err.message);
+      setConfirming(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="aom-record" onSubmit={(e) => { e.preventDefault(); if (valid) setConfirming(true); }}>
+      <p className="aom-record-lead">
+        Use this only for money already sent to {organizer.name || "this organizer"} outside Tictify (e.g. from a bank app).
+        It is deducted from their wallet ({money(balance)} now) and appears in their withdrawal history.
+      </p>
+      <div className="aom-record-grid">
+        <label><span>Amount paid (₦)</span><input type="number" min="0.01" step="0.01" inputMode="decimal" value={form.amount} onChange={set("amount")} required /></label>
+        <label><span>Date paid</span><input type="date" max={today} value={form.paidAt} onChange={set("paidAt")} required /></label>
+        <label><span>Bank</span><input type="text" maxLength={80} value={form.bankName} onChange={set("bankName")} placeholder="e.g. Access Bank" /></label>
+        <label><span>Account (last 4)</span><input type="text" inputMode="numeric" maxLength={4} value={form.accountLast4} onChange={set("accountLast4")} placeholder="4410" /></label>
+        <label className="is-wide"><span>How it was paid (required)</span><input type="text" maxLength={240} value={form.note} onChange={set("note")} placeholder="e.g. Moniepoint app transfer, ref 0123ABC, 12 Mar" required /></label>
+      </div>
+      {tooMuch && <p className="aom-record-err">That is more than the {money(balance)} in their wallet, so it can't be recorded.</p>}
+      {error && <p className="aom-record-err" role="alert">{error}</p>}
+      {confirming ? (
+        <div className="aom-record-confirm">
+          <p><Icon name="alertTriangle" size={15} /> Deduct <b>{money(amount)}</b> from {organizer.name || "this organizer"}'s wallet? Their balance becomes <b>{money(Number(balance || 0) - amount)}</b>. This can't be undone here.</p>
+          <div className="aom-record-actions">
+            <button type="button" className="ds-btn is-secondary" onClick={() => setConfirming(false)} disabled={busy}>Back</button>
+            <button type="button" className="ds-btn is-primary" onClick={submit} disabled={busy}>{busy ? "Recording…" : "Yes, record and deduct"}</button>
+          </div>
+        </div>
+      ) : (
+        <div className="aom-record-actions">
+          <button type="button" className="ds-btn is-secondary" onClick={onCancel}>Cancel</button>
+          <button type="submit" className="ds-btn is-primary" disabled={!valid}>Continue</button>
+        </div>
+      )}
+    </form>
   );
 }

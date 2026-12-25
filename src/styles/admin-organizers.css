@@ -127,3 +127,20 @@
   .aor-page .aom-tabs .aom-csv { margin-left: 0; }
 }
 .aor-page .ds-modal.adm-dialog.aom { width: min(980px, calc(100vw - 32px)); max-width: min(980px, calc(100vw - 32px)); }
+
+/* Record a manual payout */
+.aor-page .aom-record-open { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--ds-purple); font: 700 13px/1.3 var(--ds-sans); cursor: pointer; }
+.aor-page .aom-record-open:focus-visible { outline: 2px solid var(--ds-purple); outline-offset: 2px; border-radius: 4px; }
+.aor-page .aom-record { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--ds-line); border-radius: 14px; background: #FBF9FD; }
+.aor-page .aom-record-lead { margin: 0; color: var(--ds-text-2); font-size: 13px; line-height: 1.45; }
+.aor-page .aom-record-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.aor-page .aom-record-grid label { display: grid; gap: 5px; min-width: 0; }
+.aor-page .aom-record-grid label.is-wide { grid-column: 1 / -1; }
+.aor-page .aom-record-grid span { color: var(--ds-text-2); font: 700 11.5px var(--ds-sans); }
+.aor-page .aom-record-grid input { width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--ds-line); border-radius: 10px; background: var(--ds-surface); font: 500 14px var(--ds-sans); }
+.aor-page .aom-record-grid input:focus-visible { outline: 2px solid var(--ds-purple); outline-offset: 1px; }
+.aor-page .aom-record-err { margin: 0; color: var(--ds-bad); font: 600 12.5px/1.4 var(--ds-sans); }
+.aor-page .aom-record-confirm { display: grid; gap: 10px; padding: 12px; border: 1px solid #F2D8A8; border-radius: 12px; background: var(--ds-warn-bg, #FFF7E8); }
+.aor-page .aom-record-confirm p { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--ds-warn, #8A5300); font-size: 13px; line-height: 1.45; }
+.aor-page .aom-record-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 640px) { .aor-page .aom-record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

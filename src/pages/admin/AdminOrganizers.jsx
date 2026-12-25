@@ -47,6 +47,7 @@ export default function AdminOrganizers() {
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("made");
+  const [reloadTick, setReloadTick] = useState(0);
 
   /* Directory search (name or email) and sort; the podium always uses the full list. */
   const visible = useMemo(() => {
@@ -90,7 +91,7 @@ export default function AdminOrganizers() {
     }
 
     load();
-  }, [navigate]);
+  }, [navigate, reloadTick]);
 
   const topOrganizers = organizers.slice(0, 5);
   const leaderRevenue = topOrganizers[0]?.revenue || 0;
@@ -248,7 +249,7 @@ export default function AdminOrganizers() {
       </Panel>
 
       {/* ================= ORGANIZER MONEY ================= */}
-      {selectedOrg && <OrganizerMoneyDialog organizer={selectedOrg} onClose={() => setSelectedOrg(null)} />}
+      {selectedOrg && <OrganizerMoneyDialog organizer={selectedOrg} onClose={() => setSelectedOrg(null)} onChanged={() => setReloadTick((n) => n + 1)} />}
 
       {/* ================= BROADCAST COMPOSE MODAL ================= */}
       {broadcastOpen && (
