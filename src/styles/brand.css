@@ -130,3 +130,9 @@ html { scroll-padding-top: 84px; }
 
 /* Logo image replaces the old "Tic·tify" text wordmarks */
 .brand-logo { display: block; height: 30px; width: auto; max-width: 100%; }
+
+/* ── Seasonal Christmas cap on the logo (components/BrandLogo.jsx) ──
+   Sized in % of the logo, tilted to match the ticket icon's 14° lean. */
+.brand-logo.is-xmas { position: relative; display: inline-block; flex: none; line-height: 0; vertical-align: middle; }
+.brand-logo.is-xmas > img { display: block; }
+.brand-logo-cap { position: absolute; left: 1%; top: -56%; width: 25%; height: auto; transform: rotate(-14deg); transform-origin: 50% 90%; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(30, 12, 50, .25)); }

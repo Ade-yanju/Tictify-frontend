@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import OrganizerNotificationBell from "./OrganizerNotificationBell";
 import { getUser, logout } from "../services/authService";
+import BrandLogo from "./BrandLogo";
 
 /* Organizer workspace chrome — "The Ticket".
    Desktop: an ink ticket-stub sidebar with a perforated edge.
@@ -132,7 +133,7 @@ export default function OrganizerChrome({
     <div className={`orgx-shell ${legacyPrefix}-shell`}>
       <aside className="orgx-sidebar">
         <button type="button" className="orgx-brand" onClick={() => go("/organizer/dashboard")} aria-label="Tictify home">
-          <img src="/logo.png" alt="Tictify" className="orgx-brand-logo" />
+          <BrandLogo alt="Tictify" className="orgx-brand-logo" />
         </button>
         <p className="orgx-brand-tag">Organizer · Admit one</p>
 

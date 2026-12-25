@@ -15,6 +15,7 @@ import { PubLoading, Skel } from "./PublicDS";
 import "../styles/tictify-ticket.css";
 import "../styles/public-ds.css";
 import "../styles/partner-dash.css";
+import BrandLogo from "./BrandLogo";
 
 export function PartnerFrame({ className = "", onLogout, children }) {
   return (
@@ -22,7 +23,7 @@ export function PartnerFrame({ className = "", onLogout, children }) {
       <header className="pdx-top">
         <div className="pdx-top-inner">
           <Link to="/" className="pdx-logo" aria-label="Tictify home">
-            <img src="/logo.png" alt="Tictify" />
+            <BrandLogo alt="Tictify" />
           </Link>
           <nav className="pdx-nav" aria-label="Primary">
             <Link to="/events" className="pdx-link">Events</Link>

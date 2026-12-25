@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "../styles/tictify-ticket.css";
+import BrandLogo from "./BrandLogo";
 
 const logo = "/logo.png";
 
@@ -85,7 +86,7 @@ export function SiteHeader() {
           onClick={() => (pathname === "/" ? section("home") : go("/"))}
           aria-label="Tictify home"
         >
-          <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
+          <BrandLogo src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
         </button>
 
         <nav className="tk-links" aria-label="Primary">
@@ -143,7 +144,7 @@ export function SiteFooter() {
       <div className="tk-wrap">
         <div className="tk-footer__grid">
           <div className="tk-footer__brand">
-            <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
+            <BrandLogo src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
             <p>Event ticketing for organizers and guests who want the door to just work.</p>
           </div>
           <div className="tk-footer__col">

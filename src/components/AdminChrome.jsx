@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "./Icon";
 import { getUser, logout } from "../services/authService";
+import BrandLogo from "./BrandLogo";
 
 /* Admin control room chrome. Same frame as the organizer workspace
    (styles/organizer-exact.css, orgx-*): an ink ticket-stub sidebar on
@@ -111,7 +112,7 @@ export default function AdminChrome({ active, children, onLogout }) {
     <div className="orgx-shell adx-shell">
       <aside className="orgx-sidebar">
         <button type="button" className="orgx-brand" onClick={() => go("/admin/dashboard")} aria-label="Admin home">
-          <img src="/logo.png" alt="Tictify" className="orgx-brand-logo" />
+          <BrandLogo alt="Tictify" className="orgx-brand-logo" />
         </button>
         <p className="orgx-brand-tag">Admin · Control room</p>
 

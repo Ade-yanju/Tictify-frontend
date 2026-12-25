@@ -10,6 +10,7 @@ import Icon from "../components/Icon";
 import { register, verifyEmail, resendVerification } from "../services/authService";
 import { normalizeWhatsApp, formatWhatsApp } from "../utils/phone";
 import "../styles/tictify-ticket.css";
+import BrandLogo from "../components/BrandLogo";
 
 const logo = "/logo.png";
 const RESEND_COOLDOWN_S = 30;
@@ -236,7 +237,7 @@ export default function Register() {
       <div className="tk-wrap tk-auth">
         <div className="tk-auth__top">
           <button className="tk-logo-btn" onClick={() => navigate("/")} aria-label="Tictify home">
-            <img src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
+            <BrandLogo src={logo} alt="Tictify" className="tk-logo" width="113" height="36" />
           </button>
           <button className="tk-textlink" onClick={() => navigate("/")}>
             ← Back to home
