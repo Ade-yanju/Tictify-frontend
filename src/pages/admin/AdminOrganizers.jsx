@@ -3,10 +3,10 @@
    Built on the shared design system (components/OrganizerDS).
    Frame
      head        kicker · title · "Email all organizers"
-     stats       organizers · active · tickets · organizer earnings
+     stats       organizers · total made · withdrawn · left in wallets
      podium      top five by earnings, share-of-leader bars
-     directory   search · table (organizer · events · tickets · gross · earnings)
-     dialogs     organizer detail · broadcast composer
+     directory   search · sort · table (organizer · tickets · made · withdrawn · left · check)
+     dialogs     organizer money (OrganizerMoneyDialog) · broadcast composer
    Load and broadcast logic is unchanged.
 ═══════════════════════════════════════════════════════════ */
 import { useEffect, useMemo, useState } from "react";
@@ -17,7 +17,11 @@ import Pagination, { usePagination } from "../../components/Pagination";
 import { Empty, Panel, Stat } from "../../components/OrganizerDS";
 import { getToken } from "../../services/authService";
 import { compactNaira, naira, num, pct } from "../../utils/organizerFormat";
+import OrganizerMoneyDialog from "./OrganizerMoneyDialog";
 import "../../styles/admin-organizers.css";
+
+const ngn = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (v) => ngn.format(Number.isFinite(Number(v)) ? Number(v) : 0);
 
 function initials(name) {
   return (
@@ -42,17 +46,19 @@ export default function AdminOrganizers() {
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState("made");
 
-  /* Directory search (name or email); the podium always uses the full list. */
+  /* Directory search (name or email) and sort; the podium always uses the full list. */
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return organizers;
-    return organizers.filter(
+    const rows = !q ? organizers : organizers.filter(
       (o) =>
         String(o.name || "").toLowerCase().includes(q) ||
         String(o.email || "").toLowerCase().includes(q),
     );
-  }, [organizers, query]);
+    const key = (o) => (sortBy === "check" ? Math.abs(o.money?.difference || 0) : Number(o.money?.[sortBy] || 0));
+    return rows.slice().sort((a, b) => key(b) - key(a));
+  }, [organizers, query, sortBy]);
   const { pageItems: pagedOrganizers, pagerProps } = usePagination(visible, 12);
 
   /* ================= LOAD ORGANIZERS ================= */
@@ -88,14 +94,20 @@ export default function AdminOrganizers() {
 
   const topOrganizers = organizers.slice(0, 5);
   const leaderRevenue = topOrganizers[0]?.revenue || 0;
+  /* Summed in kobo so the totals are exact. */
+  const k = (v) => Math.round(Number(v || 0) * 100);
   const totals = organizers.reduce(
     (t, o) => ({
       active: t.active + ((o.events || 0) > 0 ? 1 : 0),
       tickets: t.tickets + (o.ticketsSold || 0),
-      earnings: t.earnings + (o.revenue || 0),
-      gross: t.gross + (o.grossRevenue || 0),
+      made: t.made + k(o.money?.made),
+      withdrawn: t.withdrawn + k(o.money?.withdrawn),
+      processing: t.processing + k(o.money?.processing),
+      left: t.left + k(o.money?.left),
+      withLeft: t.withLeft + (k(o.money?.left) > 0 ? 1 : 0),
+      mismatched: t.mismatched + (o.money && !o.money.addsUp ? 1 : 0),
     }),
-    { active: 0, tickets: 0, earnings: 0, gross: 0 },
+    { active: 0, tickets: 0, made: 0, withdrawn: 0, processing: 0, left: 0, withLeft: 0, mismatched: 0 },
   );
 
   return (
@@ -114,10 +126,10 @@ export default function AdminOrganizers() {
       }
     >
       <section className="ds-stats is-4" aria-label="Summary">
-        <Stat icon="users" label="Organizers" value={num(organizers.length)} meta="Signed up as organizer" />
-        <Stat icon="calendar" label="Active" value={num(totals.active)} meta={`${pct(totals.active, organizers.length)}% have created an event`} tone="good" />
-        <Stat icon="ticket" label="Tickets sold" value={num(totals.tickets)} meta="Across all organizers" />
-        <Stat icon="wallet" label="Organizer earnings" value={compactNaira(totals.earnings)} title={naira(totals.earnings)} meta={`From ${compactNaira(totals.gross)} paid by guests`} />
+        <Stat icon="users" label="Organizers" value={num(organizers.length)} meta={`${num(totals.active)} active · ${pct(totals.active, organizers.length)}% have created an event`} />
+        <Stat icon="trend" label="Total made" value={compactNaira(totals.made / 100)} title={money(totals.made / 100)} meta={`${num(totals.tickets)} tickets · after Tictify's fee`} tone="good" />
+        <Stat icon="bank" label="Withdrawn" value={compactNaira(totals.withdrawn / 100)} title={money(totals.withdrawn / 100)} meta={totals.processing ? `${compactNaira(totals.processing / 100)} still processing` : "Paid to organizers' banks"} />
+        <Stat icon="wallet" label="Left in wallets" value={compactNaira(totals.left / 100)} title={money(totals.left / 100)} meta={`${num(totals.withLeft)} organizers have money left${totals.mismatched ? ` · ${num(totals.mismatched)} to check` : ""}`} />
       </section>
 
       {/* ================= PODIUM ================= */}
@@ -152,6 +164,15 @@ export default function AdminOrganizers() {
           Directory <small>{num(visible.length)}</small>
         </h2>
         <div className="adm-toolbar-right">
+          <label className="aor-sort">
+            <span>Sort by</span>
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort organizers">
+              <option value="made">Total made</option>
+              <option value="withdrawn">Withdrawn</option>
+              <option value="left">Money left</option>
+              <option value="check">Needs checking</option>
+            </select>
+          </label>
           <label className="adm-search">
             <Icon name="search" size={16} />
             <input type="text" placeholder="Search name or email" aria-label="Search organizers by name or email" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -170,10 +191,11 @@ export default function AdminOrganizers() {
               <thead>
                 <tr>
                   <th>Organizer</th>
-                  <th className="is-end">Events</th>
                   <th className="is-end">Tickets</th>
-                  <th className="is-end">Paid by guests</th>
-                  <th className="is-end">Earnings</th>
+                  <th className="is-end">Total made</th>
+                  <th className="is-end">Withdrawn</th>
+                  <th className="is-end">Left</th>
+                  <th>Check</th>
                   <th className="is-end"><span className="ds-sr">Open</span></th>
                 </tr>
               </thead>
@@ -189,10 +211,18 @@ export default function AdminOrganizers() {
                         </span>
                       </span>
                     </td>
-                    <td data-label="Events" className="is-end">{num(o.events ?? 0)}</td>
                     <td data-label="Tickets" className="is-end">{num(o.ticketsSold ?? 0)}</td>
-                    <td data-label="Paid by guests" className="is-end">{naira(o.grossRevenue || 0)}</td>
-                    <td data-label="Earnings" className="is-end"><strong>{naira(o.revenue || 0)}</strong></td>
+                    <td data-label="Total made" className="is-end">{money(o.money?.made)}</td>
+                    <td data-label="Withdrawn" className="is-end">
+                      {money(o.money?.withdrawn)}
+                      {o.money?.processing ? <span className="ds-cell-sub">+{money(o.money.processing)} processing</span> : null}
+                    </td>
+                    <td data-label="Left" className="is-end"><strong>{money(o.money?.left)}</strong></td>
+                    <td data-label="Check">
+                      {!o.money ? "—" : o.money.addsUp
+                        ? <span className="aor-ok"><Icon name="checkCircle" size={14} /> Matches</span>
+                        : <span className="aor-bad" title="Wallet balance differs from what the records explain"><Icon name="alertTriangle" size={14} /> {o.money.difference > 0 ? "+" : "−"}{money(Math.abs(o.money.difference))}</span>}
+                    </td>
                     <td data-label="Actions" className="is-end">
                       <div className="adm-row-actions">
                         <button
@@ -217,31 +247,8 @@ export default function AdminOrganizers() {
         <Pagination light {...pagerProps} perPageOptions={[12, 24, 48]} label="organizers" />
       </Panel>
 
-      {/* ================= ORGANIZER DETAIL ================= */}
-      {selectedOrg && (
-        <div className="ds-overlay" onClick={() => setSelectedOrg(null)} role="dialog" aria-modal="true" aria-labelledby="aor-detail-title">
-          <div className="ds-modal adm-dialog aor-detail" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="adm-dialog-close" onClick={() => setSelectedOrg(null)} aria-label="Close">
-              <Icon name="x" size={18} />
-            </button>
-            <span className="adm-avatar is-lg" aria-hidden="true">{initials(selectedOrg.name)}</span>
-            <div>
-              <h3 id="aor-detail-title">{selectedOrg.name || "Unnamed organizer"}</h3>
-              <a className="aor-detail-email" href={`mailto:${selectedOrg.email}`}>{selectedOrg.email}</a>
-            </div>
-            <dl className="adm-kv">
-              <div><dt>Events</dt><dd>{num(selectedOrg.events ?? 0)}</dd></div>
-              <div><dt>Tickets sold</dt><dd>{num(selectedOrg.ticketsSold ?? 0)}</dd></div>
-              <div><dt>Paid by guests</dt><dd>{naira(selectedOrg.grossRevenue || 0)}</dd></div>
-              <div><dt>Platform fees</dt><dd>{naira(selectedOrg.platformFees || 0)}</dd></div>
-              <div className="is-wide"><dt>Organizer earnings</dt><dd>{naira(selectedOrg.revenue || 0)}</dd></div>
-            </dl>
-            <a className="ds-btn is-secondary is-block" href={`mailto:${selectedOrg.email}`}>
-              <Icon name="mail" size={16} /> Email organizer
-            </a>
-          </div>
-        </div>
-      )}
+      {/* ================= ORGANIZER MONEY ================= */}
+      {selectedOrg && <OrganizerMoneyDialog organizer={selectedOrg} onClose={() => setSelectedOrg(null)} />}
 
       {/* ================= BROADCAST COMPOSE MODAL ================= */}
       {broadcastOpen && (
