@@ -57,7 +57,7 @@ export default function AdminOrganizers() {
         String(o.name || "").toLowerCase().includes(q) ||
         String(o.email || "").toLowerCase().includes(q),
     );
-    const key = (o) => (sortBy === "check" ? Math.abs(o.money?.difference || 0) : Number(o.money?.[sortBy] || 0));
+    const key = (o) => (sortBy === "check" ? Math.abs(o.money?.difference || 0) + Number(o.money?.notCounted || 0) + (o.money?.overWithdrawn ? 1e12 : 0) : Number(o.money?.[sortBy] || 0));
     return rows.slice().sort((a, b) => key(b) - key(a));
   }, [organizers, query, sortBy]);
   const { pageItems: pagedOrganizers, pagerProps } = usePagination(visible, 12);
@@ -106,7 +106,7 @@ export default function AdminOrganizers() {
       processing: t.processing + k(o.money?.processing),
       left: t.left + k(o.money?.left),
       withLeft: t.withLeft + (k(o.money?.left) > 0 ? 1 : 0),
-      mismatched: t.mismatched + (o.money && !o.money.addsUp ? 1 : 0),
+      mismatched: t.mismatched + (o.money && (!o.money.addsUp || o.money.notCountedCount || o.money.overWithdrawn) ? 1 : 0),
     }),
     { active: 0, tickets: 0, made: 0, withdrawn: 0, processing: 0, left: 0, withLeft: 0, mismatched: 0 },
   );
@@ -220,9 +220,13 @@ export default function AdminOrganizers() {
                     </td>
                     <td data-label="Left" className="is-end"><strong>{money(o.money?.left)}</strong></td>
                     <td data-label="Check">
-                      {!o.money ? "—" : o.money.addsUp
-                        ? <span className="aor-ok"><Icon name="checkCircle" size={14} /> Matches</span>
-                        : <span className="aor-bad" title="Wallet balance differs from what the records explain"><Icon name="alertTriangle" size={14} /> {o.money.difference > 0 ? "+" : "−"}{money(Math.abs(o.money.difference))}</span>}
+                      {!o.money ? "—" : o.money.overWithdrawn
+                        ? <span className="aor-bad" title="Paystack-confirmed payouts exceed the recorded sales"><Icon name="alertTriangle" size={14} /> Sales missing</span>
+                        : !o.money.addsUp
+                          ? <span className="aor-bad" title="Wallet balance differs from what the records explain"><Icon name="alertTriangle" size={14} /> {o.money.difference > 0 ? "+" : "−"}{money(Math.abs(o.money.difference))}</span>
+                          : o.money.notCountedCount
+                            ? <span className="aor-review" title="Withdrawals marked paid without evidence — not counted until settled"><Icon name="info" size={14} /> Review {money(o.money.notCounted)}</span>
+                            : <span className="aor-ok"><Icon name="checkCircle" size={14} /> Matches</span>}
                     </td>
                     <td data-label="Actions" className="is-end">
                       <div className="adm-row-actions">

@@ -5,7 +5,7 @@
    record behind it: ticket sales, withdrawals, wallet adjustments.
    Each list exports to CSV.
 ═══════════════════════════════════════════════════════════ */
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Icon from "../../components/Icon";
 import { getToken } from "../../services/authService";
 
@@ -14,6 +14,8 @@ const ngn = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN",
 const money = (v) => ngn.format(Number.isFinite(Number(v)) ? Number(v) : 0);
 const when = (v) => (v ? new Date(v).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" }) : "—");
 const plural = (n, w) => `${Number(n || 0).toLocaleString("en-NG")} ${w}${Number(n) === 1 ? "" : "s"}`;
+
+const COUNTED_LABEL = { withdrawn: "Withdrawn", processing: "Processing", review: "Needs review", none: "Not counted" };
 
 const KIND_LABEL = {
   commissionsEarned: "Commission earned",
@@ -97,9 +99,13 @@ export default function OrganizerMoneyDialog({ organizer, onClose, onChanged }) 
           {Number(s.otherDebits) ? <div><dt>− Other deductions</dt><dd>−{money(s.otherDebits)}</dd></div> : null}
           <div><dt>− Withdrawn<small>{money(s.withdrawnToBank)} reached their bank · {money(s.withdrawalFees)} transfer fees</small></dt><dd>−{money(s.withdrawn)}</dd></div>
           {Number(s.processing) ? <div><dt>− Processing<small>{plural(s.processingCount, "withdrawal")} on the way, already taken from the wallet</small></dt><dd>−{money(s.processing)}</dd></div> : null}
+          {Number(s.notCounted) ? <div className="is-review"><dt>Not counted — needs review<small>{plural(s.notCountedCount, "withdrawal")} marked paid, but nothing shows the money left. Settle {s.notCountedCount === 1 ? "it" : "them"} below.</small></dt><dd>{money(s.notCounted)}</dd></div> : null}
           <div className="is-total"><dt>Should be left</dt><dd>{money(s.expectedLeft)}</dd></div>
           <div><dt>Actually in the wallet</dt><dd>{money(s.left)}</dd></div>
         </dl>
+        {s.overWithdrawn && (
+          <p className="aom-check is-bad"><Icon name="alertTriangle" size={15} /> Paystack-confirmed payouts are larger than what the sales records show they made. Some of their sales are missing from the records — check their events' payments.</p>
+        )}
         <p className={`aom-check ${s.addsUp ? "is-ok" : "is-bad"}`}>
           <Icon name={s.addsUp ? "checkCircle" : "alertTriangle"} size={15} />
           {s.addsUp
@@ -140,17 +146,31 @@ export default function OrganizerMoneyDialog({ organizer, onClose, onChanged }) 
             <div className="aom-table-wrap">
               {tab === "withdrawals" && (d.withdrawals.length ? (
                 <table className="aom-table">
-                  <thead><tr><th>Date</th><th>Status</th><th>How</th><th>Bank</th><th className="is-num">From wallet</th><th className="is-num">To bank</th></tr></thead>
+                  <thead><tr><th>Date</th><th>Counted as</th><th>How</th><th>Bank</th><th className="is-num">From wallet</th><th className="is-num">To bank</th></tr></thead>
                   <tbody>
                     {d.withdrawals.map((w) => (
-                      <tr key={w.id} className={w.counted === "not counted" ? "is-muted" : ""}>
+                      <Fragment key={w.id}>
+                      <tr className={w.counted === "none" ? "is-muted" : w.counted === "review" ? "is-review" : ""}>
                         <td>{when(w.date)}</td>
-                        <td>{w.status}<small>{w.counted === "not counted" ? "not counted (refunded / never sent)" : w.counted}</small></td>
+                        <td>
+                          <span className={`aom-counted is-${w.counted}`}>{COUNTED_LABEL[w.counted] || w.counted}</span>
+                          <small>{w.reason}</small>
+                          {w.note ? <small>{w.note}</small> : null}
+                        </td>
                         <td>{w.channel || "—"}{w.paystackReference ? <small><code>{w.paystackReference}</code></small> : null}</td>
                         <td>{w.bank || "—"}{w.accountLast4 ? <small>····{w.accountLast4}</small> : null}</td>
                         <td className="is-num">{money(w.amount)}</td>
                         <td className="is-num">{money(w.toBank)}</td>
                       </tr>
+                      {w.canReconcile && (
+                        <tr className="aom-settle-row">
+                          <td colSpan={6}>
+                            <SettleWithdrawal withdrawal={w} balance={s.left}
+                              onDone={(message) => { setNotice(message); setReloadKey((n) => n + 1); onChanged?.(); }} />
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
@@ -264,5 +284,63 @@ function ManualPayoutForm({ organizer, balance, onCancel, onDone }) {
         </div>
       )}
     </form>
+  );
+}
+
+/* Settle one unconfirmed withdrawal. "Not paid" closes it with no wallet
+   change; "Paid" deducts it from the wallet now (it never was). */
+function SettleWithdrawal({ withdrawal, balance, onDone }) {
+  const [choice, setChoice] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const amount = Number(withdrawal.amount || 0);
+  const canDeduct = amount <= Number(balance || 0);
+
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      const token = getToken();
+      const res = await fetch(`${API}/api/admin/withdrawals/${encodeURIComponent(withdrawal.id)}/reconcile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ decision: choice, note }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || "Could not settle this withdrawal");
+      onDone(choice === "paid"
+        ? `Recorded ${money(amount)} as paid and deducted it from the wallet. New balance: ${money(body.balanceAfter)}.`
+        : `Closed the ${money(amount)} request as not paid. The wallet was not changed.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!choice) {
+    return (
+      <div className="aom-settle">
+        <span>Check your bank records, then settle this request:</span>
+        <button type="button" className="ds-btn is-secondary" onClick={() => setChoice("not_paid")}>It wasn't paid</button>
+        <button type="button" className="ds-btn is-secondary" onClick={() => setChoice("paid")} disabled={!canDeduct} title={canDeduct ? "" : "The wallet doesn't hold this amount"}>It was paid — deduct {money(amount)}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="aom-settle is-open">
+      <p>
+        {choice === "paid"
+          ? <>Deduct <b>{money(amount)}</b> from the wallet ({money(balance)} → <b>{money(Number(balance || 0) - amount)}</b>) and record it as paid?</>
+          : <>Close this <b>{money(amount)}</b> request as <b>not paid</b>? The wallet is not changed and it stops showing as a payout.</>}
+      </p>
+      <input type="text" maxLength={240} value={note} onChange={(e) => setNote(e.target.value)} placeholder="How you checked (e.g. not on Moniepoint statement, Mar–Apr)" aria-label="How you checked" />
+      {error && <p className="aom-record-err" role="alert">{error}</p>}
+      <div className="aom-record-actions">
+        <button type="button" className="ds-btn is-secondary" onClick={() => { setChoice(""); setError(""); }} disabled={busy}>Back</button>
+        <button type="button" className="ds-btn is-primary" onClick={submit} disabled={busy || note.trim().length < 3}>{busy ? "Saving…" : "Confirm"}</button>
+      </div>
+    </div>
   );
 }

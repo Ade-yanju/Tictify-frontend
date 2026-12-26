@@ -144,3 +144,21 @@
 .aor-page .aom-record-confirm p { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--ds-warn, #8A5300); font-size: 13px; line-height: 1.45; }
 .aor-page .aom-record-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 @media (max-width: 640px) { .aor-page .aom-record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Unconfirmed withdrawals: review state and settle actions */
+.aor-page .aor-review { display: inline-flex; align-items: center; gap: 5px; color: var(--ds-warn, #8A5300); font: 700 12px/1.2 var(--ds-sans); white-space: nowrap; }
+.aor-page .aom-rows .is-review dt, .aor-page .aom-rows .is-review dd { color: var(--ds-warn, #8A5300); }
+.aor-page .aom-counted { display: inline-block; padding: 2px 7px; border-radius: 6px; font: 700 11px/1.4 var(--ds-sans); }
+.aor-page .aom-counted.is-withdrawn { background: var(--ds-good-bg, #E8F6EE); color: var(--ds-good); }
+.aor-page .aom-counted.is-processing { background: #EEE8FA; color: var(--ds-purple); }
+.aor-page .aom-counted.is-review { background: var(--ds-warn-bg, #FFF7E8); color: var(--ds-warn, #8A5300); }
+.aor-page .aom-counted.is-none { background: #F1EEF4; color: #7A7085; }
+.aor-page .aom-table tr.is-review td { background: #FFFBF2; }
+.aor-page .aom-table tr.aom-settle-row td { background: #FFFBF2; padding-top: 0; }
+.aor-page .aom-settle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.aor-page .aom-settle > span { color: var(--ds-warn, #8A5300); font: 600 12.5px var(--ds-sans); }
+.aor-page .aom-settle .ds-btn { min-height: 34px; padding: 0 12px; font-size: 12.5px; }
+.aor-page .aom-settle.is-open { display: grid; gap: 8px; }
+.aor-page .aom-settle.is-open p { margin: 0; font-size: 13px; line-height: 1.45; }
+.aor-page .aom-settle.is-open input { height: 38px; padding: 0 10px; border: 1px solid var(--ds-line); border-radius: 10px; font: 500 13.5px var(--ds-sans); }
+.aor-page .aom-settle.is-open input:focus-visible { outline: 2px solid var(--ds-purple); outline-offset: 1px; }

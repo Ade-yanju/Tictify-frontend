@@ -274,6 +274,7 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
               <div><dt>Through Paystack<small>{plural(w.viaPaystack?.count, "transfer")}</small></dt><dd>{money(w.viaPaystack?.amountToBank)}</dd></div>
               <div><dt>Paid manually<small>{plural(w.manual?.count, "payout")} outside Paystack</small></dt><dd>{money(w.manual?.amountToBank)}</dd></div>
               <div className="is-total"><dt>Total paid to banks</dt><dd>{money(w.paidToBank)}</dd></div>
+              {w.unconfirmed?.count ? <div className="is-warn"><dt>Not counted — needs review<small>{plural(w.unconfirmed.count, "withdrawal")} marked paid with no sign the money left · settle in Organizers</small></dt><dd>{money(w.unconfirmed.amountToBank)}</dd></div> : null}
               {w.inFlight?.count ? <div className="is-muted"><dt>Still processing<small>{plural(w.inFlight.count, "withdrawal")}, not counted yet</small></dt><dd>{money(w.inFlight.amountToBank)}</dd></div> : null}
               {(Number(w.viaPaystack?.fees) + Number(w.manual?.fees)) > 0 ? <div className="is-muted"><dt>Withdrawal fees kept<small>₦100 per payout</small></dt><dd>{money(Number(w.viaPaystack?.fees || 0) + Number(w.manual?.fees || 0))}</dd></div> : null}
             </dl>
