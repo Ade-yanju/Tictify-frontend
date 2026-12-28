@@ -39,6 +39,9 @@ export async function login(data) {
     // 403 { requiresVerification: true } → the pages show the OTP step
     error.status = res.status;
     error.requiresVerification = !!err.requiresVerification;
+    // 403 { requiresAdminCode, challenge } → admins enter the emailed code
+    error.requiresAdminCode = !!err.requiresAdminCode;
+    error.challenge = err.challenge || null;
     throw error;
   }
 
@@ -49,6 +52,28 @@ export async function login(data) {
   localStorage.setItem("user", JSON.stringify(result.user));
 
   return result;
+}
+
+/* ================= ADMIN LOGIN CODE (second step) ================= */
+export async function verifyAdminLogin({ challenge, code }) {
+  const res = await fetch(`${API}/admin-verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ challenge, code }),
+  });
+
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(body.message || "Could not check the code");
+    error.status = res.status;
+    // true when the password has to be entered again
+    error.expired = !!body.expired;
+    throw error;
+  }
+
+  localStorage.setItem("token", body.token);
+  localStorage.setItem("user", JSON.stringify(body.user));
+  return body;
 }
 
 /* ================= EMAIL VERIFICATION (OTP at signup) ================= */

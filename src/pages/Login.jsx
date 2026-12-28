@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
-import { login, verifyEmail, resendVerification } from "../services/authService";
+import { login, verifyEmail, verifyAdminLogin, resendVerification } from "../services/authService";
 import "../styles/tictify-ticket.css";
 import BrandLogo from "../components/BrandLogo";
 
@@ -48,7 +48,8 @@ export default function Login() {
   const [admitted, setAdmitted] = useState(false);
 
   /* Email verification step (403 { requiresVerification: true }) */
-  const [verify, setVerify] = useState(null); // { email, message }
+  /* Also the admin login code step: { mode: "admin", challenge, ... } */
+  const [verify, setVerify] = useState(null); // { email, message, mode?, challenge? }
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState("");
   const [otpNote, setOtpNote] = useState("");
@@ -111,7 +112,19 @@ export default function Login() {
       if (!user?.role) throw new Error();
       admitAndGo(loginHome(user));
     } catch (err) {
-      if (err?.requiresVerification) {
+      if (err?.requiresAdminCode && err.challenge) {
+        // Correct admin password: the server emailed a login code.
+        setOtp("");
+        setOtpError("");
+        setOtpNote("");
+        setResendIn(RESEND_COOLDOWN_S);
+        setVerify({
+          mode: "admin",
+          challenge: err.challenge,
+          email: email.trim().toLowerCase(),
+          message: err.message || "We emailed you a 6-digit admin login code.",
+        });
+      } else if (err?.requiresVerification) {
         // Correct password, unverified email: the server just emailed a code.
         setOtp("");
         setOtpError("");
@@ -144,10 +157,19 @@ export default function Login() {
     setOtpError("");
     setOtpNote("");
     try {
-      const result = await verifyEmail({ email: verify.email, otp });
+      const result =
+        verify.mode === "admin"
+          ? await verifyAdminLogin({ challenge: verify.challenge, code: otp })
+          : await verifyEmail({ email: verify.email, otp });
       admitAndGo(loginHome(result.user));
     } catch (err) {
-      setOtpError(err?.message || "Verification failed. Try again.");
+      if (verify.mode === "admin" && err?.expired) {
+        // The code step ran out: back to the password form.
+        setVerify(null);
+        setError(err.message || "This sign-in has expired. Enter your password again.");
+      } else {
+        setOtpError(err?.message || "Verification failed. Try again.");
+      }
     } finally {
       setVerifying(false);
     }
@@ -158,8 +180,21 @@ export default function Login() {
     setResending(true);
     setOtpError("");
     try {
-      await resendVerification(verify.email);
-      setOtpNote("A new code is on its way. Check your inbox.");
+      if (verify.mode === "admin") {
+        // A new admin code comes from signing in again with the password.
+        try {
+          await login({ email: verify.email, password });
+          setOtpError("Could not send a new code. Go back and sign in again.");
+        } catch (err) {
+          if (!err?.requiresAdminCode || !err.challenge) throw err;
+          setVerify((v) => ({ ...v, challenge: err.challenge }));
+          setOtp("");
+          setOtpNote("A new code is on its way. Check your inbox.");
+        }
+      } else {
+        await resendVerification(verify.email);
+        setOtpNote("A new code is on its way. Check your inbox.");
+      }
     } catch (err) {
       setOtpError(err?.message || "Could not resend the code. Try again.");
     } finally {
@@ -244,7 +279,7 @@ export default function Login() {
           <div className="tk-auth__main">
             <div className="tk-form-ticket">
               <div className="tk-form-ticket__head tk-mono">
-                <span>{verify ? "Verify email" : "Boarding pass"}</span>
+                <span>{verify ? (verify.mode === "admin" ? "Admin code" : "Verify email") : "Boarding pass"}</span>
                 <span>TCT · 000 001</span>
               </div>
               <div className="tk-form-ticket__body">
@@ -254,7 +289,7 @@ export default function Login() {
 
                 {verify ? (
                   <>
-                    <h2>Check your email</h2>
+                    <h2>{verify.mode === "admin" ? "Enter your admin code" : "Check your email"}</h2>
                     <p className="tk-form-ticket__sub">{verify.message}</p>
                     <form className="tk-form" onSubmit={handleVerify} noValidate>
                       <label className="tk-field">
