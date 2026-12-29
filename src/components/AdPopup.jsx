@@ -82,12 +82,17 @@ export default function AdPopup() {
     lastFocus.current = document.activeElement;
     closeRef.current?.focus();
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    /* Lock scrolling on both, so no page scrollbar shows beside the advert */
+    const root = document.documentElement;
     const prevOverflow = document.body.style.overflow;
+    const prevRootOverflow = root.style.overflow;
     document.body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      root.style.overflow = prevRootOverflow;
       lastFocus.current?.focus?.();
     };
   }, [open]);
@@ -127,10 +132,17 @@ export default function AdPopup() {
       <style>{CSS}</style>
       <div className="tf-ad" role="dialog" aria-modal="true" aria-labelledby="tf-ad-title" aria-describedby="tf-ad-desc">
         <button ref={closeRef} type="button" className="tf-ad-close" onClick={() => setOpen(false)} aria-label="Close advert">×</button>
-        <a className="tf-ad-image" onClick={go} {...linkProps} aria-label={`${ad.title} — open`}>
+        <a
+          className="tf-ad-image"
+          onClick={go}
+          {...linkProps}
+          aria-label={`${ad.title} — open`}
+          style={{ "--tf-ad-bg": `url("${String(ad.imageUrl).replace(/["\\]/g, "")}")` }}
+        >
           <img src={ad.imageUrl} alt={ad.title} />
         </a>
         <div className="tf-ad-body" onClick={onBodyClick}>
+          <div className="tf-ad-inner">
           <span className="tf-ad-badge">Sponsored</span>
           <h2 id="tf-ad-title">{ad.title}</h2>
           {ad.description && <p id="tf-ad-desc">{ad.description}</p>}
@@ -138,29 +150,42 @@ export default function AdPopup() {
             <a className="tf-ad-cta" onClick={go} {...linkProps}>{ad.ctaLabel || "Learn more"} →</a>
             <button type="button" className="tf-ad-later" onClick={() => setOpen(false)}>Maybe later</button>
           </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
+/* Full screen: the picture fills everything above the text, scaled to
+   fit without cropping; a blurred copy of it fills any empty edges. */
 const CSS = `
-.tf-ad-backdrop { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:12px; background:rgba(4,5,10,.82); backdrop-filter:blur(6px); animation:tf-ad-fade .25s ease; }
-.tf-ad { position:relative; width:min(680px,100%); max-height:calc(100dvh - 24px); overflow:auto; border:1px solid rgba(201,178,247,.4); border-radius:20px; background:#150F22; color:#F5F1FB; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
-.tf-ad-close { position:absolute; top:10px; right:10px; z-index:2; width:44px; height:44px; border:0; border-radius:50%; background:rgba(0,0,0,.7); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+.tf-ad-backdrop { position:fixed; inset:0; z-index:9999; background:#07050C; animation:tf-ad-fade .25s ease; }
+.tf-ad { position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden; background:#0B0812; color:#F5F1FB; animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
+.tf-ad-close { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); z-index:3; width:48px; height:48px; border:1px solid rgba(255,255,255,.25); border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:30px; line-height:1; cursor:pointer; backdrop-filter:blur(4px); }
 .tf-ad-close:hover { background:#000; }
-.tf-ad-image { display:block; background:#0F0A18; cursor:pointer; }
-.tf-ad-image img { display:block; width:100%; height:auto; min-height:min(46dvh,420px); max-height:72dvh; object-fit:contain; }
-.tf-ad-body { padding:20px 24px 24px; cursor:pointer; }
+.tf-ad-image { position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#0F0A18; cursor:pointer; isolation:isolate; }
+.tf-ad-image::before { content:""; position:absolute; inset:-40px; z-index:-1; background:var(--tf-ad-bg) center/cover no-repeat; filter:blur(36px) brightness(.55) saturate(1.2); }
+.tf-ad-image img { display:block; width:100%; height:100%; object-fit:contain; }
+.tf-ad-body { flex:0 0 auto; padding:18px 20px calc(20px + env(safe-area-inset-bottom)); background:#150F22; border-top:1px solid rgba(201,178,247,.25); cursor:pointer; }
+.tf-ad-inner { width:min(760px,100%); margin:0 auto; }
 .tf-ad-badge { display:inline-block; padding:3px 10px; border-radius:999px; background:rgba(201,178,247,.16); color:#DCCBFA; font:800 12px/1.5 'Inter Tight',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
-.tf-ad h2 { margin:10px 0 8px; color:#F5F1FB; font:800 clamp(22px,5vw,30px)/1.2 'Inter Tight',sans-serif; }
-.tf-ad p { margin:0; color:#E6DFF0; font-size:17px; line-height:1.6; white-space:pre-line; }
-.tf-ad-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
-.tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:12px 20px; border-radius:12px; background:#6320AE; color:#fff; font:800 16px 'Inter Tight',sans-serif; text-decoration:none; }
+.tf-ad h2 { margin:8px 0 6px; color:#F5F1FB; font:800 clamp(22px,4.5vw,34px)/1.15 'Inter Tight',sans-serif; }
+.tf-ad p { margin:0; color:#E6DFF0; font-size:17px; line-height:1.55; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.tf-ad-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:14px 22px; border-radius:14px; background:#6320AE; color:#fff; font:800 18px 'Inter Tight',sans-serif; text-decoration:none; }
 .tf-ad-cta:hover { background:#7735CC; }
-.tf-ad-later { min-height:48px; padding:12px 18px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:transparent; color:#F5F1FB; font:700 15px 'Inter Tight',sans-serif; cursor:pointer; }
-@media (max-width:520px) { .tf-ad-backdrop { padding:8px; } .tf-ad { border-radius:16px; max-height:calc(100dvh - 16px); } .tf-ad-body { padding:16px 18px 18px; } }
+.tf-ad-later { min-height:56px; padding:12px 18px; border:1px solid rgba(255,255,255,.25); border-radius:14px; background:transparent; color:#F5F1FB; font:700 15px 'Inter Tight',sans-serif; cursor:pointer; }
+@media (max-height:560px) { .tf-ad p { -webkit-line-clamp:1; } .tf-ad-actions { margin-top:10px; } }
+/* Phones turned sideways: picture on the left, text on the right */
+@media (orientation:landscape) and (max-height:600px) {
+  .tf-ad { flex-direction:row; }
+  .tf-ad-body { width:min(42%,400px); display:flex; align-items:center; overflow:auto; border-top:0; border-left:1px solid rgba(201,178,247,.25); padding:calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) 18px; }
+  .tf-ad-close { right:auto; left:calc(12px + env(safe-area-inset-left)); }
+  .tf-ad p { -webkit-line-clamp:3; }
+  .tf-ad-cta, .tf-ad-later { min-height:48px; }
+}
 @keyframes tf-ad-fade { from { opacity:0; } }
-@keyframes tf-ad-pop { from { opacity:0; transform:translateY(16px) scale(.97); } }
+@keyframes tf-ad-pop { from { opacity:0; transform:scale(.98); } }
 @media (prefers-reduced-motion:reduce) { .tf-ad-backdrop, .tf-ad { animation:none; } }
 `;
