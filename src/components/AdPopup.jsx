@@ -28,6 +28,11 @@ function adTarget(destination) {
   }
 }
 
+/* Seconds before the advert can be closed. Nothing on screen counts down;
+   the close button and "Maybe later" simply appear when it ends. Tapping
+   the advert visits it at any time. */
+const AD_SKIP_SECONDS = 30;
+
 function seenKey(ad) {
   return `tf-ad-seen:${ad._id}:${ad.updatedAt || ""}`;
 }
@@ -46,7 +51,10 @@ export default function AdPopup() {
   const navigate = useNavigate();
   const [ad, setAd] = useState(null);
   const [open, setOpen] = useState(false);
+  const [skipIn, setSkipIn] = useState(AD_SKIP_SECONDS);
   const closeRef = useRef(null);
+  const ctaRef = useRef(null);
+  const skipDeadline = useRef(0);
   const lastFocus = useRef(null);
   const checked = useRef(false);
 
@@ -69,6 +77,8 @@ export default function AdPopup() {
         }
         if (sessionStorage.getItem(seenKey(next))) return;
         setAd(next);
+        skipDeadline.current = Date.now() + AD_SKIP_SECONDS * 1000;
+        setSkipIn(AD_SKIP_SECONDS);
         setOpen(true);
         sessionStorage.setItem(seenKey(next), "1");
         track(next, "view");
@@ -80,22 +90,41 @@ export default function AdPopup() {
   useEffect(() => {
     if (!open) return undefined;
     lastFocus.current = document.activeElement;
-    closeRef.current?.focus();
-    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    // The visit button gets focus first; the close button isn't there yet
+    ctaRef.current?.focus({ preventScroll: true });
     /* Lock scrolling on both, so no page scrollbar shows beside the advert */
     const root = document.documentElement;
     const prevOverflow = document.body.style.overflow;
     const prevRootOverflow = root.style.overflow;
     document.body.style.overflow = "hidden";
     root.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
       root.style.overflow = prevRootOverflow;
       lastFocus.current?.focus?.();
     };
   }, [open]);
+
+  /* Countdown to the close button, measured against a fixed end time so a
+     busy or throttled phone can't stretch it past AD_SKIP_SECONDS */
+  useEffect(() => {
+    if (!open || skipIn <= 0) return undefined;
+    const t = setInterval(() => {
+      const left = Math.max(0, Math.ceil((skipDeadline.current - Date.now()) / 1000));
+      setSkipIn(left);
+    }, 200);
+    return () => clearInterval(t);
+  }, [open, skipIn]);
+
+  const canClose = skipIn <= 0;
+
+  /* Escape closes it only once the countdown is over */
+  useEffect(() => {
+    if (!open || !canClose) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, canClose]);
 
   if (!open || !ad || blocked) return null;
 
@@ -131,7 +160,9 @@ export default function AdPopup() {
     <div className="tf-ad-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
       <style>{CSS}</style>
       <div className="tf-ad" role="dialog" aria-modal="true" aria-labelledby="tf-ad-title" aria-describedby="tf-ad-desc">
-        <button ref={closeRef} type="button" className="tf-ad-close" onClick={() => setOpen(false)} aria-label="Close advert">×</button>
+        {canClose && (
+          <button ref={closeRef} type="button" className="tf-ad-close" onClick={() => setOpen(false)} aria-label="Close advert">×</button>
+        )}
         <a
           className="tf-ad-image"
           onClick={go}
@@ -140,6 +171,7 @@ export default function AdPopup() {
           style={{ "--tf-ad-bg": `url("${String(ad.imageUrl).replace(/["\\]/g, "")}")` }}
         >
           <img src={ad.imageUrl} alt={ad.title} />
+          <span className="tf-ad-tap" aria-hidden="true">Tap to visit →</span>
         </a>
         <div className="tf-ad-body" onClick={onBodyClick}>
           <div className="tf-ad-inner">
@@ -147,8 +179,10 @@ export default function AdPopup() {
           <h2 id="tf-ad-title">{ad.title}</h2>
           {ad.description && <p id="tf-ad-desc">{ad.description}</p>}
           <div className="tf-ad-actions">
-            <a className="tf-ad-cta" onClick={go} {...linkProps}>{ad.ctaLabel || "Learn more"} →</a>
-            <button type="button" className="tf-ad-later" onClick={() => setOpen(false)}>Maybe later</button>
+            <a ref={ctaRef} className="tf-ad-cta" onClick={go} {...linkProps}>{ad.ctaLabel || "Learn more"} →</a>
+            {canClose && (
+              <button type="button" className="tf-ad-later" onClick={() => setOpen(false)}>Maybe later</button>
+            )}
           </div>
           </div>
         </div>
@@ -164,6 +198,8 @@ const CSS = `
 .tf-ad { position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden; background:#0B0812; color:#F5F1FB; animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
 .tf-ad-close { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); z-index:3; width:48px; height:48px; border:1px solid rgba(255,255,255,.25); border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:30px; line-height:1; cursor:pointer; backdrop-filter:blur(4px); }
 .tf-ad-close:hover { background:#000; }
+.tf-ad-close { animation:tf-ad-fade .3s ease; }
+.tf-ad-tap { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); padding:10px 18px; border-radius:999px; background:rgba(99,32,174,.92); color:#fff; font:800 16px 'Inter Tight',sans-serif; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.45); animation:tf-ad-bob 1.6s ease-in-out infinite; pointer-events:none; }
 .tf-ad-image { position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#0F0A18; cursor:pointer; isolation:isolate; }
 .tf-ad-image::before { content:""; position:absolute; inset:-40px; z-index:-1; background:var(--tf-ad-bg) center/cover no-repeat; filter:blur(36px) brightness(.55) saturate(1.2); }
 .tf-ad-image img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -175,6 +211,7 @@ const CSS = `
 .tf-ad-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
 .tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:14px 22px; border-radius:14px; background:#6320AE; color:#fff; font:800 18px 'Inter Tight',sans-serif; text-decoration:none; }
 .tf-ad-cta:hover { background:#7735CC; }
+.tf-ad-cta { animation:tf-ad-pulse 1.8s ease-out infinite; }
 .tf-ad-later { min-height:56px; padding:12px 18px; border:1px solid rgba(255,255,255,.25); border-radius:14px; background:transparent; color:#F5F1FB; font:700 15px 'Inter Tight',sans-serif; cursor:pointer; }
 @media (max-height:560px) { .tf-ad p { -webkit-line-clamp:1; } .tf-ad-actions { margin-top:10px; } }
 /* Phones turned sideways: picture on the left, text on the right */
@@ -186,6 +223,8 @@ const CSS = `
   .tf-ad-cta, .tf-ad-later { min-height:48px; }
 }
 @keyframes tf-ad-fade { from { opacity:0; } }
+@keyframes tf-ad-pulse { 0% { box-shadow:0 0 0 0 rgba(140,82,230,.7); } 70% { box-shadow:0 0 0 14px rgba(140,82,230,0); } 100% { box-shadow:0 0 0 0 rgba(140,82,230,0); } }
+@keyframes tf-ad-bob { 0%,100% { transform:translate(-50%,0); } 50% { transform:translate(-50%,-6px); } }
 @keyframes tf-ad-pop { from { opacity:0; transform:scale(.98); } }
-@media (prefers-reduced-motion:reduce) { .tf-ad-backdrop, .tf-ad { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .tf-ad-backdrop, .tf-ad, .tf-ad-cta, .tf-ad-tap, .tf-ad-close { animation:none; } }
 `;
