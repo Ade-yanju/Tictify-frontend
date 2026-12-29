@@ -6,6 +6,28 @@ const API = import.meta.env.VITE_API_URL || "";
 const NEVER_ON = [/^\/admin/, /^\/gate/, /^\/checkout/, /^\/success/, /^\/payment/, /^\/reset-password/, /^\/organizer\/scan/, /^\/invite\//];
 const PRIVATE = [/^\/organizer/, /^\/ambassador/, /^\/affiliate\/dashboard/];
 
+/* Tictify's own addresses: a destination on one of these is opened inside
+   the app instead of in a second tab. */
+const OWN_HOSTS = ["tictify.ng", "www.tictify.ng", "tictify.vercel.app"];
+
+/* Where a click should go. The server only saves http(s) links or in-app
+   paths starting with "/", so anything else is ignored. */
+function adTarget(destination) {
+  const text = String(destination || "").trim();
+  if (text.startsWith("/") && !text.startsWith("//")) return { internal: true, path: text };
+  try {
+    const url = new URL(text);
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    const here = typeof window !== "undefined" ? window.location : null;
+    if (here && (url.origin === here.origin || OWN_HOSTS.includes(url.hostname))) {
+      return { internal: true, path: `${url.pathname}${url.search}${url.hash}` || "/" };
+    }
+    return { internal: false, url: url.toString() };
+  } catch {
+    return null;
+  }
+}
+
 function seenKey(ad) {
   return `tf-ad-seen:${ad._id}:${ad.updatedAt || ""}`;
 }
@@ -72,18 +94,33 @@ export default function AdPopup() {
 
   if (!open || !ad || blocked) return null;
 
-  const internal = ad.destinationUrl.startsWith("/");
+  const target = adTarget(ad.destinationUrl);
+  /* The popup sends the visitor itself instead of leaving it to the link,
+     because closing the popup removes the link from the page, and some
+     browsers don't follow a link that is no longer on the page. */
   const go = (event) => {
+    event?.preventDefault?.();
+    if (!target) return;
     track(ad, "click");
     setOpen(false);
-    if (internal) {
-      event.preventDefault();
-      navigate(ad.destinationUrl);
+    if (target.internal) {
+      navigate(target.path);
+      return;
     }
+    const tab = window.open(target.url, "_blank");
+    if (tab) tab.opener = null;
+    else window.location.assign(target.url); // new tabs blocked (e.g. in-app browsers)
   };
-  const linkProps = internal
-    ? { href: ad.destinationUrl }
-    : { href: ad.destinationUrl, target: "_blank", rel: "noopener noreferrer sponsored" };
+  const linkProps = target
+    ? target.internal
+      ? { href: target.path }
+      : { href: target.url, target: "_blank", rel: "noopener noreferrer sponsored" }
+    : {};
+  /* A click anywhere on the advert's text opens it too */
+  const onBodyClick = (event) => {
+    if (event.target.closest("a, button")) return;
+    go(event);
+  };
 
   return (
     <div className="tf-ad-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
@@ -93,7 +130,7 @@ export default function AdPopup() {
         <a className="tf-ad-image" onClick={go} {...linkProps} aria-label={`${ad.title} — open`}>
           <img src={ad.imageUrl} alt={ad.title} />
         </a>
-        <div className="tf-ad-body">
+        <div className="tf-ad-body" onClick={onBodyClick}>
           <span className="tf-ad-badge">Sponsored</span>
           <h2 id="tf-ad-title">{ad.title}</h2>
           {ad.description && <p id="tf-ad-desc">{ad.description}</p>}
@@ -108,20 +145,21 @@ export default function AdPopup() {
 }
 
 const CSS = `
-.tf-ad-backdrop { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:16px; background:rgba(4,5,10,.78); backdrop-filter:blur(6px); animation:tf-ad-fade .25s ease; }
-.tf-ad { position:relative; width:min(480px,100%); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid rgba(201,178,247,.4); border-radius:20px; background:#150F22; color:#F5F1FB; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
+.tf-ad-backdrop { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:12px; background:rgba(4,5,10,.82); backdrop-filter:blur(6px); animation:tf-ad-fade .25s ease; }
+.tf-ad { position:relative; width:min(680px,100%); max-height:calc(100dvh - 24px); overflow:auto; border:1px solid rgba(201,178,247,.4); border-radius:20px; background:#150F22; color:#F5F1FB; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:tf-ad-pop .3s cubic-bezier(.2,.9,.3,1.2); }
 .tf-ad-close { position:absolute; top:10px; right:10px; z-index:2; width:44px; height:44px; border:0; border-radius:50%; background:rgba(0,0,0,.7); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
 .tf-ad-close:hover { background:#000; }
-.tf-ad-image { display:block; background:#0F0A18; }
-.tf-ad-image img { display:block; width:100%; height:auto; max-height:60dvh; object-fit:contain; }
-.tf-ad-body { padding:20px 22px 22px; }
+.tf-ad-image { display:block; background:#0F0A18; cursor:pointer; }
+.tf-ad-image img { display:block; width:100%; height:auto; min-height:min(46dvh,420px); max-height:72dvh; object-fit:contain; }
+.tf-ad-body { padding:20px 24px 24px; cursor:pointer; }
 .tf-ad-badge { display:inline-block; padding:3px 10px; border-radius:999px; background:rgba(201,178,247,.16); color:#DCCBFA; font:800 12px/1.5 'Inter Tight',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
-.tf-ad h2 { margin:10px 0 8px; color:#F5F1FB; font:800 clamp(20px,5vw,26px)/1.2 'Inter Tight',sans-serif; }
-.tf-ad p { margin:0; color:#E6DFF0; font-size:16px; line-height:1.6; white-space:pre-line; }
+.tf-ad h2 { margin:10px 0 8px; color:#F5F1FB; font:800 clamp(22px,5vw,30px)/1.2 'Inter Tight',sans-serif; }
+.tf-ad p { margin:0; color:#E6DFF0; font-size:17px; line-height:1.6; white-space:pre-line; }
 .tf-ad-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
-.tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 20px; border-radius:12px; background:#6320AE; color:#fff; font:800 16px 'Inter Tight',sans-serif; text-decoration:none; }
+.tf-ad-cta { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:12px 20px; border-radius:12px; background:#6320AE; color:#fff; font:800 16px 'Inter Tight',sans-serif; text-decoration:none; }
 .tf-ad-cta:hover { background:#7735CC; }
 .tf-ad-later { min-height:48px; padding:12px 18px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:transparent; color:#F5F1FB; font:700 15px 'Inter Tight',sans-serif; cursor:pointer; }
+@media (max-width:520px) { .tf-ad-backdrop { padding:8px; } .tf-ad { border-radius:16px; max-height:calc(100dvh - 16px); } .tf-ad-body { padding:16px 18px 18px; } }
 @keyframes tf-ad-fade { from { opacity:0; } }
 @keyframes tf-ad-pop { from { opacity:0; transform:translateY(16px) scale(.97); } }
 @media (prefers-reduced-motion:reduce) { .tf-ad-backdrop, .tf-ad { animation:none; } }
