@@ -47,6 +47,8 @@ const WORKSPACES = [
   ["Affiliates", "Promoter accounts and sales", "share", "/admin/affiliates"],
   ["Feedback", "What the community is saying", "chat", "/admin/feedback"],
   ["Ads", "Pop-up adverts for visitors", "image", "/admin/ads"],
+  ["Billboard bookings", "Paid adverts awaiting review", "trend", "/admin/billboard"],
+  ["Advert revenue", "Money from paid adverts", "coins", "/admin/ad-revenue"],
 ];
 
 export default function AdminDashboard() {
@@ -91,6 +93,7 @@ export default function AdminDashboard() {
   const scheduled = stats.scheduledEvents || 0;
   const ended = stats.endedEvents || 0;
   const pipeline = live + scheduled + ended;
+  const adverts = data?.advertRevenue || null;
   const feeRate = stats.revenue ? ((stats.platformFees || 0) / stats.revenue) * 100 : 0;
 
   return (
@@ -167,6 +170,30 @@ export default function AdminDashboard() {
                 </ul>
               </div>
             </section>
+
+            {adverts && (
+              <section className="ds-panel ad-adrev" aria-label="Advert revenue">
+                <div className="ad-adrev-main">
+                  <span className="ds-label"><Icon name="coins" size={14} /> Advert revenue · billboard</span>
+                  <strong className="ad-adrev-value" title={naira(adverts.kept)}>{naira(adverts.kept)}</strong>
+                  <span className="ad-adrev-meta">Kept all time, from {num(adverts.bookings)} paid booking{adverts.bookings === 1 ? "" : "s"} confirmed by Paystack</span>
+                </div>
+                <dl className="ad-adrev-figs">
+                  <div><dt>This month</dt><dd>{naira(adverts.thisMonth?.kept)}</dd><small>{num(adverts.thisMonth?.bookings)} booking{adverts.thisMonth?.bookings === 1 ? "" : "s"}</small></div>
+                  <div><dt>Received</dt><dd>{naira(adverts.received)}</dd><small>Before refunds</small></div>
+                  <div><dt>Refunded</dt><dd>{naira(adverts.refunded)}</dd><small>Incl. in progress</small></div>
+                  <div className={adverts.awaitingReview ? "is-waiting" : ""}><dt>To review</dt><dd>{num(adverts.awaitingReview)}</dd><small>Paid, not approved</small></div>
+                </dl>
+                <div className="ad-adrev-actions">
+                  <button type="button" className="ds-btn is-secondary" onClick={() => navigate("/admin/ad-revenue")}>
+                    Advert revenue <Icon name="arrowRight" size={16} />
+                  </button>
+                  {adverts.awaitingReview > 0 && (
+                    <button type="button" className="ds-btn is-primary" onClick={() => navigate("/admin/billboard")}>Review bookings</button>
+                  )}
+                </div>
+              </section>
+            )}
 
             <section className="ad-work">
               <Panel
