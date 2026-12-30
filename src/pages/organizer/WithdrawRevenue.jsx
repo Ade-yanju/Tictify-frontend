@@ -13,6 +13,7 @@ import OrganizerChrome from "../../components/OrganizerChrome";
 import TictifyLoader from "../../components/TictifyLoader";
 import { PageHead, Stamp, Skeleton } from "../../components/OrganizerDS";
 import { naira } from "../../utils/organizerFormat";
+import { botNumber } from "../../utils/whatsapp";
 import "../../styles/organizer-withdraw.css";
 
 // Fallback only for local/test environments. Production bank options come
@@ -70,8 +71,10 @@ export default function WithdrawRevenue() {
     withdrawalId: null,
     message: "",
     expiresAt: null,
+    whatsappLinked: false,
   });
   const [otp, setOtp] = useState("");
+  const [resending, setResending] = useState(false);
   const [otpError, setOtpError] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSecondsLeft, setOtpSecondsLeft] = useState(0);
@@ -216,6 +219,7 @@ export default function WithdrawRevenue() {
             data.message ||
             "We sent a 6-digit confirmation code to your email.",
           expiresAt,
+          whatsappLinked: Boolean(data.whatsappLinked),
         });
       } else {
         // Legacy path (no OTP required) — original success behavior
@@ -243,10 +247,37 @@ export default function WithdrawRevenue() {
   }
 
   function closeOtpStep() {
-    setOtpStep({ open: false, withdrawalId: null, message: "", expiresAt: null });
+    setOtpStep({ open: false, withdrawalId: null, message: "", expiresAt: null, whatsappLinked: false });
     setOtpSecondsLeft(0);
     setOtp("");
     setOtpError("");
+  }
+
+  /* A fresh code on email and the verified WhatsApp number */
+  async function resendCode() {
+    if (resending || !otpStep.withdrawalId) return;
+    setResending(true);
+    setOtpError("");
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/withdrawals/${otpStep.withdrawalId}/resend-code`,
+        { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Could not send a new code.");
+      const serverExpiresAt = Date.parse(data.otpExpiresAt || "");
+      setOtp("");
+      setOtpStep((step) => ({
+        ...step,
+        message: data.message || step.message,
+        expiresAt: Number.isFinite(serverExpiresAt) ? serverExpiresAt : Date.now() + OTP_TTL_MS,
+        whatsappLinked: data.whatsappLinked ?? step.whatsappLinked,
+      }));
+    } catch (err) {
+      setOtpError(err.message || "Could not send a new code.");
+    } finally {
+      setResending(false);
+    }
   }
 
   async function trackWithdrawal(withdrawalId) {
@@ -295,12 +326,12 @@ export default function WithdrawRevenue() {
   async function confirmOtp(e) {
     e.preventDefault();
     if (otp.length !== 6) {
-      setOtpError("Enter the 6-digit code from your email.");
+      setOtpError("Enter the 6-digit code from your email or WhatsApp.");
       return;
     }
 
     if (otpSecondsLeft <= 0) {
-      setOtpError("This code has expired. Request the withdrawal again.");
+      setOtpError("This code has expired. Tap Resend code for a new one.");
       return;
     }
 
@@ -408,8 +439,29 @@ export default function WithdrawRevenue() {
               <Icon name="clock" size={15} />
               {otpSecondsLeft > 0
                 ? <span>Code expires in <strong>{formatOtpCountdown(otpSecondsLeft)}</strong>. No money moves until you confirm.</span>
-                : <span>This code has expired. Request the withdrawal again.</span>}
+                : <span>This code has expired. Tap <strong>Resend code</strong> for a new one.</span>}
             </p>
+            <div className="wd-otp-help">
+              <span>Didn&apos;t get the code?</span>
+              <div className="wd-otp-help-actions">
+                <button type="button" className="ds-btn is-secondary" onClick={resendCode} disabled={resending || otpLoading}>
+                  <Icon name="mail" size={15} /> {resending ? "Sending…" : "Resend code"}
+                </button>
+                {otpStep.whatsappLinked && botNumber() && (
+                  <a
+                    className="ds-btn is-secondary"
+                    href={`https://wa.me/${botNumber()}?text=${encodeURIComponent("CODE")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon name="whatsapp" size={15} /> Get code on WhatsApp
+                  </a>
+                )}
+              </div>
+              {!otpStep.whatsappLinked && (
+                <small>Tip: link your WhatsApp in the Tictify bot to get codes there too, even when email is down.</small>
+              )}
+            </div>
             <button type="submit" className="ds-btn is-primary is-block" disabled={otpLoading || otp.length !== 6 || otpSecondsLeft <= 0}>
               {otpLoading ? "Confirming…" : "Confirm withdrawal"}
             </button>
@@ -454,7 +506,7 @@ export default function WithdrawRevenue() {
 
               <ul className="wd-notes">
                 <li><Icon name="bolt" size={15} /> Most payouts land within minutes; some banks take up to 24 hours.</li>
-                <li><Icon name="shield" size={15} /> Every withdrawal is confirmed with a code sent to your email.</li>
+                <li><Icon name="shield" size={15} /> Every withdrawal is confirmed with a code sent to your email and your linked WhatsApp.</li>
                 <li><Icon name="info" size={15} /> Minimum ₦500, whole naira. A small transfer charge applies.</li>
               </ul>
             </div>

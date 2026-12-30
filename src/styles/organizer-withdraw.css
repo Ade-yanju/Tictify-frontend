@@ -84,3 +84,9 @@
   .wd-page .wd-amount input { height: 56px; font-size: 40px; }
   .wd-quick span { flex-basis: 100%; margin-left: 0; }
 }
+
+/* Code dialog: resend / WhatsApp */
+.wd-otp-help { display: grid; gap: 8px; margin: 4px 0 6px; padding: 12px 14px; border-radius: 12px; background: rgba(99, 32, 174, .06); font-size: 14px; }
+.wd-otp-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wd-otp-help-actions .ds-btn { flex: 1 1 160px; justify-content: center; text-decoration: none; }
+.wd-otp-help small { color: var(--ds-muted, #6B6478); line-height: 1.45; }
