@@ -59,6 +59,7 @@ import AdminAffiliates from "../pages/admin/AdminAffiliates";
 import AdminFeedback from "../pages/admin/AdminFeedback";
 import AdminAds from "../pages/admin/AdminAds";
 import AdminBillboard from "../pages/admin/AdminBillboard";
+import AdminAdRevenue from "../pages/admin/AdminAdRevenue";
 
 /* ================= GUARDS ================= */
 import ProtectedRoute from "./ProtectedRoute";
@@ -322,6 +323,7 @@ export default function AppRoutes() {
         <Route path="/admin/feedback" element={<ProtectedRoute><AdminRoute><AdminFeedback /></AdminRoute></ProtectedRoute>} />
         <Route path="/admin/ads" element={<ProtectedRoute><AdminRoute><AdminAds /></AdminRoute></ProtectedRoute>} />
         <Route path="/admin/billboard" element={<ProtectedRoute><AdminRoute><AdminBillboard /></AdminRoute></ProtectedRoute>} />
+        <Route path="/admin/ad-revenue" element={<ProtectedRoute><AdminRoute><AdminAdRevenue /></AdminRoute></ProtectedRoute>} />
 
         {/* ========= FALLBACK ========= */}
         <Route path="*" element={<Home />} />

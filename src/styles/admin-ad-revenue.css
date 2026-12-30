@@ -1,0 +1,32 @@
+/* Admin → Advert revenue (pages/admin/AdminAdRevenue.jsx) */
+.aar-range { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.aar-range .adm-tabs { margin: 0; }
+.aar-date { display: grid; gap: 4px; font: 700 11px var(--ds-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ds-text-3); }
+.aar-date input { min-height: 40px; padding: 0 10px; border: 1px solid var(--ds-line); border-radius: var(--ds-r-ctl); background: var(--ds-surface); color: var(--ds-text); font: 500 14px var(--ds-sans); }
+
+.aar-chart { display: grid; gap: 8px; }
+.aar-tip { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; min-height: 40px; font-size: 13px; color: var(--ds-text-2); }
+.aar-tip strong { color: var(--ds-text); font-size: 14px; }
+.aar-bars { display: grid; gap: 2px; align-items: end; height: 220px; padding-bottom: 1px; border-bottom: 1px solid var(--ds-line); background: repeating-linear-gradient(to top, transparent 0 54px, var(--ds-line-soft) 54px 55px); }
+.aar-bar { display: flex; align-items: flex-end; justify-content: center; height: 100%; min-height: 0; padding: 0 2px; border: 0; background: transparent; cursor: pointer; }
+.aar-bar-fill { display: block; width: 100%; max-width: 48px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--ds-purple); transition: background .15s; }
+.aar-bar.is-on .aar-bar-fill, .aar-bar:focus-visible .aar-bar-fill { background: var(--ds-purple-deep); }
+.aar-bar:focus-visible { outline: 2px solid var(--ds-purple); outline-offset: 2px; }
+.aar-axis { display: grid; gap: 2px; font: 600 11px var(--ds-mono); color: var(--ds-text-3); text-align: center; }
+.aar-axis span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.aar-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; }
+.aar-buckets { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.aar-buckets li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ds-line-soft); }
+.aar-buckets li:last-child { border-bottom: 0; }
+.aar-buckets li.is-empty { opacity: .55; }
+.aar-buckets li > div { display: grid; gap: 2px; min-width: 0; }
+.aar-buckets span { font-size: 12px; line-height: 1.4; color: var(--ds-text-2); }
+.aar-buckets strong { font-size: 14px; color: var(--ds-text); }
+.aar-bucket-num { text-align: right; flex-shrink: 0; }
+.aar-muted { color: var(--ds-text-3); font-size: 12px; }
+.aar-ref { font: 600 12px var(--ds-mono); color: var(--ds-text); word-break: break-all; }
+.aar-split { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--ds-text-2); }
+.aar-note { margin: 0; font-size: 13px; color: var(--ds-text-2); }
+@media (max-width: 640px) { .aar-bars { height: 160px; } .aar-range { align-items: stretch; } .aar-date { flex: 1 1 140px; } }
+.aar-page .ds-btn.is-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }

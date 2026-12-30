@@ -30,6 +30,7 @@ const GROUPS = [
   ["Marketing", [
     ["Ads (pop-ups)", "/admin/ads", "image"],
     ["Billboard bookings", "/admin/billboard", "trend"],
+    ["Advert revenue", "/admin/ad-revenue", "coins"],
   ]],
 ];
 

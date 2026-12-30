@@ -21,6 +21,17 @@ const STAMP = { Live: "LIVE", Paused: "DRAFT", Scheduled: "PENDING", Ended: "END
 
 const API = import.meta.env.VITE_API_URL || "";
 
+/* Priority levels for pop-ups. When several are live at once, each level
+   gets this many shares of the showings: Top is shown 8 times as often as
+   Low. The server uses the same numbers. */
+const LEVELS = [
+  { value: "low", label: "Low", shares: 1 },
+  { value: "normal", label: "Normal", shares: 2 },
+  { value: "high", label: "High", shares: 4 },
+  { value: "top", label: "Top", shares: 8 },
+];
+const levelLabel = (level) => (LEVELS.find((l) => l.value === level) || LEVELS[1]).label;
+
 const EMPTY = {
   title: "",
   description: "",
@@ -28,7 +39,7 @@ const EMPTY = {
   destinationUrl: "",
   ctaLabel: "Learn more",
   active: true,
-  priority: 0,
+  level: "normal",
   audience: "public",
   startsAt: "",
   endsAt: "",
@@ -84,6 +95,7 @@ export default function AdminAds() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [liveShares, setLiveShares] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -92,6 +104,7 @@ export default function AdminAds() {
       const body = await api(`/api/admin/ads?page=${page}&perPage=${perPage}`);
       setAds(body.ads || []);
       setMeta(body.meta || { total: 0 });
+      setLiveShares(body.live?.shares || {});
     } catch (e) {
       setError(e.message);
     } finally {
@@ -111,6 +124,7 @@ export default function AdminAds() {
     setForm({
       ...EMPTY,
       ...ad,
+      level: ad.level || "normal",
       startsAt: toInputDate(ad.startsAt),
       endsAt: toInputDate(ad.endsAt),
     });
@@ -150,7 +164,7 @@ export default function AdminAds() {
         destinationUrl: form.destinationUrl,
         ctaLabel: form.ctaLabel,
         active: form.active,
-        priority: Number(form.priority) || 0,
+        level: form.level,
         audience: form.audience,
         startsAt: form.startsAt ? new Date(form.startsAt).toISOString() : null,
         endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : null,
@@ -192,7 +206,7 @@ export default function AdminAds() {
         <PageHead
           kicker="Marketing"
           title="Pop-up ads"
-          sub="When someone opens Tictify, the live ad with the highest priority pops up once per visit. Tapping the image takes them to your link."
+          sub="When someone opens Tictify, one live ad pops up once per visit. With several live, higher priority levels are shown more often. Tapping the image takes them to your link."
         >
           {!showForm && (
             <button type="button" className="ds-btn is-primary" onClick={startCreate}>
@@ -234,9 +248,11 @@ export default function AdminAds() {
                     <input value={form.ctaLabel} onChange={set("ctaLabel")} maxLength={40} />
                   </label>
                   <label className="ds-field">
-                    <span className="ds-field-label">Priority</span>
-                    <input type="number" value={form.priority} onChange={set("priority")} />
-                    <span className="ds-hint">Higher shows first.</span>
+                    <span className="ds-field-label">Priority level</span>
+                    <select value={form.level} onChange={set("level")}>
+                      {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+                    </select>
+                    <span className="ds-hint">When several pop-ups are live, Top is shown 2× as often as High, 4× Normal, 8× Low. Separate from the billboard.</span>
                   </label>
                 </div>
                 <div className="aad-row">
@@ -323,7 +339,9 @@ export default function AdminAds() {
                   <div className="aad-card-img">
                     <img src={ad.imageUrl} alt="" />
                     <span className="aad-card-stamp"><Stamp status={STAMP[label]}>{label.toLowerCase()}</Stamp></span>
-                    <span className="aad-card-pri" title="Priority">P{ad.priority || 0}</span>
+                    <span className={`aad-card-pri is-${ad.level || "normal"}`} title={liveShares[ad._id] != null ? `Shown in ${liveShares[ad._id]}% of pop-ups right now` : "Priority level"}>
+                      {levelLabel(ad.level)}{liveShares[ad._id] != null && ` · ${liveShares[ad._id]}%`}
+                    </span>
                   </div>
                   <div className="aad-card-body">
                     <h3>{ad.title}</h3>

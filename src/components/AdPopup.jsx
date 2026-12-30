@@ -33,8 +33,19 @@ function adTarget(destination) {
    the advert visits it at any time. */
 const AD_SKIP_SECONDS = 30;
 
-function seenKey(ad) {
-  return `tf-ad-seen:${ad._id}:${ad.updatedAt || ""}`;
+/* One pop-up per browser session, whichever ad is picked. */
+const SEEN_KEY = "tf-ad-seen";
+
+/* Picks one ad, weighted by the shares its priority level carries, so a
+   Top ad is shown 8 times as often as a Low one when both are live. */
+function pickWeighted(ads, random) {
+  const total = ads.reduce((sum, a) => sum + (Number(a.shares) > 0 ? Number(a.shares) : 2), 0);
+  let point = random * total;
+  for (const a of ads) {
+    point -= Number(a.shares) > 0 ? Number(a.shares) : 2;
+    if (point < 0) return a;
+  }
+  return ads[ads.length - 1] || null;
 }
 
 function track(ad, kind) {
@@ -69,18 +80,20 @@ export default function AdPopup() {
       try {
         const res = await fetch(`${API}/api/ads/active`);
         const body = await res.json().catch(() => ({}));
-        const next = body?.ad;
-        if (cancelled || !next?.imageUrl) return;
-        if (next.audience !== "all" && PRIVATE.some((re) => re.test(window.location.pathname))) {
-          checked.current = false; // try again once they reach a public page
+        if (cancelled || sessionStorage.getItem(SEEN_KEY)) return;
+        const all = (Array.isArray(body?.ads) ? body.ads : [body?.ad]).filter((a) => a?.imageUrl);
+        const onPrivate = PRIVATE.some((re) => re.test(window.location.pathname));
+        const choices = onPrivate ? all.filter((a) => a.audience === "all") : all;
+        if (!choices.length) {
+          if (all.length) checked.current = false; // try again once they reach a public page
           return;
         }
-        if (sessionStorage.getItem(seenKey(next))) return;
+        const next = pickWeighted(choices, Math.random());
         setAd(next);
         skipDeadline.current = Date.now() + AD_SKIP_SECONDS * 1000;
         setSkipIn(AD_SKIP_SECONDS);
         setOpen(true);
-        sessionStorage.setItem(seenKey(next), "1");
+        sessionStorage.setItem(SEEN_KEY, "1");
         track(next, "view");
       } catch { /* ads must never break the app */ }
     }, 1200);
