@@ -27,7 +27,10 @@ const GROUPS = [
     ["Affiliates", "/admin/affiliates", "share"],
     ["Feedback", "/admin/feedback", "chat"],
   ]],
-  ["Marketing", [["Ads (pop-ups)", "/admin/ads", "image"]]],
+  ["Marketing", [
+    ["Ads (pop-ups)", "/admin/ads", "image"],
+    ["Billboard bookings", "/admin/billboard", "trend"],
+  ]],
 ];
 
 /* Flat running number per link (01, 02 …) across all groups. */

@@ -123,6 +123,7 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
     { label: "Processing fee charged to guests", value: parts.processingFeesCharged, note: "pays Paystack's fee" },
     { label: "Installment deposits held", value: parts.installmentDepositsHeld, note: c.installmentPlansHeld ? `${plural(c.installmentPlansHeld, "plan")} not finished yet` : "", hideZero: true },
     { label: "Affiliate memberships", value: parts.affiliateMemberships, note: c.affiliateMembershipCount ? plural(c.affiliateMembershipCount, "sign-up") : "", hideZero: true },
+    { label: "Billboard adverts", value: parts.advertBookings, note: c.advertBookingCount ? plural(c.advertBookingCount, "booking") : "", hideZero: true },
     { label: "Not matched to a Tictify record", value: parts.unmatched, note: c.unmatchedCount ? plural(c.unmatchedCount, "payment") : "", hideZero: true, warn: true },
     { label: "Difference vs Tictify records", value: parts.differenceVsRecords, note: "Paystack amount ≠ order record", hideZero: true, warn: true },
   ].filter((row) => !(row.hideZero && !Number(row.value)));

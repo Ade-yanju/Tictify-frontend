@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import PageVisitTracker from "../components/PageVisitTracker";
 import AdPopup from "../components/AdPopup";
+import Billboard from "../components/Billboard";
 
 /* ================= PUBLIC ================= */
 import Home from "../pages/Home";
@@ -21,6 +22,8 @@ import Feedback from "../pages/Feedback";
 import AffiliateDashboard from "../pages/AffiliateDashboard";
 import GateLogin from "../pages/GateLogin";
 import InviteRegistration from "../pages/InviteRegistration";
+import Advertise from "../pages/Advertise";
+import AdvertiseBooking from "../pages/AdvertiseBooking";
 /* ================= AUTH ================= */
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -55,6 +58,7 @@ import AdminAmbassadors from "../pages/admin/AdminAmbassadors";
 import AdminAffiliates from "../pages/admin/AdminAffiliates";
 import AdminFeedback from "../pages/admin/AdminFeedback";
 import AdminAds from "../pages/admin/AdminAds";
+import AdminBillboard from "../pages/admin/AdminBillboard";
 
 /* ================= GUARDS ================= */
 import ProtectedRoute from "./ProtectedRoute";
@@ -66,6 +70,7 @@ export default function AppRoutes() {
     <BrowserRouter>
       <PageVisitTracker />
       <AdPopup />
+      <Billboard />
       <Routes>
         {/* ========= PUBLIC ========= */}
         <Route path="/" element={<Home />} />
@@ -90,6 +95,8 @@ export default function AppRoutes() {
         <Route path="/affiliate/dashboard" element={<AffiliateDashboard />} />
         <Route path="/gate/login" element={<GateLogin />} />
         <Route path="/invite/:token" element={<InviteRegistration />} />
+        <Route path="/advertise" element={<Advertise />} />
+        <Route path="/advertise/booking/:reference" element={<AdvertiseBooking />} />
         <Route path="/gate/scan" element={<ScanTicket standalone />} />
 
         {/* ========= AUTH ========= */}
@@ -314,6 +321,7 @@ export default function AppRoutes() {
         />
         <Route path="/admin/feedback" element={<ProtectedRoute><AdminRoute><AdminFeedback /></AdminRoute></ProtectedRoute>} />
         <Route path="/admin/ads" element={<ProtectedRoute><AdminRoute><AdminAds /></AdminRoute></ProtectedRoute>} />
+        <Route path="/admin/billboard" element={<ProtectedRoute><AdminRoute><AdminBillboard /></AdminRoute></ProtectedRoute>} />
 
         {/* ========= FALLBACK ========= */}
         <Route path="*" element={<Home />} />

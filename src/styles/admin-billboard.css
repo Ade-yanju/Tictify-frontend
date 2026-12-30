@@ -1,0 +1,22 @@
+/* Admin → Billboard bookings (pages/admin/AdminBillboard.jsx) */
+.abb-page .ds-stats { margin-bottom: 4px; }
+.abb-list { display: grid; gap: 16px; }
+.abb-card { display: grid; gap: 14px; }
+.abb-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.abb-ref { font: 600 12px var(--ds-mono); color: var(--ds-text-3); }
+.abb-head-right { display: grid; justify-items: end; gap: 6px; }
+.abb-amount { font: 800 22px var(--ds-display); color: var(--ds-text); }
+.abb-link { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ds-purple); word-break: break-all; }
+.abb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 0; }
+.abb-grid div { padding: 12px; border: 1px solid var(--ds-line); border-radius: 12px; }
+.abb-grid dt { font: 700 11px var(--ds-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ds-text-3); }
+.abb-grid dd { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--ds-text); word-break: break-word; }
+.abb-grid a { color: var(--ds-purple); }
+.abb-notes { margin: 0; padding: 12px; border-radius: 12px; background: var(--ds-paper); font-size: 14px; line-height: 1.5; color: var(--ds-text-2); }
+.abb-actions, .abb-form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.abb-form { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--ds-lilac-50); }
+.abb-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.abb-check { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; color: var(--ds-text); }
+.abb-check input { width: 18px; height: 18px; accent-color: var(--ds-purple); }
+.ds-btn.is-danger { background: var(--ds-bad); color: #fff; border-color: var(--ds-bad); }
+@media (max-width: 640px) { .abb-row { grid-template-columns: 1fr; } }

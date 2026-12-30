@@ -166,6 +166,7 @@ export function SiteFooter() {
             <button onClick={() => toSection("pricing")}>Pricing</button>
             <button onClick={() => navigate("/about")}>About</button>
             <button onClick={() => navigate("/contact")}>Contact</button>
+            <button onClick={() => navigate("/advertise")}>Advertise with us</button>
             <button onClick={() => navigate("/feedback")}>Feedback</button>
             <button onClick={() => navigate("/gate/login")}>Gate staff login</button>
             <a href="/blog">Blog</a>
