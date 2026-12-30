@@ -40,8 +40,8 @@ export default function OrganizerProfile() {
     if (!file) return;
     setMessage("");
     setError("");
-    if (!file.type.startsWith("image/")) {
-      setError("Choose an image file.");
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) {
+      setError("Choose a JPG, PNG or WebP image.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {

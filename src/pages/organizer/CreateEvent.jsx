@@ -394,10 +394,18 @@ export default function CreateEvent() {
                 <input
                   hidden
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    if (!/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) {
+                      e.target.value = "";
+                      return setModal({ type: "error", message: "The banner must be a JPG, PNG, WebP or GIF image." });
+                    }
+                    if (file.size > 5 * 1024 * 1024) {
+                      e.target.value = "";
+                      return setModal({ type: "error", message: "The banner must be 5MB or smaller." });
+                    }
                     setBanner(file);
                     setPreview(URL.createObjectURL(file));
                   }}

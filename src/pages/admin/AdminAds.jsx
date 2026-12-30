@@ -281,7 +281,7 @@ export default function AdminAds() {
                 <label className="ds-btn is-secondary aad-upload">
                   <Icon name="image" size={16} />
                   {uploading ? "Uploading…" : form.imageUrl ? "Replace image" : "Upload image"}
-                  <input type="file" accept="image/*" onChange={(e) => uploadImage(e.target.files?.[0])} disabled={uploading} />
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => uploadImage(e.target.files?.[0])} disabled={uploading} />
                 </label>
                 <label className="ds-field">
                   <span className="ds-field-label">…or paste an image URL</span>
