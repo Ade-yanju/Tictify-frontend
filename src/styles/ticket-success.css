@@ -46,6 +46,13 @@
 .tsx-note svg { flex: 0 0 auto; margin-top: 2px; }
 .tsx-note.is-ok { background: #DCF2E7; color: #0E4D33; }
 .tsx-note.is-warn { background: #FFE6DA; color: #6A230F; }
+/* Help for in-app browsers and failed PDFs */
+.tsx-help { max-width: 64ch; margin-top: 14px; }
+.tsx-help ul { margin: 8px 0 0; padding-left: 20px; }
+.tsx-help li { margin: 4px 0; }
+.tsx-help-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tsx-help-actions .tk-btn { min-height: 44px; }
+a.tk-btn { text-decoration: none; }
 @keyframes tsxPulse { 0% { box-shadow: 0 0 0 0 rgba(201, 178, 247, .55); } 100% { box-shadow: 0 0 0 14px rgba(201, 178, 247, 0); } }
 .tsx-pulse { animation: tsxPulse 1.6s ease-out infinite; }
 

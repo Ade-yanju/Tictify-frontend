@@ -33,6 +33,7 @@
 .pub-status-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-radius: 22px 22px 0 0; background: var(--tk-purple); color: #fff; font-size: 12px; }
 .pub-status.is-bad .pub-status-top { background: #8E1F35; }
 .pub-status.is-good .pub-status-top { background: #0E6B47; }
+.pub-status.is-warn .pub-status-top { background: #8A4B08; }
 .pub-status-ic { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .16); }
 .pub-status-body { position: relative; display: grid; gap: 12px; padding: 30px clamp(20px, 4vw, 30px) 28px; border-top: 3px dashed var(--tk-ink); border-radius: 0 0 22px 22px; background: var(--tk-paper); color: var(--tk-on-paper); }
 .pub-status-body::before, .pub-status-body::after { content: ""; position: absolute; top: -17px; width: 32px; height: 32px; border-radius: 50%; background: var(--tk-ink); }

@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
 import { PubHead, PubPage } from "../components/PublicDS";
+import { normalizeTicketReference } from "../utils/ticketFile";
 import "../styles/my-tickets.css";
 
 const STEPS = [
@@ -15,6 +16,56 @@ const STEPS = [
   { icon: "search", title: "We find every ticket", text: "Across every event you've booked on Tictify." },
   { icon: "qr", title: "QR codes land in your inbox", text: "Show them at the door — no account needed." },
 ];
+
+/* Open a ticket straight from its reference: works even when email
+   delivery is down, because nothing has to be sent. */
+function ReferenceLookup() {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+
+  function open(e) {
+    e.preventDefault();
+    const reference = normalizeTicketReference(value);
+    if (!/^[A-Za-z0-9_-]{6,80}$/.test(reference)) {
+      setError("Enter the reference exactly as it was shown, e.g. TICTIFY-902f06ac401a6ed933eb.");
+      return;
+    }
+    navigate(`/success/${encodeURIComponent(reference)}`);
+  }
+
+  return (
+    <div className="mtx-ref">
+      <h3>Have your ticket reference?</h3>
+      <p className="tk-form-ticket__sub">Open your ticket and QR code right now — no email needed.</p>
+      <form className="tk-form mtx-ref-form" onSubmit={open} noValidate>
+        <label className="tk-sr" htmlFor="mtw-ref">Ticket reference</label>
+        <input
+          id="mtw-ref"
+          className={`tk-input ${error ? "is-bad" : ""}`}
+          type="text"
+          inputMode="text"
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="TICTIFY-…"
+          value={value}
+          onChange={(e) => { setValue(e.target.value); setError(""); }}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? "mtw-ref-err" : undefined}
+        />
+        <button type="submit" className="tk-btn tk-btn--ink" disabled={!value.trim()}>
+          Open my ticket <Icon name="arrowRight" />
+        </button>
+      </form>
+      {error && (
+        <p className="tk-hint is-err" id="mtw-ref-err">
+          <Icon name="alert" size={14} /> {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /* ══════════════════════════════════════════════════════════
    PAGE — Ticket Wallet
@@ -167,9 +218,10 @@ export default function MyTickets() {
                     Use a different email
                   </button>
                 </div>
-                <p className="mtx-trust">Nothing after a few minutes? Check spam, or try the email you paid with.</p>
+                <p className="mtx-trust">Nothing after a few minutes? Check spam, try the email you paid with, or open your ticket with its reference below.</p>
               </div>
             )}
+            <ReferenceLookup />
           </div>
         </div>
       </div>

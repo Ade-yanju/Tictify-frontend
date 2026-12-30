@@ -36,3 +36,11 @@
   .mtx-steps li { grid-template-columns: auto minmax(0, 1fr); }
   .mtx-step-n { display: none; }
 }
+
+/* Open a ticket by reference (works without email) */
+.mtx-ref { margin-top: 22px; padding-top: 20px; border-top: 1px dashed rgba(28,18,48,.22); }
+.mtx-ref h3 { margin: 0 0 4px; font: 800 18px/1.3 'Inter Tight', sans-serif; }
+.mtx-ref-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.mtx-ref-form .tk-input { flex: 1 1 220px; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.mtx-ref-form .tk-btn { flex: 0 0 auto; }
+@media (max-width: 480px) { .mtx-ref-form .tk-btn { width: 100%; } }

@@ -10,7 +10,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Icon from "../components/Icon";
-import jsPDF from "jspdf";
+import {
+  buildTicketPdf,
+  chromeIntentUrl,
+  deliverPdf,
+  isAndroid,
+  isInAppBrowser,
+  normalizeTicketReference,
+  qrImageDownloadUrl,
+} from "../utils/ticketFile";
 import { PubLoading, PubPage, PubStatus, Skel } from "../components/PublicDS";
 import "../styles/ticket-success.css";
 
@@ -91,7 +99,9 @@ function LoadingScreen({ message }) {
 }
 
 export default function TicketSuccess() {
-  const { reference } = useParams();
+  const { reference: rawReference } = useParams();
+  /* Accept references typed with spaces or in any case */
+  const reference = normalizeTicketReference(rawReference);
   const navigate = useNavigate();
   const touchStartX = useRef(0);
 
@@ -106,6 +116,11 @@ export default function TicketSuccess() {
   // null | "sent" | "unavailable" | "error"
   const [emailStatus, setEmailStatus] = useState(null);
   const [showFeedback, setShowFeedback] = useState(true);
+  // Bumped by "Try again" to restart the ticket check without a reload
+  const [loadRound, setLoadRound] = useState(0);
+  // null | "saved" | "opened" | "failed": what happened to the last PDF
+  const [pdfResult, setPdfResult] = useState(null);
+  const inApp = isInAppBrowser();
 
   /* ── load ticket ── */
   useEffect(() => {
@@ -115,9 +130,25 @@ export default function TicketSuccess() {
       return;
     }
 
+    /* Keep checking through a slow or busy server instead of giving up on
+       the first hiccup: quick checks first, then slower ones, for about 3
+       minutes. Network errors and busy replies (429/5xx) just mean "try
+       again". The ticket itself is already saved; this only fetches it. */
+    const API_BASE = import.meta.env.VITE_API_URL;
+    const GIVE_UP_AFTER_MS = 3 * 60 * 1000;
+    const started = Date.now();
     let attempts = 0;
-    const MAX_ATTEMPTS = 15;
+    let stopped = false;
+    let pollTimer;
     let emailRecheck;
+
+    const fetchTicket = async () => {
+      const res = await fetch(
+        `${API_BASE}/api/tickets/by-reference/${encodeURIComponent(reference)}`,
+      );
+      if (!res.ok) return null; // busy or failing: try again later
+      return res.json().catch(() => null);
+    };
 
     // The auto-email fires right after the ticket is minted. If it still
     // hasn't landed a few seconds after the ticket is READY, every email
@@ -125,10 +156,7 @@ export default function TicketSuccess() {
     const verifyAutoEmail = () => {
       emailRecheck = setTimeout(async () => {
         try {
-          const res = await fetch(
-            `${import.meta.env.VITE_API_URL}/api/tickets/by-reference/${reference}`,
-          );
-          const result = await res.json();
+          const result = await fetchTicket();
           if (result?.status === "READY") {
             setEmailStatus((prev) =>
               prev !== null ? prev : result.ticket?.emailed ? "sent" : "unavailable",
@@ -140,41 +168,45 @@ export default function TicketSuccess() {
       }, 6000);
     };
 
-    const interval = setInterval(async () => {
-      attempts++;
+    const check = async () => {
+      if (stopped) return;
+      attempts += 1;
+      let result = null;
       try {
-        const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/tickets/by-reference/${reference}`,
-        );
-        const result = await res.json();
-
-        if (result?.status === "READY") {
-          clearInterval(interval);
-          setData(result);
-          setStatus("READY");
-          if (result.ticket?.emailed) {
-            setEmailStatus((prev) => (prev !== null ? prev : "sent"));
-          } else {
-            verifyAutoEmail();
-          }
-        }
-        if (attempts >= MAX_ATTEMPTS) {
-          clearInterval(interval);
-          setStatus("ERROR");
-          setMessage("Ticket taking longer than expected. Please refresh.");
-        }
+        result = await fetchTicket();
       } catch {
-        clearInterval(interval);
-        setStatus("ERROR");
-        setMessage("Unable to load ticket data.");
+        result = null; // offline for a moment
       }
-    }, 1200);
+      if (stopped) return;
+
+      if (result?.status === "READY") {
+        setData(result);
+        setStatus("READY");
+        if (result.ticket?.emailed) {
+          setEmailStatus((prev) => (prev !== null ? prev : "sent"));
+        } else {
+          verifyAutoEmail();
+        }
+        return;
+      }
+
+      const waited = Date.now() - started;
+      if (waited >= GIVE_UP_AFTER_MS) {
+        setStatus("SLOW");
+        return;
+      }
+      if (waited > 20000) setMessage("This is taking a little longer than usual. Hold on — your ticket is safe.");
+      pollTimer = setTimeout(check, attempts < 12 ? 1500 : 4000);
+    };
+
+    check();
 
     return () => {
-      clearInterval(interval);
+      stopped = true;
+      clearTimeout(pollTimer);
       clearTimeout(emailRecheck);
     };
-  }, [reference]);
+  }, [reference, loadRound]);
 
   /* ── email (with graceful download fallback) ── */
   async function handleSendEmail() {
@@ -209,139 +241,29 @@ export default function TicketSuccess() {
   }
 
   /* ── image loader ── */
-  async function loadImageAsBase64(url) {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result);
-      reader.readAsDataURL(blob);
-    });
-  }
-
-  /* ── PDF generation — image fills full width, correct aspect ratio ── */
+  /* ── PDF ticket — see utils/ticketFile.js ── */
   async function downloadPDF() {
     if (downloading || !data) return;
     setDownloading(true);
-
+    setPdfResult(null);
     try {
-      const { event, ticket } = data;
-      const bannerBase64 = await loadImageAsBase64(event.banner);
-      const qrBase64 = await loadImageAsBase64(ticket.qrImage);
-
-      const doc = new jsPDF({
-        orientation: "portrait",
-        unit: "pt",
-        format: "a4",
-      });
-      const PW = doc.internal.pageSize.getWidth(); // 595.28
-      const PH = doc.internal.pageSize.getHeight(); // 841.89
-
-      /* ── background ── */
-      doc.setFillColor(10, 10, 16);
-      doc.rect(0, 0, PW, PH, "F");
-
-      /* ── banner: full-width, 16:5 aspect, no side margins ── */
-      const bannerH = Math.round(PW * (5 / 16)); // ≈ 186pt
-      doc.addImage(bannerBase64, "JPEG", 0, 0, PW, bannerH, undefined, "FAST");
-
-      /* ── dark gradient overlay on banner bottom ── */
-      doc.setFillColor(10, 10, 16);
-      doc.setGState && doc.setGState(new doc.GState({ opacity: 0.55 }));
-      doc.rect(0, bannerH - 40, PW, 40, "F");
-      doc.setGState && doc.setGState(new doc.GState({ opacity: 1 }));
-
-      /* ── event title ── */
-      const titleY = bannerH + 36;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.setTextColor("#EEEAE0");
-      doc.text(event.title, PW / 2, titleY, {
-        align: "center",
-        maxWidth: PW - 80,
-      });
-
-      /* ── date + location ── */
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(12);
-      doc.setTextColor("#9C9790");
-      doc.text(
-        `${new Date(event.date).toDateString()}  ·  ${event.location}`,
-        PW / 2,
-        titleY + 24,
-        {
-          align: "center",
-          maxWidth: PW - 80,
-        },
-      );
-
-      /* ── ticket info box ── */
-      const boxX = 40,
-        boxY = titleY + 52,
-        boxW = PW - 80,
-        boxH = 104;
-      doc.setFillColor(22, 24, 32);
-      doc.roundedRect(boxX, boxY, boxW, boxH, 10, 10, "F");
-      doc.setDrawColor(50, 54, 70);
-      doc.roundedRect(boxX, boxY, boxW, boxH, 10, 10, "S");
-
-      doc.setFontSize(11);
-      doc.setTextColor("#6E6A62");
-      doc.text("TICKET TYPE", boxX + 20, boxY + 26);
-      doc.text("GUEST EMAIL", boxX + 20, boxY + 54);
-      doc.text("REFERENCE", boxX + 20, boxY + 82);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.setTextColor("#EEE9E0");
-      doc.text(ticket.ticketType, boxX + 148, boxY + 26);
-      doc.text(ticket.buyerEmail || "—", boxX + 148, boxY + 54);
-      doc.text(reference, boxX + 148, boxY + 82);
-
-      /* ── divider dashes ── */
-      doc.setLineDash([4, 4]);
-      doc.setDrawColor(40, 44, 58);
-      doc.line(40, boxY + boxH + 24, PW - 40, boxY + boxH + 24);
-      doc.setLineDash([]);
-
-      /* ── QR code — centred, white background, 180×180 ── */
-      const qrSize = 180;
-      const qrX = (PW - qrSize) / 2;
-      const qrY = boxY + boxH + 44;
-      doc.setFillColor(255, 255, 255);
-      doc.roundedRect(
-        qrX - 12,
-        qrY - 12,
-        qrSize + 24,
-        qrSize + 24,
-        10,
-        10,
-        "F",
-      );
-      doc.addImage(qrBase64, "PNG", qrX, qrY, qrSize, qrSize);
-
-      /* ── scan hint ── */
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor("#6E6A62");
-      doc.text("Scan this QR code at the entrance", PW / 2, qrY + qrSize + 36, {
-        align: "center",
-      });
-
-      /* ── footer ── */
-      doc.setFontSize(9);
-      doc.setTextColor("#3C3A34");
-      doc.text("Powered by Tictify  ·  tictify.ng", PW / 2, PH - 24, {
-        align: "center",
-      });
-
-      doc.save(`tictify-ticket-${reference}.pdf`);
+      const doc = await buildTicketPdf({ event: data.event, ticket: data.ticket, reference });
+      setPdfResult(deliverPdf(doc, `tictify-ticket-${reference}.pdf`));
     } catch (err) {
-      alert(
-        "PDF generation failed. You can still use the QR code shown on screen.",
-      );
+      console.error("PDF ticket failed:", err);
+      setPdfResult("failed");
     } finally {
       setDownloading(false);
+    }
+  }
+
+  async function copyTicketLink() {
+    const link = `${window.location.origin}/success/${reference}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      alert("Ticket link copied. Paste it in Chrome or Safari, or save it somewhere safe.");
+    } catch {
+      window.prompt("Copy your ticket link:", link);
     }
   }
 
@@ -362,6 +284,40 @@ export default function TicketSuccess() {
 
   /* ── LOADING ── */
   if (status === "LOADING") return <LoadingScreen message={message} />;
+
+  /* ── SLOW: couldn't load in time; the ticket itself is safe ── */
+  if (status === "SLOW") {
+    return (
+      <PubPage className="tsx-page">
+        <div className="tsx-center">
+          <PubStatus
+            tone="warn"
+            kicker="Your ticket"
+            title="We couldn't load your ticket yet"
+            actions={
+              <>
+                <button type="button" className="tk-btn tk-btn--ink" onClick={() => {
+                  setStatus("LOADING");
+                  setMessage("Preparing your ticket...");
+                  setLoadRound((n) => n + 1);
+                }}>
+                  Try again
+                </button>
+                <button type="button" className="tk-btn tk-btn--ghost tsx-ghost-paper" onClick={() => navigate("/my-tickets")}>
+                  Find my ticket
+                </button>
+              </>
+            }
+          >
+            Tictify is very busy right now. Your registration is saved, so keep this
+            reference and try again in a minute:{" "}
+            <strong className="tsx-ref">{reference}</strong>. You can also open your
+            ticket later from <a href="/my-tickets">My tickets</a> using this reference.
+          </PubStatus>
+        </div>
+      </PubPage>
+    );
+  }
 
   /* ── ERROR ── */
   if (status === "ERROR") {
@@ -500,10 +456,52 @@ export default function TicketSuccess() {
             >
               {downloading ? <><span className="tk-spinner tsx-mini-spin" aria-hidden="true" /> Generating PDF…</> : <><Icon name="ticket" /> Download PDF ticket</>}
             </button>
+            <a
+              className="tk-btn tk-btn--paper tk-btn--lg"
+              href={qrImageDownloadUrl(reference)}
+              download={`tictify-ticket-${reference}.png`}
+            >
+              <Icon name="qr" /> Save QR image
+            </a>
             <button type="button" className="tk-btn tk-btn--paper tk-btn--lg" onClick={() => setShowEmailModal(true)}>
               <Icon name="mail" /> {emailStatus === "unavailable" ? "Try email again" : "Send to my email"}
             </button>
           </div>
+
+          {(inApp || pdfResult === "opened" || pdfResult === "failed") && (
+            <div className="tsx-note is-warn tsx-help" role={pdfResult === "failed" ? "alert" : "status"}>
+              <Icon name="alert" size={18} />
+              <div>
+                <strong>
+                  {pdfResult === "failed"
+                    ? "The PDF couldn't be made on this phone."
+                    : "Downloads may be blocked in this app's browser."}
+                </strong>{" "}
+                Your ticket still works — any of these will get you in:
+                <ul>
+                  <li><b>Take a screenshot</b> of the QR code above. It scans the same at the gate.</li>
+                  <li>Tap <b>Save QR image</b>, or press and hold the QR code and choose <b>Save image</b>.</li>
+                  <li>Open this page in your phone's browser and download the PDF there.</li>
+                </ul>
+                <div className="tsx-help-actions">
+                  {isAndroid() && chromeIntentUrl(window.location.href) && (
+                    <a className="tk-btn tk-btn--paper" href={chromeIntentUrl(window.location.href)}>
+                      Open in Chrome
+                    </a>
+                  )}
+                  <button type="button" className="tk-btn tk-btn--paper" onClick={copyTicketLink}>
+                    Copy ticket link
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {pdfResult === "saved" && (
+            <p className="tsx-note is-ok" role="status">
+              <Icon name="checkCircle" size={18} />
+              <span><strong>PDF saved.</strong> Check your Downloads folder.</span>
+            </p>
+          )}
           <button type="button" className="pub-back tsx-more" onClick={() => navigate("/")}>
             Browse more events <Icon name="arrowRight" />
           </button>
