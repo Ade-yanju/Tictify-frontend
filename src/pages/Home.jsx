@@ -117,6 +117,7 @@ export default function Home() {
         <Journey />
         <WhatsAppSection events={events} />
         <Pricing />
+        <AdvertiseSection />
         <ClosingCTA />
       </main>
       <SiteFooter />
@@ -590,6 +591,79 @@ function Pricing() {
               </button>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Advertise: billboard plans for organizers and outside brands.
+   The "from" prices come from the live plan list, so they never go
+   stale; if it can't load, the cards still link to the plans. ── */
+const ADVERTISE_CARDS = [
+  {
+    audience: "business",
+    kind: "Businesses & brands",
+    items: ["Any company or brand, no Tictify account needed", "Your image and link across every public page", "Pay with Paystack, get a PDF receipt"],
+    cta: "Advertise your brand →",
+    to: "/advertise?for=business",
+  },
+  {
+    audience: "organizer",
+    kind: "Event organizers",
+    items: ["Promote any event, on Tictify or elsewhere", "Link straight to your ticket page", "Live views and clicks on your private page"],
+    cta: "Promote your event →",
+    to: "/advertise",
+  },
+];
+
+function AdvertiseSection() {
+  const navigate = useNavigate();
+  const [plans, setPlans] = useState(null);
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.VITE_API_URL || ""}/api/billboard/plans`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => { if (active) setPlans(body?.audiences || null); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const from = (audience) => {
+    const list = plans?.[audience]?.plans || [];
+    if (!list.length) return null;
+    const cheapest = list.reduce((a, b) => (b.price < a.price ? b : a));
+    return { amount: `₦${Number(cheapest.price).toLocaleString("en-NG")}`, per: `starting price · ${cheapest.days} days` };
+  };
+  return (
+    <section className="tk-section" id="advertise" aria-labelledby="tk-adv-title">
+      <div className="tk-wrap">
+        <h2 className="tk-h2" id="tk-adv-title">Advertise <span className="tk-accent">on Tictify.</span></h2>
+        <p className="tk-lead" style={{ marginTop: 14 }}>
+          Book the billboard at the top of every public page, in front of people looking for something to do. Open to any business, brand or organizer.
+        </p>
+        <div className="tk-prices">
+          {ADVERTISE_CARDS.map((c) => {
+            const price = from(c.audience);
+            return (
+              <div className="tk-price" key={c.audience}>
+                <div className="tk-price__body">
+                  <p className="tk-mono" style={{ fontSize: 13, color: "var(--tk-on-paper-2)" }}>{c.kind}</p>
+                  <p className="tk-price__amount">{price ? price.amount : "See plans"}</p>
+                  <p className="tk-price__per">{price ? price.per : "7, 14 or 30 days"}</p>
+                  <ul className="tk-price__list">
+                    {c.items.map((i) => (
+                      <li key={i}>
+                        <Icon name="check" /> {i}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button className="tk-price__stub" onClick={() => navigate(c.to)}>
+                  {c.cta}
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

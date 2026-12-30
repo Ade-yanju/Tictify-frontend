@@ -11,6 +11,7 @@ import AdminChrome from "../../components/AdminChrome";
 import BillboardPreview from "../../components/BillboardPreview";
 import Icon from "../../components/Icon";
 import Pagination from "../../components/Pagination";
+import { downloadAdvertReceipt, hasReceipt } from "../../utils/billboardReceipt";
 import { Empty, PageHead, Skeleton, Stamp, Stat } from "../../components/OrganizerDS";
 import { getToken, logout } from "../../services/authService";
 import "../../styles/admin-billboard.css";
@@ -159,6 +160,14 @@ export default function AdminBillboard() {
 
                   <dl className="abb-grid">
                     <div><dt>Contact</dt><dd>{b.contact.name}<br /><a href={`mailto:${b.contact.email}`}>{b.contact.email}</a><br /><a href={`tel:${b.contact.phone}`}>{b.contact.phone}</a></dd></div>
+                    {(b.contact.industry || b.contact.website || b.contact.rcNumber || b.contact.address) && (
+                      <div><dt>Company</dt><dd>
+                        {b.contact.industry && <>{b.contact.industry}<br /></>}
+                        {b.contact.website && <><a href={b.contact.website} target="_blank" rel="noopener noreferrer">{b.contact.website}</a><br /></>}
+                        {b.contact.rcNumber && <>CAC {b.contact.rcNumber}<br /></>}
+                        {b.contact.address}
+                      </dd></div>
+                    )}
                     {b.audience === "organizer" && (
                       <div><dt>Event</dt><dd>{b.eventDetails?.name || "—"}<br />{b.eventDetails?.date ? new Date(b.eventDetails.date).toLocaleDateString("en-NG", { dateStyle: "medium" }) : ""}{b.eventDetails?.venue ? ` · ${b.eventDetails.venue}` : ""}</dd></div>
                     )}
@@ -229,6 +238,7 @@ export default function AdminBillboard() {
                       {b.status === "APPROVED" && <button type="button" className="adm-mini" disabled={busy === b._id} onClick={() => togglePause(b)}>{b.paused ? "Resume" : "Pause"}</button>}
                       {["PAID", "APPROVED"].includes(b.status) && <button type="button" className="adm-mini" onClick={() => setAction({ id: b._id, kind: "edit", headline: b.creative.headline, message: b.creative.message, linkUrl: b.creative.linkUrl, ctaLabel: b.creative.ctaLabel, countChange: true })}>Edit wording</button>}
                       {["PENDING_PAYMENT", "UNDERPAID"].includes(b.status) && <button type="button" className="adm-mini" disabled={busy === b._id} onClick={() => recheck(b)}>{busy === b._id ? "Checking…" : "Check Paystack"}</button>}
+                      {hasReceipt(b) && <button type="button" className="adm-mini" onClick={() => downloadAdvertReceipt(b)}>Receipt (PDF)</button>}
                     </div>
                   )}
                 </article>

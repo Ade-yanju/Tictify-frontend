@@ -75,6 +75,7 @@ export function SiteHeader() {
     { label: "How it works", onClick: () => section("how") },
     { label: "Pricing", onClick: () => section("pricing") },
     { label: "Find my tickets", path: "/my-tickets", onClick: () => go("/my-tickets") },
+    { label: "Advertise", path: "/advertise", onClick: () => go("/advertise") },
   ];
   const current = (l) => (l.path && pathname.startsWith(l.path) ? "page" : undefined);
 

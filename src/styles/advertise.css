@@ -118,3 +118,4 @@ select.tk-input { appearance: auto; }
   .adv-switch { width: 100%; }
   .adv-switch button { flex: 1; padding: 10px 8px; font-size: 14px; }
 }
+.adv-legend-hint { margin: -8px 0 0; }

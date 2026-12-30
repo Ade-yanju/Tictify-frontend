@@ -11,6 +11,7 @@ import Icon from "../components/Icon";
 import BillboardPreview from "../components/BillboardPreview";
 import { PubLoading, PubPage, PubStatus, Skel } from "../components/PublicDS";
 import { bookingTokenKey, naira } from "../utils/billboard";
+import { downloadAdvertReceipt, hasReceipt } from "../utils/billboardReceipt";
 import "../styles/advertise.css";
 
 const API = import.meta.env.VITE_API_URL || "";
@@ -187,6 +188,9 @@ export default function AdvertiseBooking() {
             <a className="tk-btn tk-btn--ghost" href={`mailto:tictify@gmail.com?subject=${encodeURIComponent(`Billboard change request ${booking.reference}`)}&body=${encodeURIComponent("What should change (headline, message or link):\n\n")}`}>
               <Icon name="mail" size={16} /> Request a change
             </a>
+          )}
+          {hasReceipt(booking) && (
+            <button type="button" className="tk-btn tk-btn--ghost" onClick={() => downloadAdvertReceipt(booking)}><Icon name="book" size={16} /> Download receipt (PDF)</button>
           )}
           <Link className="tk-btn tk-btn--ghost" to="/advertise">Book another</Link>
         </div>

@@ -23,6 +23,7 @@ const STEPS = [
 
 const EMPTY = {
   name: "", email: "", phone: "", company: "",
+  website: "", industry: "", rcNumber: "", address: "",
   eventName: "", eventDate: "", eventVenue: "",
   headline: "", message: "", ctaLabel: "", linkUrl: "",
   preferredStart: "", notes: "", agree: false,
@@ -36,7 +37,8 @@ const todayInput = () => {
 export default function Advertise() {
   const [catalog, setCatalog] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [audience, setAudience] = useState("organizer");
+  // /advertise?for=business opens on the businesses & brands plans
+  const [audience, setAudience] = useState(() => (new URLSearchParams(window.location.search).get("for") === "business" ? "business" : "organizer"));
   const [planKey, setPlanKey] = useState("");
   const [form, setForm] = useState(EMPTY);
   const [image, setImage] = useState(null);
@@ -59,6 +61,7 @@ export default function Advertise() {
   const plans = useMemo(() => group?.plans || [], [group]);
   const plan = plans.find((p) => p.key === planKey) || null;
   const ctaLabels = catalog?.ctaLabels || [];
+  const industries = catalog?.industries || [];
   const cta = form.ctaLabel || (audience === "organizer" ? "Get tickets" : "Learn more");
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
@@ -89,6 +92,7 @@ export default function Advertise() {
     if (submitting) return;
     setError("");
     if (!plan) { setError("Choose a plan first."); document.getElementById("adv-plans")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (audience === "business" && industries.length && !form.industry) { setError("Choose your industry."); document.getElementById("adv-industry")?.focus(); return; }
     if (!form.agree) { setError("Please accept the advertising terms."); return; }
 
     const data = new FormData();
@@ -216,6 +220,24 @@ export default function Advertise() {
                 <div className="adv-row">
                   <Field id="adv-email" label="Email"><input id="adv-email" className="tk-input" type="email" value={form.email} onChange={set("email")} autoComplete="email" required maxLength={120} /></Field>
                   <Field id="adv-phone" label="Phone or WhatsApp"><input id="adv-phone" className="tk-input" type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" required maxLength={20} placeholder="0810 000 0000" /></Field>
+                </div>
+              </fieldset>
+
+              <fieldset className="adv-fieldset">
+                <legend>Company details</legend>
+                <p className="adv-hint adv-legend-hint">These go on your payment receipt, for your accounts team.</p>
+                <div className="adv-row">
+                  <Field id="adv-industry" label="Industry" optional={audience === "organizer"}>
+                    <select id="adv-industry" className="tk-input" value={form.industry} onChange={set("industry")} required={audience === "business"}>
+                      <option value="">Choose…</option>
+                      {industries.map((i) => <option key={i} value={i}>{i}</option>)}
+                    </select>
+                  </Field>
+                  <Field id="adv-website" label="Company website" optional><input id="adv-website" className="tk-input" value={form.website} onChange={set("website")} inputMode="url" maxLength={300} placeholder="mybrand.ng" /></Field>
+                </div>
+                <div className="adv-row">
+                  <Field id="adv-rc" label="CAC number" optional hint="RC, BN or IT number, if registered"><input id="adv-rc" className="tk-input" value={form.rcNumber} onChange={set("rcNumber")} maxLength={20} placeholder="RC 1234567" /></Field>
+                  <Field id="adv-address" label="Billing address" optional><input id="adv-address" className="tk-input" value={form.address} onChange={set("address")} autoComplete="street-address" maxLength={200} placeholder="12 Allen Avenue, Ikeja, Lagos" /></Field>
                 </div>
               </fieldset>
 
