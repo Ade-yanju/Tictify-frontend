@@ -69,7 +69,8 @@ export default function OrganizerMoneyDialog({ organizer, onClose, onChanged }) 
 
   const tabs = [
     { id: "withdrawals", label: "Withdrawals", count: d?.withdrawals.length },
-    { id: "sales", label: "Ticket sales", count: d?.sales.length },
+    // One row per order; an order can hold several tickets (one QR admits them all)
+    { id: "sales", label: "Orders", count: d?.sales.length },
     { id: "adjustments", label: "Wallet adjustments", count: d?.adjustments.length },
   ];
 
@@ -85,7 +86,7 @@ export default function OrganizerMoneyDialog({ organizer, onClose, onChanged }) 
         </header>
 
         <div className="aom-figures">
-          <div className="aom-fig is-made"><span>Total made</span><b>{money(s.made)}</b><small>{plural(organizer.ticketsSold, "ticket")} sold</small></div>
+          <div className="aom-fig is-made"><span>Total made</span><b>{money(s.made)}</b><small>{plural(organizer.ticketsSold, "ticket")}{d ? ` in ${plural(d.sales.length, "order")}` : " sold"}</small></div>
           <div className="aom-fig is-out"><span>Withdrawn</span><b>{money(s.withdrawn)}</b><small>{plural(s.withdrawalCount, "payout")}{s.manualWithdrawalCount ? ` · ${s.manualWithdrawalCount} manual` : ""}</small></div>
           <div className="aom-fig is-left"><span>Left</span><b>{money(s.left)}</b><small>{s.hasWallet === false ? "no wallet yet" : "live wallet balance"}</small></div>
         </div>
@@ -193,7 +194,7 @@ export default function OrganizerMoneyDialog({ organizer, onClose, onChanged }) 
                   </tbody>
                   <tfoot><tr><td colSpan={5}>Total ticket earnings</td><td className="is-num">{money(s.ticketEarnings)}</td></tr></tfoot>
                 </table>
-              ) : <p className="aom-muted">No ticket sales yet.</p>)}
+              ) : <p className="aom-muted">No orders yet.</p>)}
 
               {tab === "adjustments" && (d.adjustments.length ? (
                 <table className="aom-table">
