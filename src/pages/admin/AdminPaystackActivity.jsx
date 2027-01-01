@@ -200,7 +200,9 @@ export default function AdminPaystackActivity() {
   const sinceLabel = formatDay(startIso);
   const apiEarliest = lagosYmd(mountedAt - (historyLimitDays - 1) * 864e5);
   const startYmd = lagosYmd(startIso);
-  const earliestDate = startYmd > apiEarliest ? startYmd : apiEarliest;
+  // Any date Paystack still serves (the last 3 years), not only since the
+  // default start, so older payouts can be checked too.
+  const earliestDate = apiEarliest;
   const today = lagosYmd(mountedAt);
 
   const downloadCsv = (list, filename) => {
@@ -358,6 +360,11 @@ export default function AdminPaystackActivity() {
                 </label>
               )}
               {(from || to) && <button type="button" className="ds-btn is-secondary" onClick={() => { setFrom(""); setTo(""); setPage(1); }}>Since {sinceLabel}</button>}
+              {from !== apiEarliest && (
+                <button type="button" className="ds-btn is-secondary" onClick={() => { setFrom(apiEarliest); setTo(""); setPage(1); }} title={`From ${formatDay(apiEarliest)}, the oldest date Paystack's API returns`}>
+                  Everything Paystack keeps
+                </button>
+              )}
               <button type="button" className="ds-btn is-secondary" onClick={exportCsv} disabled={!visibleEntries.length || Boolean(exporting)}>
                 <Icon name="arrowRight" size={15} /> This page (CSV)
               </button>

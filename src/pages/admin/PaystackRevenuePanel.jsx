@@ -10,6 +10,7 @@ import Icon from "../../components/Icon";
 import { Skeleton } from "../../components/OrganizerDS";
 import { getToken } from "../../services/authService";
 import PaystackEvidence from "./PaystackEvidence";
+import PaystackMoneyOutAudit from "./PaystackMoneyOutAudit";
 
 const API = import.meta.env.VITE_API_URL || "";
 const LIVE_EVERY_MS = 30_000;
@@ -214,6 +215,8 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
           {o.stillInBalance != null ? <div className="is-muted"><dt>Still in the Paystack balance<small>settled, waiting for a transfer — live</small></dt><dd>{money(o.stillInBalance)}</dd></div> : null}
         </dl>
       </section>
+
+      <PaystackMoneyOutAudit audit={data.moneyOut} rangeLabel={rangeText} />
 
       <div className="psr-grid">
         {/* ── Breakdown that adds up ── */}

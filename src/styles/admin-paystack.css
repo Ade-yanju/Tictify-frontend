@@ -203,3 +203,25 @@
 .psa-page .pse .ds-btn--ghost:disabled { color: #B4AABF; }
 .psa-page .pse-table td:has(> small), .psa-page .pse-table td { min-width: 0; }
 .psa-page .pse-table th:first-child, .psa-page .pse-table td:first-child { white-space: nowrap; }
+
+/* Money-out audit (PaystackMoneyOutAudit.jsx) */
+.psa-page .pma.is-flagged { border-color: var(--ds-bad); }
+.psa-page .pma-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+.psa-page .pma-totals > div { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
+.psa-page .pma-totals span { font: 700 11px var(--ds-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ds-text-3); }
+.psa-page .pma-totals b { font: 800 24px/1.1 var(--ds-sans); font-variant-numeric: tabular-nums; color: var(--ds-text); overflow-wrap: anywhere; }
+.psa-page .pma-totals small { font-size: 12px; line-height: 1.4; color: var(--ds-text-2); }
+.psa-page .pma-totals .is-bad { border-color: var(--ds-bad); background: var(--ds-bad-bg); }
+.psa-page .pma-totals .is-bad b { color: var(--ds-bad); }
+.psa-page .pma-totals .is-good b { color: var(--ds-good); }
+.psa-page .pma-checks .is-bad dt, .psa-page .pma-checks .is-bad dd, .psa-page .pma-bad { color: var(--ds-bad); }
+.psa-page .pma-section { border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
+.psa-page .pma-section.is-bad { border-color: var(--ds-bad); }
+.psa-page .pma-section-head { display: flex; width: 100%; min-height: 0; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.psa-page .pma-section-head > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.psa-page .pma-section-head b { font-size: 14px; color: var(--ds-text); }
+.psa-page .pma-section-head small { font-size: 12px; color: var(--ds-text-2); }
+.psa-page .pma-chev { display: inline-flex; gap: 6px; align-items: center; flex-shrink: 0; font-size: 12px; color: var(--ds-text-3); }
+.psa-page .pma-section-head[aria-expanded="true"] .pma-chev svg { transform: rotate(180deg); }
+.psa-page .pma-section-body { display: grid; gap: 10px; padding: 0 14px 14px; }
+.psa-page .pma-accounts li.is-bad { background: var(--ds-bad-bg); }
