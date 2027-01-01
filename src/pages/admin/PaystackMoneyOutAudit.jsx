@@ -62,7 +62,7 @@ export default function PaystackMoneyOutAudit({ audit, rangeLabel = "" }) {
         <div>
           <span>Counted as {owner}'s</span>
           <b>{money(shown.total)}</b>
-          <small>{money(shown.settlements)} settled to {shown.settlementAccount} ({plural(shown.settlementCount, "settlement")}) + {money(shown.transfers)} transferred by hand</small>
+          <small>{money(shown.settlements)} settled to {shown.settlementAccount} ({plural(shown.settlementCount, "settlement")}) + {money(shown.transfers)} transferred by hand{Number(shown.settlementsIntoBalanceCount) ? ` · ${plural(shown.settlementsIntoBalanceCount, "settlement")} (${money(shown.settlementsIntoBalance)}) stayed in the Paystack balance and aren't counted` : ""}</small>
         </div>
         <div className={Number(hidden.total) > 0 ? "is-bad" : "is-good"}>
           <span>Left Paystack but not counted as {owner}'s</span>

@@ -304,7 +304,7 @@ export default function AdminPaystackActivity() {
         {error && <p className="ds-alert is-bad" role="alert"><Icon name="alertTriangle" size={16} /><span>{error}</span></p>}
         {warning && <p className="ds-alert is-warn" role="status"><Icon name="info" size={16} /><span>{warning}</span></p>}
 
-        <PaystackRevenuePanel from={from} to={to} refreshSignal={refreshSignal} />
+        <PaystackRevenuePanel from={from} to={to} refreshSignal={refreshSignal} onShowAll={from !== apiEarliest || to ? () => { setFrom(apiEarliest); setTo(""); setPage(1); } : undefined} />
 
         <section className="ds-panel adm-table-panel psa-console">
           <div className="psa-console-top">

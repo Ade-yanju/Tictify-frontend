@@ -225,3 +225,31 @@
 .psa-page .pma-section-head[aria-expanded="true"] .pma-chev svg { transform: rotate(180deg); }
 .psa-page .pma-section-body { display: grid; gap: 10px; padding: 0 14px 14px; }
 .psa-page .pma-accounts li.is-bad { background: var(--ds-bad-bg); }
+
+/* Settlement timeline */
+.psa-page .pst-mode { font-size: 19px !important; }
+.psa-page .pst-warn { padding: 10px 12px; border: 1px solid var(--ds-warn, #b7791f); border-radius: 10px; background: var(--ds-warn-bg, #fff8e6); color: var(--ds-text); }
+.psa-page .pst-milestones dd { white-space: nowrap; }
+.psa-page .pst-periods { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.psa-page .pst-period { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--ds-line); border-left-width: 4px; border-radius: 12px; background: var(--ds-surface); }
+.psa-page .pst-period.is-bank { border-left-color: var(--ds-accent, #4f46e5); }
+.psa-page .pst-period.is-kept { border-left-color: var(--ds-good); }
+.psa-page .pst-period-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+.psa-page .pst-period-head > div { display: grid; gap: 2px; min-width: 0; }
+.psa-page .pst-period-head b { font-size: 14px; color: var(--ds-text); }
+.psa-page .pst-period-head small { font-size: 12px; line-height: 1.4; color: var(--ds-text-2); }
+.psa-page .pst-dot { width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--ds-good); }
+.psa-page .pst-period.is-bank .pst-dot { background: var(--ds-accent, #4f46e5); }
+.psa-page .pst-owner { display: grid; justify-items: end; gap: 2px; }
+.psa-page .pst-owner small { font: 700 10px var(--ds-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ds-text-3); }
+.psa-page .pst-owner b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.psa-page .pst-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 8px; margin: 0; }
+.psa-page .pst-figures > div { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--ds-surface-2, rgba(0,0,0,.03)); }
+.psa-page .pst-figures dt { font-size: 11px; color: var(--ds-text-3); }
+.psa-page .pst-figures dd { display: grid; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ds-text); overflow-wrap: anywhere; }
+.psa-page .pst-figures dd small { font-weight: 400; font-size: 11px; color: var(--ds-text-2); }
+.psa-page .pst-figures .is-owner { outline: 1px solid var(--ds-line); }
+@media (max-width: 520px) {
+  .psa-page .pst-period-head { grid-template-columns: auto 1fr; }
+  .psa-page .pst-owner { grid-column: 2; justify-items: start; }
+}

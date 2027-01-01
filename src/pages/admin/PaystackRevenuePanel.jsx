@@ -11,6 +11,7 @@ import { Skeleton } from "../../components/OrganizerDS";
 import { getToken } from "../../services/authService";
 import PaystackEvidence from "./PaystackEvidence";
 import PaystackMoneyOutAudit from "./PaystackMoneyOutAudit";
+import PaystackSettlementTimeline from "./PaystackSettlementTimeline";
 
 const API = import.meta.env.VITE_API_URL || "";
 const LIVE_EVERY_MS = 30_000;
@@ -37,7 +38,7 @@ async function fetchRevenue({ from, to, refresh }) {
   return body;
 }
 
-export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal = 0 }) {
+export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal = 0, onShowAll }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -177,6 +178,7 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
               <div><dt>Settlements paid</dt><dd>{count(auto.count)}</dd></div>
               {auto.pendingCount ? <div className="is-muted"><dt>Pending settlement<small>{plural(auto.pendingCount, "settlement")}, not counted yet</small></dt><dd>{money(auto.pending)}</dd></div> : null}
               {s.failedCount ? <div className="is-warn"><dt>Failed settlement<small>money not sent</small></dt><dd>{money(s.failed)}</dd></div> : null}
+              {auto.intoBalanceCount ? <div className="is-muted"><dt>Settled into the Paystack balance<small>{plural(auto.intoBalanceCount, "settlement")}: Paystack's ledger shows it stayed in Paystack, so it isn't counted here</small></dt><dd>{money(auto.intoBalance)}</dd></div> : null}
             </dl>
             <button type="button" className="psr-prove" onClick={prove("autoSettled", `Auto-settled to ${auto.account || s.account || "Moniepoint"}`, "amount", auto.amount)}>
               See the {count(auto.count)} settlements and the payments inside each <Icon name="arrowRight" size={13} />
@@ -215,6 +217,8 @@ export default function PaystackRevenuePanel({ from = "", to = "", refreshSignal
           {o.stillInBalance != null ? <div className="is-muted"><dt>Still in the Paystack balance<small>settled, waiting for a transfer — live</small></dt><dd>{money(o.stillInBalance)}</dd></div> : null}
         </dl>
       </section>
+
+      <PaystackSettlementTimeline timeline={data.settlementTimeline} rangeLabel={rangeText} onShowAll={onShowAll} />
 
       <PaystackMoneyOutAudit audit={data.moneyOut} rangeLabel={rangeText} />
 
