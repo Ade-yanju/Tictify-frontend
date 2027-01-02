@@ -145,3 +145,6 @@
   .gs-page .gs-savebar span { flex: 1 1 100%; }
   .gs-page .gs-savebar .ds-btn { width: 100%; }
 }
+
+/* Guest list downloads */
+.gs-export { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }

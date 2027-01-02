@@ -18,6 +18,7 @@ import Pagination from "../../components/Pagination";
 import { Empty, Panel, Stamp, Stat } from "../../components/OrganizerDS";
 import { getToken } from "../../services/authService";
 import { naira, num, pct } from "../../utils/organizerFormat";
+import { downloadGuestListPdf } from "../../utils/guestListPdf";
 import "../../styles/admin-events.css";
 
 /* Relative "time ago" for the unattributed-sales queue. */
@@ -64,6 +65,7 @@ export default function AdminEvents() {
      error screen, it just annotates the row it belongs to. */
   const [recountBusyId, setRecountBusyId] = useState(null);
   const [recountResult, setRecountResult] = useState({}); // _id → {ok, text}
+  const [guestBusyId, setGuestBusyId] = useState(null);
   /* Unattributed sales — SUCCESS payments whose event id no longer resolves.
      This whole block is inline and self-healing: it never replaces the page
      with an error screen and never logs the admin out on failure. */
@@ -209,6 +211,21 @@ export default function AdminEvents() {
       setCancelError(err.message || "Unable to cancel event");
     } finally {
       setCancelBusy(false);
+    }
+  }
+
+  /* The event's guest list document (name, email, phone, ticket) as a PDF. */
+  async function downloadGuests(event) {
+    if (guestBusyId) return;
+    setGuestBusyId(event._id);
+    setRecountResult((r) => ({ ...r, [event._id]: null }));
+    try {
+      const data = await downloadGuestListPdf(`${import.meta.env.VITE_API_URL}/api/admin/events/${event._id}/guests/document`, getToken());
+      setRecountResult((r) => ({ ...r, [event._id]: { ok: true, text: `Guest list downloaded: ${num(data.summary?.tickets || 0)} tickets, ${num(data.summary?.admits || 0)} people.` } }));
+    } catch (err) {
+      setRecountResult((r) => ({ ...r, [event._id]: { ok: false, text: err.message || "Could not download the guest list" } }));
+    } finally {
+      setGuestBusyId(null);
     }
   }
 
@@ -482,6 +499,10 @@ export default function AdminEvents() {
                       <td data-label="Status"><Stamp status={event.status} /></td>
                       <td data-label="Actions" className="is-end">
                         <div className="adm-row-actions">
+                          <button type="button" className="adm-mini" disabled={guestBusyId === event._id} onClick={() => downloadGuests(event)} title="PDF with every guest's name, email, phone and ticket">
+                            <Icon name="users" size={14} />
+                            {guestBusyId === event._id ? "Preparing…" : "Guest list"}
+                          </button>
                           <button type="button" className="adm-mini" disabled={recountBusyId === event._id} onClick={() => recount(event)}>
                             <Icon name="bars" size={14} />
                             {recountBusyId === event._id ? "Recounting…" : "Recount"}

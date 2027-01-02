@@ -18,6 +18,7 @@ import GuestRegistrationSettings, {
 } from "../../components/GuestRegistrationSettings";
 import { getToken } from "../../services/authService";
 import { num } from "../../utils/organizerFormat";
+import { downloadGuestListPdf } from "../../utils/guestListPdf";
 import "../../styles/organizer-guests.css";
 
 const API = import.meta.env.VITE_API_URL || "";
@@ -156,6 +157,7 @@ function GuestList({ event }) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [building, setBuilding] = useState(false);
 
   useEffect(() => { const t = setTimeout(() => { setSearch(query); setPage(1); }, 350); return () => clearTimeout(t); }, [query]);
 
@@ -181,6 +183,22 @@ function GuestList({ event }) {
   }, [event._id, params]);
 
   useEffect(() => { load(); }, [load]);
+
+  /* The printable guest list: every guest matching the current filters,
+     with name, email, phone and ticket, as a PDF. */
+  const downloadPdf = async () => {
+    setBuilding(true);
+    try {
+      const p = new URLSearchParams(params);
+      p.delete("page");
+      p.delete("perPage");
+      await downloadGuestListPdf(`${API}/api/tickets/guests/${event._id}/document?${p}`, getToken());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBuilding(false);
+    }
+  };
 
   const exportCsv = async () => {
     setExporting(true);
@@ -259,10 +277,16 @@ function GuestList({ event }) {
         label="Guest list"
         title={data?.meta?.total != null ? `${num(data.meta.total)} ${filtered ? "matching" : "guests"}` : "Guests"}
         action={
-          <button type="button" className="ds-btn is-secondary" onClick={exportCsv} disabled={exporting}>
-            <Icon name="share" size={15} />
-            {exporting ? "Exporting…" : "Export CSV"}
-          </button>
+          <div className="gs-export">
+            <button type="button" className="ds-btn is-primary" onClick={downloadPdf} disabled={building} title="A printable PDF with every guest's name, email, phone and ticket">
+              <Icon name="book" size={15} />
+              {building ? "Preparing…" : "Download guest list (PDF)"}
+            </button>
+            <button type="button" className="ds-btn is-secondary" onClick={exportCsv} disabled={exporting}>
+              <Icon name="share" size={15} />
+              {exporting ? "Exporting…" : "Export CSV"}
+            </button>
+          </div>
         }
       >
         <div className="gs-filters">
