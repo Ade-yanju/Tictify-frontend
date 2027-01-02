@@ -20,6 +20,7 @@ import { Empty, PageHead, Skeleton, Stamp } from "../../components/OrganizerDS";
 import ShareSheet from "../../components/ShareSheet";
 import { buyOnWhatsAppUrl } from "../../utils/whatsapp";
 import { naira, num } from "../../utils/organizerFormat";
+import { downloadGuestListPdf } from "../../utils/guestListPdf";
 import OrganizerCohostModal from "../../components/OrganizerCohostModal";
 import GateStaffModal from "../../components/GateStaffModal";
 import "../../styles/organizer-myevents.css";
@@ -122,6 +123,7 @@ export default function MyEvents() {
   const [cohostEvent, setCohostEvent] = useState(null);
   const [gateStaffEvent, setGateStaffEvent] = useState(null);
   const [exportingId, setExportingId] = useState(null);
+  const [pdfId, setPdfId] = useState(null);
   const [errorNotice, setErrorNotice] = useState(null);
   const [editEvent, setEditEvent] = useState(null);
   const [discountEvent, setDiscountEvent] = useState(null);
@@ -256,6 +258,20 @@ export default function MyEvents() {
     }
   }
 
+
+  /* The printable guest list (name, email, phone, ticket) as a PDF. */
+  async function downloadGuestPdf(event) {
+    if (pdfId) return;
+    setPdfId(event._id);
+    try {
+      const data = await downloadGuestListPdf(`${import.meta.env.VITE_API_URL}/api/tickets/guests/${event._id}/document`, getToken());
+      setSuccessNotice(`Guest list downloaded: ${num(data.summary?.tickets || 0)} tickets, ${num(data.summary?.admits || 0)} people.`);
+    } catch (err) {
+      setErrorNotice(err.message || "Could not download the guest list. Please try again.");
+    } finally {
+      setPdfId(null);
+    }
+  }
 
   useEffect(() => {
     fetchEvents();
@@ -500,6 +516,7 @@ export default function MyEvents() {
                           items={[
                             { label: "Guests & invites", icon: "users", onClick: () => navigate(`/organizer/guests?event=${event._id}`) },
                             { label: "Stats", icon: "trend", onClick: () => navigate(`/organizer/stats?eventId=${event._id}`) },
+                            { label: pdfId === event._id ? "Preparing…" : "Guest list (PDF)", icon: "book", disabled: pdfId === event._id, onClick: () => downloadGuestPdf(event) },
                             { label: exportingId === event._id ? "Exporting…" : "Guest list (CSV)", icon: "share", disabled: exportingId === event._id, onClick: () => exportGuestList(event) },
                             "sep",
                             { label: "Promoter link", icon: "link", onClick: () => setPromoEvent(event) },
