@@ -99,6 +99,8 @@ export async function saveManifest(eventId, manifest) {
     manifest: {
       eventTitle: manifest.eventTitle || "",
       cancelled: Boolean(manifest.cancelled),
+      endDate: manifest.endDate || null,
+      ended: Boolean(manifest.ended),
       generatedAt: manifest.generatedAt || new Date().toISOString(),
       // normalize + keep a mutable local admittedCount baseline
       tickets: (manifest.tickets || []).map((t) => ({
@@ -151,6 +153,11 @@ export async function localScan(eventId, rawCode, deviceId) {
   }
   if (record.manifest.cancelled) {
     return { status: "FAKE", reason: "CANCELLED", message: "This event was cancelled" };
+  }
+  /* Entry closes at the event's end time, even with no signal */
+  const endAt = record.manifest.endDate ? new Date(record.manifest.endDate).getTime() : NaN;
+  if (Number.isFinite(endAt) ? Date.now() > endAt : record.manifest.ended) {
+    return { status: "FAKE", reason: "EVENT_ENDED", message: "This event has ended — tickets are no longer valid for entry" };
   }
 
   const ticket = matchTicket(record.manifest.tickets, rawCode);

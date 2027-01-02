@@ -80,3 +80,17 @@
   .asa-page .asa-chart-box { height: 220px; }
   .asa-page .asa-line { align-items: flex-start; }
 }
+
+/* ── Revenue by year ── */
+.asa-page .asa-years .asa-year-tabs { margin-bottom: 14px; flex-wrap: wrap; }
+.asa-page .asa-year-table td { vertical-align: middle; }
+.asa-page .asa-year-table td b { display: block; font-variant-numeric: tabular-nums; }
+.asa-page .asa-year-table tr.is-selected td { background: rgba(99, 32, 174, .05); }
+.asa-page .asa-year-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ds-ink, #1B1230); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(99, 32, 174, .35); }
+.asa-page .asa-year-link:focus-visible { outline: 2px solid #6320AE; outline-offset: 2px; border-radius: 4px; }
+.asa-page .asa-year-meter { display: block; margin-top: 6px; max-width: 160px; }
+.asa-page .asa-year-change { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; }
+.asa-page .asa-year-change.is-up { color: #1C7C4A; }
+.asa-page .asa-year-change.is-down { color: #B4232C; }
+.asa-page .asa-two.is-busy { opacity: .55; transition: opacity .15s; }
+.asa-page .asa-year-note { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #6E6480; }

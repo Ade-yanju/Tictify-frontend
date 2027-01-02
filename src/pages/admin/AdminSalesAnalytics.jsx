@@ -29,9 +29,17 @@ import { compactNaira, naira, num } from "../../utils/organizerFormat";
 import "../../styles/admin-analytics.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const monthLabel = (id) => MONTHS[Number(id) - 1] || String(id ?? "");
+/* Rows carry year + month. With one year selected the label is just the
+   month; across all years it is "Jan 2026" so January 2026 and January
+   2027 never share a bar. */
+const monthLabel = (row, withYear) => {
+  const m = MONTHS[Number(row.month ?? row._id) - 1] || String(row._id ?? "");
+  return withYear && row.year ? `${m} ${row.year}` : m;
+};
 
 const EMPTY_DATA = {
+  year: null,
+  years: [],
   revenueByMonth: [],
   ticketsByMonth: [],
   topEvents: [],
@@ -47,6 +55,10 @@ export default function AdminSalesAnalytics() {
   const [data, setData] = useState(EMPTY_DATA);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  /* null = let the server pick the current year */
+  const [year, setYear] = useState(null);
+  const [switching, setSwitching] = useState(false);
+  const [yearError, setYearError] = useState("");
 
   /* ── Platform Finance (additive) ── */
   const [finance, setFinance] = useState(null);
@@ -62,10 +74,14 @@ export default function AdminSalesAnalytics() {
       return;
     }
 
+    let cancelled = false;
     async function load() {
+      setSwitching(true);
+      setYearError("");
       try {
+        const qs = year == null ? "" : `?year=${encodeURIComponent(year)}`;
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/admin/analytics`,
+          `${import.meta.env.VITE_API_URL}/api/admin/analytics${qs}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -74,22 +90,37 @@ export default function AdminSalesAnalytics() {
         if (!res.ok) throw new Error("Session expired or unauthorized");
 
         const json = await res.json();
+        if (cancelled) return;
 
         setData({
+          year: json.year ?? null,
+          years: json.years || [],
           revenueByMonth: json.revenueByMonth || [],
           ticketsByMonth: json.ticketsByMonth || [],
           topEvents: json.topEvents || [],
           topOrganizers: json.topOrganizers || [],
         });
       } catch (err) {
-        setError(err.message || "Unable to load analytics data.");
+        if (cancelled) return;
+        // First load fails the page; a later year switch keeps what's shown
+        if (year == null) setError(err.message || "Unable to load analytics data.");
+        else setYearError("Couldn't load that year. Showing the last figures.");
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setSwitching(false);
+        }
       }
     }
 
     load();
-  }, [navigate]);
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, year]);
+
+  const allYears = data.year === "all";
+  const periodLabel = allYears ? "All time" : data.year ? String(data.year) : "";
 
   /* ================= LOAD PLATFORM FINANCE ================= */
   useEffect(() => {
@@ -146,28 +177,40 @@ export default function AdminSalesAnalytics() {
         onRetry={() => setFinanceRetry((n) => n + 1)}
       />
 
+      {/* ================= YEARS ================= */}
+      <YearSection
+        years={data.years}
+        selected={data.year}
+        busy={switching}
+        error={yearError}
+        onSelect={(y) => setYear(y)}
+      />
+
       {/* ================= CHARTS ================= */}
-      <section className="asa-two" aria-label="Monthly trends">
+      <section className={`asa-two${switching ? " is-busy" : ""}`} aria-label="Monthly trends" aria-busy={switching}>
         <MonthChart
-          label="Trend"
+          label={periodLabel ? `Trend · ${periodLabel}` : "Trend"}
           title="Revenue by month"
           meta="Successful payments, everything guests paid."
           data={data.revenueByMonth}
           dataKey="total"
+          withYear={allYears}
           money
         />
         <MonthChart
-          label="Trend"
+          label={periodLabel ? `Trend · ${periodLabel}` : "Trend"}
           title="Tickets by month"
           meta="Tickets issued in each month."
           data={data.ticketsByMonth}
           dataKey="count"
+          withYear={allYears}
         />
       </section>
 
       {/* ================= RANKINGS ================= */}
-      <section className="asa-two" aria-label="Rankings">
+      <section className={`asa-two${switching ? " is-busy" : ""}`} aria-label="Rankings">
         <Ranking
+          period={periodLabel}
           title="Top events"
           icon="calendar"
           rows={data.topEvents.map((e) => ({
@@ -177,6 +220,7 @@ export default function AdminSalesAnalytics() {
           }))}
         />
         <Ranking
+          period={periodLabel}
           title="Top organizers"
           icon="users"
           rows={data.topOrganizers.map((o) => ({
@@ -203,8 +247,8 @@ function ChartTip({ active, payload, label, money }) {
   );
 }
 
-function MonthChart({ label, title, meta, data, dataKey, money = false }) {
-  const rows = data.map((d) => ({ ...d, month: monthLabel(d._id) }));
+function MonthChart({ label, title, meta, data, dataKey, money = false, withYear = false }) {
+  const rows = data.map((d) => ({ ...d, label: monthLabel(d, withYear) }));
   const total = rows.reduce((s, r) => s + (Number(r[dataKey]) || 0), 0);
   const tableId = `asa-tbl-${dataKey}`;
   return (
@@ -223,7 +267,7 @@ function MonthChart({ label, title, meta, data, dataKey, money = false }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
                 <CartesianGrid vertical={false} stroke="#EEE8F5" />
-                <XAxis dataKey="month" tickLine={false} axisLine={{ stroke: "#DCD3E8" }} tick={{ fill: "#6E6480", fontSize: 12 }} />
+                <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#DCD3E8" }} tick={{ fill: "#6E6480", fontSize: 12 }} />
                 <YAxis
                   width={money ? 56 : 44}
                   tickLine={false}
@@ -242,7 +286,7 @@ function MonthChart({ label, title, meta, data, dataKey, money = false }) {
               <thead><tr><th>Month</th><th>{money ? "Revenue" : "Tickets"}</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r._id}><td>{r.month}</td><td>{money ? naira(r[dataKey]) : num(r[dataKey])}</td></tr>
+                  <tr key={r.key || r._id}><td>{r.label}</td><td>{money ? naira(r[dataKey]) : num(r[dataKey])}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -255,10 +299,10 @@ function MonthChart({ label, title, meta, data, dataKey, money = false }) {
 
 /* ================= RANKING ================= */
 
-function Ranking({ title, icon, rows }) {
+function Ranking({ title, icon, rows, period }) {
   const lead = rows[0]?.revenue || 0;
   return (
-    <Panel label={<><Icon name={icon} size={13} /> Top 5</>} title={title} meta="By what guests paid." className="asa-rank">
+    <Panel label={<><Icon name={icon} size={13} /> Top 5{period ? ` · ${period}` : ""}</>} title={title} meta="By what guests paid." className="asa-rank">
       {rows.length === 0 ? (
         <Empty icon={icon} title="No records yet">Rankings appear once sales come in.</Empty>
       ) : (
@@ -277,6 +321,89 @@ function Ranking({ title, icon, rows }) {
             </li>
           ))}
         </ol>
+      )}
+    </Panel>
+  );
+}
+
+/* ================= YEARS ================= */
+
+/* Year picker + a year-by-year comparison. Figures come straight from
+   successful payments grouped by calendar year in Lagos time. */
+function YearSection({ years, selected, busy, error, onSelect }) {
+  const rows = years || [];
+  const lead = Math.max(0, ...rows.map((r) => r.revenue || 0));
+  const options = [...rows.map((r) => r.year), "all"];
+  return (
+    <Panel
+      label="By year"
+      title="Revenue by year"
+      meta="Successful payments in each calendar year (Lagos time). Pick a year to see its months and top sellers."
+      className="asa-years"
+    >
+      <div className="adm-tabs asa-year-tabs" role="tablist" aria-label="Year">
+        {options.map((y) => (
+          <button
+            type="button"
+            role="tab"
+            key={y}
+            aria-selected={selected === y}
+            className={selected === y ? "is-active" : ""}
+            disabled={busy && selected !== y}
+            onClick={() => selected !== y && onSelect(y)}
+          >
+            {y === "all" ? "All time" : y}
+          </button>
+        ))}
+      </div>
+      {error && <p className="ds-alert is-warn asa-retry" role="status"><Icon name="alertTriangle" size={16} /><span>{error}</span></p>}
+      {rows.length === 0 ? (
+        <Empty icon="bars" title="No sales yet">Each year appears here once it has sales.</Empty>
+      ) : (
+        <div className="ds-table-wrap">
+          <table className="ds-table asa-year-table">
+            <caption className="ds-sr">Revenue by calendar year</caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                <th scope="col" className="is-end">Guests paid</th>
+                <th scope="col" className="is-end">Platform fees</th>
+                <th scope="col" className="is-end">Organizer revenue</th>
+                <th scope="col" className="is-end">Tickets sold</th>
+                <th scope="col" className="is-end">Orders</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => {
+                const prev = rows[i + 1];
+                /* No change figure for the year in progress: part of a year
+                   against a full one would read as a fall. */
+                const change = !r.inProgress && prev && prev.revenue > 0 ? ((r.revenue - prev.revenue) / prev.revenue) * 100 : null;
+                return (
+                  <tr key={r.year} className={selected === r.year ? "is-selected" : ""}>
+                    <td data-label="Year" className="is-primary">
+                      <button type="button" className="asa-year-link" onClick={() => selected !== r.year && onSelect(r.year)}>{r.year}</button>
+                      {r.inProgress && <small className="asa-year-note">So far this year</small>}
+                      <span className="ds-meter asa-year-meter" aria-hidden="true"><i style={{ width: `${lead ? Math.max(r.revenue ? 3 : 0, (r.revenue / lead) * 100) : 0}%` }} /></span>
+                    </td>
+                    <td data-label="Guests paid" className="is-end">
+                      <b>{naira(r.revenue)}</b>
+                      {change != null && (
+                        <small className={`asa-year-change ${change >= 0 ? "is-up" : "is-down"}`}>
+                          {change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}% vs {prev.year}
+                        </small>
+                      )}
+                    </td>
+                    <td data-label="Platform fees" className="is-end">{naira(r.platformFees)}</td>
+                    <td data-label="Organizer revenue" className="is-end">{naira(r.organizerRevenue)}</td>
+                    <td data-label="Tickets sold" className="is-end">{num(r.ticketsSold)}</td>
+                    <td data-label="Orders" className="is-end">{num(r.orders)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </Panel>
   );
@@ -341,7 +468,7 @@ function FinanceSection({ finance, loading, error, onRetry }) {
       {/* Statement — net platform revenue */}
       <section className="asa-statement" aria-label="Net platform revenue">
         <div className="asa-net">
-          <span className="asa-kicker">Net platform revenue</span>
+          <span className="asa-kicker">Net platform revenue · all time</span>
           <strong className="asa-net-value">{naira(finance.netPlatformRevenue)}</strong>
           <span className="asa-net-sub">What Tictify keeps after partner cuts, from {naira(s.grossVolume)} in gross volume.</span>
           <div className="asa-mix" aria-hidden="true">
