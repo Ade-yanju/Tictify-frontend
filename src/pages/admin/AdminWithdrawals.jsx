@@ -47,6 +47,7 @@ const STATUS_TABS = [
   ["SUCCESS", "Settled"],
   ["FAILED", "Failed"],
   ["REJECTED", "Rejected"],
+  ["CANCELLED", "Cancelled by user"],
   ["EXPIRED", "Expired"],
 ];
 

@@ -78,6 +78,9 @@ export default function WithdrawRevenue() {
   const [otpError, setOtpError] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSecondsLeft, setOtpSecondsLeft] = useState(0);
+  // Cancel: the withdrawal id being cancelled, and the inline "are you sure?"
+  const [cancelling, setCancelling] = useState(null);
+  const [askCancel, setAskCancel] = useState(false);
 
   async function loadBalance() {
     try {
@@ -246,6 +249,35 @@ export default function WithdrawRevenue() {
     }
   }
 
+  /* The organizer's own cancel: while waiting for the code, or queued and
+     not yet sent to the bank (the held funds go back to the wallet). */
+  async function cancelWithdrawal(withdrawalId) {
+    if (!withdrawalId || cancelling) return;
+    setCancelling(withdrawalId);
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/withdrawals/${withdrawalId}/cancel`,
+        { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (otpStep.withdrawalId === withdrawalId) closeOtpStep();
+      setAskCancel(false);
+      if (data.withdrawal) setLatestWithdrawal((current) => (current?.id === withdrawalId ? data.withdrawal : current));
+      setModal({
+        open: true,
+        type: res.ok ? "success" : "error",
+        title: res.ok ? "Withdrawal cancelled" : "Couldn’t cancel",
+        message: data.message || (res.ok ? "Your withdrawal was cancelled." : "Could not cancel the withdrawal. Try again."),
+      });
+      loadBalance();
+      loadWithdrawalHistory();
+    } catch {
+      setModal({ open: true, type: "error", title: "Couldn’t cancel", message: "Check your connection and try again." });
+    } finally {
+      setCancelling(null);
+    }
+  }
+
   function closeOtpStep() {
     setOtpStep({ open: false, withdrawalId: null, message: "", expiresAt: null, whatsappLinked: false });
     setOtpSecondsLeft(0);
@@ -355,7 +387,7 @@ export default function WithdrawRevenue() {
       if (!res.ok) {
         const msg = data.message || "Confirmation failed. Try again.";
         // Expired code / too many attempts / withdrawal gone → start over
-        if (res.status === 404 || /expired|too many attempts/i.test(msg)) {
+        if (res.status === 404 || data.status === "CANCELLED" || /expired|too many attempts/i.test(msg)) {
           closeOtpStep();
           setModal({ open: true, type: "error", title: "", message: msg });
         } else {
@@ -465,7 +497,10 @@ export default function WithdrawRevenue() {
             <button type="submit" className="ds-btn is-primary is-block" disabled={otpLoading || otp.length !== 6 || otpSecondsLeft <= 0}>
               {otpLoading ? "Confirming…" : "Confirm withdrawal"}
             </button>
-            <button type="button" className="ds-btn is-secondary is-block" onClick={closeOtpStep} disabled={otpLoading}>Cancel</button>
+            <button type="button" className="ds-btn is-secondary is-block wd-cancel-btn" onClick={() => cancelWithdrawal(otpStep.withdrawalId)} disabled={otpLoading || Boolean(cancelling)}>
+              {cancelling ? "Cancelling…" : "Cancel withdrawal"}
+            </button>
+            <button type="button" className="wd-link-btn" onClick={closeOtpStep} disabled={otpLoading || Boolean(cancelling)}>Close and confirm later</button>
           </form>
         </div>
       )}
@@ -500,6 +535,28 @@ export default function WithdrawRevenue() {
                   {latestWithdrawal.message && <p>{latestWithdrawal.message}</p>}
                   {latestWithdrawal.accountLast4 && (
                     <small><Icon name="bank" size={14} /> {latestWithdrawal.bankName || "Bank account"} ····{latestWithdrawal.accountLast4}</small>
+                  )}
+                  {latestWithdrawal.canCancel && (
+                    askCancel ? (
+                      <div className="wd-cancel-ask" role="group" aria-label="Cancel this withdrawal?">
+                        <p>
+                          Cancel this {naira(latestWithdrawal.amount)} withdrawal?{" "}
+                          {latestWithdrawal.status === "AWAITING_OTP"
+                            ? "No money has left your wallet yet."
+                            : "The money held for it goes back to your wallet."}
+                        </p>
+                        <div>
+                          <button type="button" className="ds-btn is-secondary wd-cancel-btn" onClick={() => cancelWithdrawal(latestWithdrawal.id)} disabled={Boolean(cancelling)}>
+                            {cancelling ? "Cancelling…" : "Yes, cancel it"}
+                          </button>
+                          <button type="button" className="ds-btn is-secondary" onClick={() => setAskCancel(false)} disabled={Boolean(cancelling)}>Keep it</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" className="ds-btn is-secondary wd-cancel-btn" onClick={() => setAskCancel(true)}>
+                        <Icon name="close" size={15} /> Cancel withdrawal
+                      </button>
+                    )
                   )}
                 </section>
               )}

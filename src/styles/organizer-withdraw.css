@@ -90,3 +90,13 @@
 .wd-otp-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .wd-otp-help-actions .ds-btn { flex: 1 1 160px; justify-content: center; text-decoration: none; }
 .wd-otp-help small { color: var(--ds-muted, #6B6478); line-height: 1.45; }
+
+/* Organizer cancel */
+.ds-btn.wd-cancel-btn, .wd-modal .ds-btn.wd-cancel-btn { color: var(--ds-bad); border-color: var(--ds-bad); text-align: center; justify-content: center; }
+.ds-btn.wd-cancel-btn:hover:not(:disabled) { background: var(--ds-bad-bg); }
+.ds-panel.wd-latest > .wd-cancel-btn { justify-self: start; }
+.wd-cancel-ask { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--ds-bad); border-radius: 12px; background: var(--ds-bad-bg); }
+.wd-cancel-ask p { margin: 0; font-size: 13px; line-height: 1.45; }
+.wd-cancel-ask > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.wd-link-btn { min-height: 0; padding: 4px 8px; border: 0; background: transparent; color: var(--ds-text-2); font-size: 13px; text-decoration: underline; cursor: pointer; }
+.wd-link-btn:disabled { opacity: .5; cursor: default; }
