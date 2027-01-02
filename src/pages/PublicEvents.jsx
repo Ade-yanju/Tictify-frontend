@@ -75,10 +75,11 @@ function EventCard({ event, onClick, index }) {
   const disabled = state.type === "SOLD_OUT";
 
   const low = remaining != null && remaining > 0 && remaining < 20;
+  const hintLow = remaining == null && Boolean(event.lowStock); // counts hidden by the organizer
   const chip = disabled
     ? { kind: "out", text: "Sold out" }
-    : low
-      ? { kind: "low", text: `${remaining} left` }
+    : low || hintLow
+      ? { kind: "low", text: hintLow ? "Almost gone" : `${remaining} left` }
       : state.type === "ONGOING"
         ? { kind: "live", text: "Live now" }
         : startingPrice === "Free"
@@ -142,7 +143,7 @@ function EventCard({ event, onClick, index }) {
           </span>
           <span className={`pev-left tk-mono ${low ? "is-low" : ""}`}>
             {remaining == null
-              ? "Tickets available"
+              ? hintLow ? "Almost gone" : "Tickets available"
               : remaining > 0
                 ? `${remaining.toLocaleString()} left`
                 : "Sold out"}

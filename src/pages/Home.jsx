@@ -58,6 +58,7 @@ function eventStatus(ev) {
   const price = lowestPrice(ev);
   if (Number.isFinite(remaining) && remaining > 0 && remaining <= 25)
     return { label: `${remaining} left`, kind: "low" };
+  if (ev.lowStock) return { label: "Almost gone", kind: "low" }; // counts hidden by the organizer
   if (price === 0) return { label: "Free entry", kind: "free" };
   if (ev.installmentsEnabled) return { label: "Pay in parts", kind: "parts" };
   return { label: "On sale", kind: "sale" };

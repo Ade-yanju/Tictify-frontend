@@ -49,6 +49,10 @@ function TicketStock({ avail }) {
       </span>
     );
   }
+  /* The organizer hides counts: a hint, never a number. */
+  if (avail.remaining == null) {
+    return avail.lowStock ? <span className="evd-stock is-low" role="status">Almost gone</span> : null;
+  }
   if (avail.remaining <= LOW_STOCK_AT) {
     return (
       <span className="evd-stock is-low" role="status">
@@ -323,6 +327,8 @@ export default function EventDetails() {
       state: { ticket: selectedTicket, email },
     });
 
+  // The organizer can hide sold / remaining numbers from guests.
+  const countsHidden = Boolean(event.hideSoldCount || event.availability?.hidden);
   const sold = event.availability?.totalSold ??
     (event.ticketTypes || []).reduce((s, t) => s + (t.sold || 0), 0);
   const allSoldOut = (event.ticketTypes || []).length > 0 &&
@@ -366,10 +372,12 @@ export default function EventDetails() {
             <button type="button" className="tk-btn tk-btn--ink evd-share" onClick={() => setShareOpen(true)} aria-haspopup="dialog">
               <Icon name="share" /> Share
             </button>
-            <span className="evd-sold tk-mono">
-              {sold} sold
-              {event.availability?.capacity != null && <> · {event.availability.remaining} left</>}
-            </span>
+            {!countsHidden && (
+              <span className="evd-sold tk-mono">
+                {sold} sold
+                {event.availability?.capacity != null && <> · {event.availability.remaining} left</>}
+              </span>
+            )}
           </div>
         </div>
 
@@ -405,7 +413,7 @@ export default function EventDetails() {
         <aside className="evd-box" aria-labelledby="evd-box-title">
           <div className="evd-box-head tk-mono">
             <span id="evd-box-title">Box office</span>
-            <span>{sold} sold</span>
+            {!countsHidden && <span>{sold} sold</span>}
           </div>
           <div className="evd-box-body">
             <fieldset className="evd-tiers">

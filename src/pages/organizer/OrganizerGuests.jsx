@@ -154,6 +154,7 @@ function GuestList({ event }) {
   const [kind, setKind] = useState("");
   const [status, setStatus] = useState("");
   const [answer, setAnswer] = useState("");
+  const [ticketType, setTicketType] = useState("");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [exporting, setExporting] = useState(false);
@@ -166,9 +167,10 @@ function GuestList({ event }) {
     if (kind) p.set("kind", kind);
     if (status) p.set("status", status);
     if (answer) p.set("answer", answer);
+    if (ticketType) p.set("ticketType", ticketType);
     if (search) p.set("q", search);
     return p;
-  }, [page, perPage, kind, status, answer, search]);
+  }, [page, perPage, kind, status, answer, ticketType, search]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -211,7 +213,7 @@ function GuestList({ event }) {
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
       a.href = url;
-      a.download = `guest-list-${event.slug || event._id}${kind ? `-${kind.toLowerCase()}` : ""}.csv`;
+      a.download = `guest-list-${event.slug || event._id}${kind ? `-${kind.toLowerCase()}` : ""}${ticketType ? `-${ticketType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : ""}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -235,7 +237,7 @@ function GuestList({ event }) {
   const breakdowns = data?.summary?.breakdowns || [];
   const questions = data?.event?.questions || [];
   const reset = (fn) => (e) => { fn(e.target.value); setPage(1); };
-  const filtered = Boolean(kind || status || answer || search);
+  const filtered = Boolean(kind || status || answer || ticketType || search);
 
   return (
     <div className="gs-stack">
@@ -308,6 +310,15 @@ function GuestList({ event }) {
               <option value="PARTNER">Partners</option>
             </select>
           </label>
+          {(data?.event?.ticketTypes || []).length > 1 && (
+            <label className="ds-field">
+              <span className="ds-field-label">Ticket</span>
+              <select value={ticketType} onChange={reset(setTicketType)}>
+                <option value="">All tickets</option>
+                {data.event.ticketTypes.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+          )}
           <label className="ds-field">
             <span className="ds-field-label">Check-in</span>
             <select value={status} onChange={reset(setStatus)}>

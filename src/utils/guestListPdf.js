@@ -38,6 +38,7 @@ export function filterNote(filters = {}) {
   const parts = [];
   const kind = String(filters.kind || "").toUpperCase();
   if (kind) parts.push(FILTER_LABELS.kind[kind] || kind);
+  if (filters.ticketType) parts.push(`${filters.ticketType} tickets`);
   if (filters.status) parts.push(FILTER_LABELS.status[filters.status] || filters.status);
   if (filters.q) parts.push(`matching "${filters.q}"`);
   if (filters.answer) parts.push(String(filters.answer).replace(":", ": "));
@@ -199,7 +200,8 @@ export function buildGuestListPdf(data) {
 }
 
 export function guestListFileName(data) {
-  const slug = pdfText(data?.event?.title || "event").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "event";
+  const tier = data?.filters?.ticketType ? ` ${data.filters.ticketType}` : "";
+  const slug = pdfText(`${data?.event?.title || "event"}${tier}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "event";
   const day = new Date(data?.generatedAt || Date.now()).toISOString().slice(0, 10);
   return `guest-list-${slug}-${day}.pdf`;
 }

@@ -60,6 +60,8 @@ function effectivePrice(t) {
 function tierStock(avail) {
   if (!avail) return null;
   if (avail.soldOut) return { soldOut: true, remaining: 0, pct: 0, low: false };
+  // The organizer hides counts: only an "almost gone" hint, no number.
+  if (avail.remaining == null && "lowStock" in avail) return avail.lowStock ? { soldOut: false, remaining: null, pct: null, low: true, hint: true } : null;
 
   const remaining = Number(avail.remaining);
   if (!Number.isFinite(remaining) || remaining <= 0) return null; // unbounded
@@ -282,7 +284,7 @@ export default function Checkout() {
      no declared limits. Only a positive remaining lowers the ceiling. */
   const maxQty = tierSoldOut
     ? 1
-    : Math.max(1, Math.min(10, tierAvail?.remaining > 0 ? tierAvail.remaining : 10));
+    : Math.max(1, Math.min(10, tierAvail?.remaining > 0 ? tierAvail.remaining : tierAvail?.maxPerOrder > 0 ? tierAvail.maxPerOrder : 10));
 
   /* Switching tiers (or a refetch) can shrink the ceiling under the
      current qty — pull it back so we never post a quantity the server
@@ -960,7 +962,7 @@ export default function Checkout() {
                                     </span>
                                   )}
                                   <span className={`ckx-stock tk-mono${stock.low ? " is-low" : ""}`}>
-                                    {stock.low ? `Only ${stock.remaining} left` : `${stock.remaining} left`}
+                                    {stock.hint ? "Almost gone" : stock.low ? `Only ${stock.remaining} left` : `${stock.remaining} left`}
                                   </span>
                                 </span>
                               )

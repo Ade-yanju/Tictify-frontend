@@ -114,6 +114,7 @@ export default function CreateEvent() {
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState(null);
   const [affiliatesEnabled, setAffiliatesEnabled] = useState(false);
+  const [hideSoldCount, setHideSoldCount] = useState(false);
   const [affiliatePercent, setAffiliatePercent] = useState(15);
   const [installmentsEnabled, setInstallmentsEnabled] = useState(false);
   const [installmentMinimumPercent, setInstallmentMinimumPercent] = useState(30);
@@ -247,6 +248,7 @@ export default function CreateEvent() {
         capacity: Number(form.capacity),
         affiliatesEnabled,
         ...(affiliatesEnabled ? { affiliatePercent: affPercentClamped } : {}),
+        hideSoldCount,
         installmentsEnabled: eventType === "PAID" && installmentsEnabled,
         installmentMinimumPercent: Math.min(90, Math.max(10, Number(installmentMinimumPercent) || 30)),
         ...(eventType === "PAID" && installmentsEnabled && installmentDueAt
@@ -619,6 +621,10 @@ export default function CreateEvent() {
               <div className="ce-rules">
                 <GuestRegistrationSettings value={guestSettings} onChange={setGuestSettings} />
               </div>
+              <Switch on={hideSoldCount} onToggle={() => setHideSoldCount((v) => !v)}>
+                Hide how many tickets have sold on the event page
+              </Switch>
+              <p className="ds-hint">Guests won't see sold or remaining numbers. "Sold out" and "Almost gone" still show. You can change this later.</p>
             </Step>
 
             {/* 08 — AFFILIATES */}

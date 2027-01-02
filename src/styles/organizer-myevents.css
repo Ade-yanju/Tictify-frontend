@@ -155,3 +155,13 @@
 }
 /* option cards are not stamps: beat the generic [class*="-pill"] stamp rule */
 .orgx-shell .ev-page .mev-modal button.mev-bfit-pill.mev-bfit-pill { font-family: var(--ds-sans) !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; }
+
+/* Ticket quantities in the edit form */
+.ev-page .mev-modal .mev-tier-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ev-page .mev-modal .mev-tier-list li { display: grid; grid-template-columns: 1fr 120px; gap: 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--ds-line); border-radius: 10px; }
+.ev-page .mev-modal .mev-tier-list label { display: grid; gap: 2px; min-width: 0; }
+.ev-page .mev-modal .mev-tier-list b { font-size: 14px; color: var(--ds-text); overflow-wrap: anywhere; }
+.ev-page .mev-modal .mev-tier-list small { font-size: 12px; color: var(--ds-text-2); }
+.ev-page .mev-modal .mev-tier-warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--ds-warn-bg); color: var(--ds-text); font-size: 12.5px; line-height: 1.45; }
+.ev-page .mev-modal .mev-tier-warn.is-bad { background: var(--ds-bad-bg); color: var(--ds-bad); }
+.ev-page .mev-modal .mev-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--ds-purple); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }

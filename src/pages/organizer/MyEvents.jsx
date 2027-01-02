@@ -696,6 +696,29 @@ function EditEventModal({ event, onClose, onSaved }) {
   const [installmentDueAt, setInstallmentDueAt] = useState(
     event.installmentDueAt ? toLocalInput(event.installmentDueAt) : "",
   );
+  const [hideSoldCount, setHideSoldCount] = useState(!!event.hideSoldCount);
+  /* Ticket quantities, editable while the event is live. A tier can go up
+     any time, and down to what is already sold or held. */
+  const tiers = event.ticketTypes || [];
+  const [tierQty, setTierQty] = useState(() =>
+    Object.fromEntries(tiers.map((t) => [t.name, t.quantity ?? ""])),
+  );
+  const takenOf = (t) => (Number(t.sold) || 0) + (Number(t.reserved) || 0);
+  const tierQtyTotal = tiers.reduce((s, t) => s + (Number(tierQty[t.name]) || 0), 0);
+  const capacityNum = Number(form.capacity) || 0;
+  const changedTiers = tiers
+    .filter((t) => String(tierQty[t.name]) !== String(t.quantity ?? ""))
+    .map((t) => ({ name: t.name, quantity: Number(tierQty[t.name]) }));
+  const tierProblem = tiers
+    .map((t) => {
+      const raw = tierQty[t.name];
+      if (String(raw) === String(t.quantity ?? "")) return "";
+      const q = Number(raw);
+      if (raw === "" || !Number.isInteger(q) || q < 1) return `Enter a whole number of tickets for ${t.name}.`;
+      if (q < takenOf(t)) return `${t.name} can't go below ${takenOf(t)} — that many are already sold or held.`;
+      return "";
+    })
+    .find(Boolean);
 
   const affPercentClamped = Math.min(
     50,
@@ -773,8 +796,8 @@ function EditEventModal({ event, onClose, onSaved }) {
 
   async function save() {
     if (saving) return;
-    if (salesCloseError || installmentError) {
-      return setError(salesCloseError || installmentError);
+    if (salesCloseError || installmentError || tierProblem) {
+      return setError(salesCloseError || installmentError || tierProblem);
     }
     setSaving(true);
     setError("");
@@ -807,6 +830,8 @@ function EditEventModal({ event, onClose, onSaved }) {
             installmentsEnabled,
             installmentMinimumPercent: installmentPercentClamped,
             installmentDueAt: installmentsEnabled ? installmentDueAt : "",
+            hideSoldCount,
+            ...(changedTiers.length ? { ticketTypes: changedTiers } : {}),
           }),
         },
       );
@@ -1007,6 +1032,62 @@ function EditEventModal({ event, onClose, onSaved }) {
               value={form.capacity}
               onChange={update}
             />
+          </div>
+
+          {tiers.length > 0 && (
+            <div className="mev-form-field mev-form-span2 mev-tiers">
+              <span className="mev-form-label">Ticket quantities</span>
+              <p className="mev-sw-help">
+                You can change these while the event is live. A ticket can go
+                up any time, and down to what is already sold or held.
+              </p>
+              <ul className="mev-tier-list">
+                {tiers.map((t) => (
+                  <li key={t.name}>
+                    <label htmlFor={`mev-tier-${t.name}`}>
+                      <b>{t.name}</b>
+                      <small>{num(t.sold || 0)} sold{Number(t.reserved) ? ` · ${num(t.reserved)} held` : ""}</small>
+                    </label>
+                    <input
+                      id={`mev-tier-${t.name}`}
+                      type="number"
+                      min={Math.max(1, takenOf(t))}
+                      step="1"
+                      inputMode="numeric"
+                      className="mev-form-input"
+                      value={tierQty[t.name]}
+                      onChange={(e) => setTierQty((q) => ({ ...q, [t.name]: e.target.value }))}
+                      aria-label={`${t.name} quantity`}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {tierProblem && <p className="mev-tier-warn is-bad" role="alert">{tierProblem}</p>}
+              {!tierProblem && capacityNum > 0 && tierQtyTotal > capacityNum && (
+                <p className="mev-tier-warn" role="status">
+                  Your tickets add up to {num(tierQtyTotal)}, but capacity is {num(capacityNum)}. Sales stop at capacity.{" "}
+                  <button type="button" className="mev-link" onClick={() => setForm((f) => ({ ...f, capacity: tierQtyTotal }))}>
+                    Raise capacity to {num(tierQtyTotal)}
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="mev-form-field mev-form-span2">
+            <button
+              type="button"
+              className={`mev-aff-toggle ${hideSoldCount ? "is-on" : ""}`}
+              role="switch"
+              aria-checked={hideSoldCount}
+              onClick={() => setHideSoldCount((value) => !value)}
+            >
+              <span className="mev-aff-knob" aria-hidden="true" />
+              <span>Hide how many tickets have sold on the event page</span>
+            </button>
+            <p className="mev-aff-hint">
+              Guests won't see sold or remaining numbers. "Sold out" and "Almost gone" still show.
+            </p>
           </div>
 
           <div className="mev-form-field mev-form-span2">
